@@ -726,40 +726,43 @@ export class PtTimer extends Base {
     const remainingSec = this._done ? 0 : Math.ceil(loc.remainingMs / 1000);
     const progress = this._done || !loc.phase ? 1 : loc.phaseElapsedMs / loc.phase.ms;
 
-    this.dataset.state = state;
-    this.dataset.kind = this._done ? 'done' : phase?.kind || 'rest';
+    // 10 Hz: write only what changed (identical writes still create DOM mutations + style invalidation)
+    const setData = (k, v) => { if (this.dataset[k] !== v) this.dataset[k] = v; };
+    const setText = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+    const setAttr = (el, k, v) => { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
+    setData('state', state);
+    setData('kind', this._done ? 'done' : phase?.kind || 'rest');
     const tempoMode = phases.some((p) => p.kind === 'ecc' || p.kind === 'iso' || p.kind === 'con');
-    this.dataset.adjust = tempoMode || !phases.length || this._done ? 'off' : 'on';
-    this.dataset.minimal = this.minimal ? 'on' : 'off';
-    this.style.setProperty('--pt-timer-progress', progress.toFixed(3));
+    setData('adjust', tempoMode || !phases.length || this._done ? 'off' : 'on');
+    setData('minimal', this.minimal ? 'on' : 'off');
+    const prog = progress.toFixed(3);
+    if (this.style.getPropertyValue('--pt-timer-progress') !== prog) this.style.setProperty('--pt-timer-progress', prog);
 
-    this._display.textContent = formatDuration(remainingSec);
+    setText(this._display, formatDuration(remainingSec));
     // ring shows the remaining part of the current phase; full (green) ring when done
-    this._ringEl.setAttribute('stroke-dashoffset', this._done ? '0' : (CIRC * progress).toFixed(2));
-    this._phaseEl.textContent = this._done ? 'Fertig' : phase ? phase.label : '';
+    setAttr(this._ringEl, 'stroke-dashoffset', this._done ? '0' : (CIRC * progress).toFixed(2));
+    setText(this._phaseEl, this._done ? 'Fertig' : phase ? phase.label : '');
     const cue = this._done ? 'done' : phase ? (phase.cue || cueOfKind(phase.kind)) : 'rest';
-    this.dataset.cue = cue;
+    setData('cue', cue);
     if (this._cueEl) {
       const first = phases[0];
       const text = this._done ? (phases.at(-1)?.kind === 'rest' ? 'Weiter geht’s' : 'Geschafft')
         : state === 'idle' ? (first?.kind === 'prep' ? 'Start tippen' : first?.label || '')
         : state === 'paused' ? 'Pausiert'
         : phase?.label || '';
-      if (this._cueEl.textContent !== text) this._cueEl.textContent = text;
+      setText(this._cueEl, text);
     }
 
     // v5.1: big, bold meta lines; „Wdh.“ only with more than one rep; „Satz x von y“ on its own line
     const metaParts = [];
     if (phase && phase.totalReps > 1) metaParts.push(`Wdh. ${phase.rep}/${phase.totalReps}`);
     if (phase && phase.sets > 1) metaParts.push(`Satz ${phase.set} von ${phase.sets}`);
-    const meta = metaParts.join('\n');
-    if (this._metaEl.textContent !== meta) this._metaEl.textContent = meta;
+    setText(this._metaEl, metaParts.join('\n'));
 
     // „Anhalten“ instead of „Pause“ – „Pause“ is the rest cue in the big banner
-    const label = { idle: 'Start', running: 'Anhalten', paused: 'Weiter', done: 'Nochmal' }[state];
-    if (this._btn.textContent !== label) this._btn.textContent = label;
-    this._btn.setAttribute('aria-label', { idle: 'Timer starten', running: 'Timer pausieren', paused: 'Timer fortsetzen', done: 'Timer neu starten' }[state]);
-    this._btn.disabled = !phases.length;
+    setText(this._btn, { idle: 'Start', running: 'Anhalten', paused: 'Weiter', done: 'Nochmal' }[state]);
+    setAttr(this._btn, 'aria-label', { idle: 'Timer starten', running: 'Timer pausieren', paused: 'Timer fortsetzen', done: 'Timer neu starten' }[state]);
+    if (this._btn.disabled !== !phases.length) this._btn.disabled = !phases.length;
     const skip = this.querySelector('.pt-timer__skip');
     if (skip) skip.disabled = this._done || !phases.length;
   }
