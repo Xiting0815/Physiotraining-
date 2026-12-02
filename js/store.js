@@ -133,6 +133,9 @@ export function isISODay(v) {
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
+/** Plain CSS colour: #hex, rgb()/rgba()/hsl()/hsla() with numbers only, or a bare colour keyword. */
+const isBandColor = (v) => typeof v === 'string' && v.length <= 40
+  && (/^#[0-9a-f]{3,8}$/i.test(v) || /^(rgb|hsl)a?\(\s*[\d.%\s,/+-]+\)$/i.test(v) || /^[a-z]{3,20}$/i.test(v));
 const isDateish = (v) => typeof v === 'string' && v.length >= 10 && Number.isFinite(Date.parse(v));
 
 /** Numeric settings: [min, max] – out-of-range values are clamped, non-numbers fall back to the default. */
@@ -172,6 +175,17 @@ export function sanitize(data) {
   if ('bands' in st) {
     const bands = Array.isArray(st.bands) ? st.bands.filter((b) => isObj(b) && typeof b.id === 'string' && b.id && typeof b.label === 'string') : [];
     if (!bands.length) { fixes.push('bands'); st.bands = def.settings.bands; } else if (bands.length !== st.bands.length) { fixes.push('bands'); st.bands = bands; }
+    // the colour lands in a style attribute (`--band:<color>`): only plain colour values, never `;`/url() (CSS
+    // injection / external requests from an imported backup or the sync file) – else the default colour of that id
+    if (st.bands.some((b) => 'color' in b && !isBandColor(b.color))) {
+      fixes.push('bands');
+      st.bands = st.bands.map((b) => {
+        if (!('color' in b) || isBandColor(b.color)) return b;
+        const { color, ...rest } = b;
+        const dc = def.settings.bands.find((x) => x.id === b.id)?.color;
+        return dc ? { ...rest, color: dc } : rest;
+      });
+    }
   }
   if ('ownedEquipment' in st) {
     const owned = Array.isArray(st.ownedEquipment) ? st.ownedEquipment.filter((x) => typeof x === 'string' && x) : [];
