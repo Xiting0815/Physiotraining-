@@ -25,6 +25,9 @@ export const DEFAULT_PATH = '/heute';
  * @param {string} hash e.g. "#/uebung/quad-set?x=1"
  * @returns {{route: import('./types.js').Route, params: Record<string,string>, query: Record<string,string>, path: string}}
  */
+/** decodeURIComponent that keeps malformed input (a stray „%“ in a link) instead of throwing. */
+const decode = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
+
 export function matchRoute(hash) {
   let h = String(hash || '').replace(/^#/, '');
   if (!h.startsWith('/')) h = '/' + h;
@@ -34,7 +37,7 @@ export function matchRoute(hash) {
   for (const pair of queryPart.split('&')) {
     if (!pair) continue;
     const [k, v = ''] = pair.split('=');
-    query[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
+    query[decode(k)] = decode(v.replace(/\+/g, ' '));
   }
   const segs = path.split('/').filter(Boolean);
   for (const route of routes) {
@@ -43,7 +46,7 @@ export function matchRoute(hash) {
     const params = {};
     let ok = true;
     for (let i = 0; i < rsegs.length; i++) {
-      if (rsegs[i].startsWith(':')) params[rsegs[i].slice(1)] = decodeURIComponent(segs[i]);
+      if (rsegs[i].startsWith(':')) params[rsegs[i].slice(1)] = decode(segs[i]);
       else if (rsegs[i] !== segs[i]) { ok = false; break; }
     }
     if (ok) return { route, params, query, path };

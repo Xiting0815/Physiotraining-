@@ -56,6 +56,16 @@ test('import: an oversized file is rejected before it is read (no tab freeze)', 
   assert.ok(MAX_BACKUP_BYTES >= 10 * 1024 * 1024, 'real backups (localStorage ≤ 5 MB) always fit');
 });
 
+test('router: malformed percent-encoding in a link never throws (route still matches)', async () => {
+  const { matchRoute } = await import('../js/router.js');
+  assert.equal(matchRoute('#/uebung/%').route.view, 'exercise-detail');
+  assert.equal(matchRoute('#/uebung/%').params.id, '%');
+  assert.equal(matchRoute('#/heute?x=%E0%A4%A&y=1').route.view, 'today');
+  assert.equal(matchRoute('#/heute?x=%E0%A4%A&y=1').query.y, '1');
+  assert.equal(matchRoute('#/eigene/%zz').params.id, '%zz');
+  assert.equal(matchRoute('#/uebung/quad%2Dset').params.id, 'quad-set', 'valid encodings still decoded');
+});
+
 test('migrate: "__proto__" keys from a backup/sync file never become prototypes', () => {
   const json = '{"schemaVersion":1,"settings":{"__proto__":{"surgeryDate":"2030-01-01"},"profile":{"__proto__":{"weightKg":500}}},'
     + '"state":{"__proto__":{"evil":true}},"sessions":[]}';
