@@ -393,7 +393,7 @@ export function render(root, { store, content }) {
         <p class="hero__meta">
           <span>${raw(ICON.clock)}ca. ${fmtMinutes(wMin)}</span>
           <span>${raw(ICON.list)}${split.total} Übungen</span>
-          ${wPlan.rowWarmup ? html`<span>🚣 mit 10 min Rudern</span>` : ''}
+          ${wPlan.rowWarmup ? html`<span>${raw(ICON.row)}mit 10 min Rudern</span>` : ''}
           ${taper ? html`<span>🌙 Taper</span>` : ''}
           ${isPostOpPhase ? html`<span>🪑 im Sitzen/Liegen</span>` : ''}
         </p>
@@ -425,13 +425,13 @@ export function render(root, { store, content }) {
             <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(short.id)}" aria-label="Kurztraining starten">${raw(ICON.play)} Start</a>
           </li>` : ''}
           ${relief ? html`<li class="pv-start" data-relief-start>
-            <span class="pv-icon-badge pv-icon-badge--green pv-icon-badge--sm" aria-hidden="true">🌿</span>
+            <span class="pv-icon-badge pv-icon-badge--green pv-icon-badge--sm" aria-hidden="true">${raw(ICON.leaf)}</span>
             <span class="pv-start__body"><span class="pv-start__name">${relief.name}</span>
             <span class="pv-start__meta">ca. ${fmtMinutes(reliefMin || 5)} · bei Druck über der Kniescheibe · zählt nicht fürs Wochenziel</span></span>
             <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(relief.id)}" aria-label="Knie-Entlastung starten">${raw(ICON.play)} Start</a>
           </li>` : ''}
           ${balance ? html`<li class="pv-start" data-balance-start>
-            <span class="pv-icon-badge pv-icon-badge--primary pv-icon-badge--sm" aria-hidden="true">🤸</span>
+            <span class="pv-icon-badge pv-icon-badge--primary pv-icon-badge--sm" aria-hidden="true">${raw(ICON.balance)}</span>
             <span class="pv-start__body"><span class="pv-start__name">${balance.name}</span>
             <span class="pv-start__meta">ca. ${fmtMinutes(balanceMin || 12)} · Schwingplatte/Kissen · zählt nicht fürs Wochenziel</span></span>
             <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(balance.id)}" aria-label="Balance starten">${raw(ICON.play)} Start</a>
@@ -441,7 +441,7 @@ export function render(root, { store, content }) {
             const min = wo ? estimateWorkoutMinutes(wo, content, state, settings) : 0;
             const n = (cw.warmup?.length ?? 0) + (cw.blocks || []).reduce((a, b) => a + (b.items?.length ?? 0), 0) + (cw.cooldown?.length ?? 0);
             return html`<li class="pv-start">
-              <span class="pv-icon-badge pv-icon-badge--gold pv-icon-badge--sm" aria-hidden="true">🧩</span>
+              <span class="pv-icon-badge pv-icon-badge--gold pv-icon-badge--sm" aria-hidden="true">${raw(ICON.puzzle)}</span>
               <span class="pv-start__body"><span class="pv-start__name">${cw.name}</span>
               <span class="pv-start__meta">${min ? `ca. ${fmtMinutes(min)} · ` : ''}${n} ${n === 1 ? 'Übung' : 'Übungen'}</span></span>
               <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(cw.id)}" aria-label="${cw.name} starten">${raw(ICON.play)} Start</a>
@@ -511,7 +511,7 @@ export function render(root, { store, content }) {
 
     /* ---------------- Wochenbericht (Mondays) ---------------- */
     const reportCard = report && report.strength && report.cardio ? html`<a class="card pv-report" href="#/auswertung?focus=bericht">
-        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">📊</span>
+        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">${raw(ICON.chart)}</span>
         <span class="grow">
           <span class="eyebrow">Wochenbericht · ${shortDate(report.weekStart)} – ${shortDate(report.weekEnd)}</span>
           <span class="list-item__title">Kraft ${report.strength.done}/${report.strength.goal} · Rudern ${report.cardio.done}/${report.cardio.goal}</span>
@@ -522,7 +522,7 @@ export function render(root, { store, content }) {
 
     /* ---------------- Eigene Workouts CTA (only when none exist yet; favourites live in „Schnellstart“) ---------------- */
     const customCta = firstRun || customs.length ? '' : html`<a class="card pv-report" href="#/eigene/neu">
-        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">🧩</span>
+        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">${raw(ICON.puzzle)}</span>
         <span class="grow"><span class="eyebrow">Eigene Workouts</span>
           <span class="list-item__title">Eigenes Training zusammenstellen</span>
           <span class="list-item__sub">Aus der Übungs-Bibliothek – sortieren, Dauer sehen, starten.</span></span>
@@ -590,7 +590,7 @@ export function render(root, { store, content }) {
       </details>`;
 
     const ndBanner = nd && !active ? html`<a class="banner banner--gold" href="#/folgetag">
-        <span class="banner__icon" aria-hidden="true">🌤️</span>
+        <span class="banner__icon" aria-hidden="true">${raw(ICON.sun)}</span>
         <span class="banner__body"><span class="banner__title">Wie geht's dem Knie heute?</span>
         <span class="banner__text">Kurzer Folgetag-Check zu ${shortDate(dayOf(nd))} · 30 Sek. · +${XP.nextDayCheckIn} XP</span></span>
         ${raw(ICON.chev)}
@@ -599,8 +599,8 @@ export function render(root, { store, content }) {
     paint(root, html`
       <header class="page-header pv-greet">
         <div class="grow">
-          <p class="eyebrow">${formatDE(today)}</p>
-          <h1 class="pv-greet__hello">${greeting(now)}!</h1>
+          <p class="eyebrow">${greeting(now)} · ${formatDE(today)}</p>
+          <h1 class="pv-greet__hello">Heute</h1>
         </div>
         <div class="page-header__actions">
           <span data-sync-dot-host>${syncDot(getSync()?.getStatus() ?? null, now.getTime())}</span>

@@ -145,12 +145,12 @@ export function render(root, { store, content, query }) {
       <div class="grid-2 mb-4">
         <div class="stat"><span class="stat__value">${done.length}</span><span class="stat__label">Einheiten</span></div>
         <div class="stat"><span class="stat__value">${hold.value}<span class="stat__unit">${hold.unit}</span></span><span class="stat__label">Haltezeit gesamt</span></div>
-        <div class="stat"><span class="stat__value">${st.weeks ? '🔥 ' : ''}${st.weeks}<span class="stat__unit">${st.weeks === 1 ? 'Woche' : 'Wochen'}</span></span><span class="stat__label">Serie</span></div>
+        <div class="stat"><span class="stat__value">${st.weeks}<span class="stat__unit">${st.weeks === 1 ? 'Woche' : 'Wochen'}</span></span><span class="stat__label">Serie</span></div>
         <div class="stat stat--gold"><span class="stat__value">${fmtInt(state.xp || 0)}<span class="stat__unit">XP</span></span><span class="stat__label">${lvl.title}</span></div>
       </div>
 
       <a class="card pv-report" href="#/auswertung" aria-label="Auswertung öffnen: OP-Bereitschaft, Wochenbericht, Trainingslast">
-        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">📊</span>
+        <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">${raw(ICON.chart)}</span>
         <span class="grow"><span class="eyebrow">Auswertung</span>
           <span class="list-item__title">OP-Bereitschaft · Wochenbericht</span>
           <span class="list-item__sub">Trainingslast ↔ Knie am Folgetag</span></span>
@@ -161,12 +161,12 @@ export function render(root, { store, content, query }) {
         <div class="hero__row"><div class="grow"><p class="hero__eyebrow">Rudern gesamt</p>
           <h2 class="hero__title">${fmtDistance(rows.distanceM)}</h2></div>
           <span class="v2-row-icon" aria-hidden="true" style="color:var(--on-hero)">${raw(ICON2.row)}</span></div>
-        <p class="hero__meta mb-0"><span><span class="num">${rows.sessions}</span>&nbsp;${rows.sessions === 1 ? 'Einheit' : 'Einheiten'}</span><span>${raw(ICON.clock)} ${fmtDuration(rows.durationSec)}</span>${rows.kcalDisplay ? html`<span>🔥 ${fmtInt(rows.kcalDisplay)} kcal (Anzeige)</span>` : ''}</p>
+        <p class="hero__meta mb-0"><span><span class="num">${rows.sessions}</span>&nbsp;${rows.sessions === 1 ? 'Einheit' : 'Einheiten'}</span><span>${raw(ICON.clock)} ${fmtDuration(rows.durationSec)}</span>${rows.kcalDisplay ? html`<span>${fmtInt(rows.kcalDisplay)} kcal (Anzeige)</span>` : ''}</p>
       </section>
       <section class="card pv-records">
-        ${recordRow('📏', 'Weiteste Strecke', rrec.distanceM ? fmtDistance(rrec.distanceM.value) : null, recDate(rrec.distanceM), null)}
-        ${recordRow('⚡', 'Beste Ø-Leistung', rrec.avgWatt ? `${fmtNum(rrec.avgWatt.value, 0)} W` : null, recDate(rrec.avgWatt), null)}
-        ${recordRow('⏱️', 'Längste Fahrt', rrec.durationSec ? fmtDuration(rrec.durationSec.value) : null, recDate(rrec.durationSec), null)}
+        ${recordRow(ICON.ruler, 'Weiteste Strecke', rrec.distanceM ? fmtDistance(rrec.distanceM.value) : null, recDate(rrec.distanceM), null)}
+        ${recordRow(ICON.bolt, 'Beste Ø-Leistung', rrec.avgWatt ? `${fmtNum(rrec.avgWatt.value, 0)} W` : null, recDate(rrec.avgWatt), null)}
+        ${recordRow(ICON.timer, 'Längste Fahrt', rrec.durationSec ? fmtDuration(rrec.durationSec.value) : null, recDate(rrec.durationSec), null)}
       </section>` : ''}
 
       <div class="chip-row chip-row--scroll v2-filter-row" role="group" aria-label="Einheiten filtern">
@@ -186,7 +186,7 @@ export function render(root, { store, content, query }) {
           <span><i style="--c:var(--red);width:10px;height:10px;border-radius:2px"></i>Rot</span>
           <span><i style="--c:var(--stop);width:10px;height:10px;border-radius:2px"></i>Stopp</span>
         </div>
-        <p class="text-sm muted center mt-2 mb-0"><span class="num">${greenPct} %</span> deiner Einheiten waren grün${lightsCount.green >= 3 ? ' – stark!' : '.'}${kind !== 'all' ? html`<br>Kalender gefiltert: ${KIND_FILTERS.find(([k]) => k === kind)[1]}` : ''}</p>
+        <p class="text-sm muted center mt-2 mb-0"><span class="num">${greenPct} %</span> deiner Einheiten waren grün${lightsCount.green >= 3 ? ' – starke Quote.' : '.'}${kind !== 'all' ? html`<br>Kalender gefiltert: ${KIND_FILTERS.find(([k]) => k === kind)[1]}` : ''}</p>
       </section>
 
       <section class="card">
@@ -211,9 +211,9 @@ export function render(root, { store, content, query }) {
 
       <h2 class="section-title">Persönliche Rekorde</h2>
       <section class="card pv-records">
-        ${recordRow('⏱️', 'Längster Hold', recs.longestHold ? `${recs.longestHold.seconds} s` : null, recs.longestHold, exName)}
-        ${recordRow('🔁', 'Meiste Wiederholungen', recs.mostReps ? `${recs.mostReps.reps} Wdh.` : null, recs.mostReps, exName)}
-        ${recordRow('🎗️', 'Stärkstes Band', recs.strongestBand ? (bandInfo(settings, recs.strongestBand.band)?.label ?? recs.strongestBand.band) : null, recs.strongestBand, exName, recs.strongestBand ? bandInfo(settings, recs.strongestBand.band)?.color : null)}
+        ${recordRow(ICON.timer, 'Längster Hold', recs.longestHold ? `${recs.longestHold.seconds} s` : null, recs.longestHold, exName)}
+        ${recordRow(ICON.repeat, 'Meiste Wiederholungen', recs.mostReps ? `${recs.mostReps.reps} Wdh.` : null, recs.mostReps, exName)}
+        ${recordRow(ICON.band, 'Stärkstes Band', recs.strongestBand ? (bandInfo(settings, recs.strongestBand.band)?.label ?? recs.strongestBand.band) : null, recs.strongestBand, exName, recs.strongestBand ? bandInfo(settings, recs.strongestBand.band)?.color : null)}
       </section>
 
       ${badgeSection(data)}
@@ -400,7 +400,7 @@ const fmt1 = (n) => (Number.isFinite(Number(n)) ? (Math.round(n * 10) / 10).toLo
 
 function recordRow(icon, label, value, rec, exName, swatch = null) {
   return html`<div class="pv-record">
-    <span class="pv-record__icon" aria-hidden="true">${icon}</span>
+    <span class="pv-record__icon" aria-hidden="true">${raw(icon)}</span>
     <span class="pv-record__body"><span class="list-item__sub" style="margin:0">${label}</span>
       <span class="pv-record__val">${value ?? '–'}</span>
       ${rec?.date ? html`<span class="list-item__sub">${exName ? `${exName(rec.exerciseId)} · ` : ''}${shortDate(rec.date)}</span>` : html`<span class="list-item__sub">Noch kein Rekord</span>`}</span>

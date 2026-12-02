@@ -71,7 +71,7 @@ export function render(root, { store, content, query }) {
     paint(root, html`
       ${pageHeader({ title: 'Auswertung', eyebrow: 'Training · Knie · Wochenbericht', back: '#/verlauf', backLabel: 'Zurück zum Verlauf' })}
 
-      ${empty ? html`<div class="banner banner--gold"><span class="banner__icon" aria-hidden="true">📊</span>
+      ${empty ? html`<div class="banner banner--gold"><span class="banner__icon" aria-hidden="true">${raw(ICON.chart)}</span>
         <span class="banner__body"><span class="banner__title">Noch keine Einheiten</span>
         <span class="banner__text">Nach den ersten Trainings füllt sich die Auswertung von selbst.</span></span></div>` : ''}
 
@@ -116,7 +116,7 @@ export function render(root, { store, content, query }) {
       <section class="card" id="last">
         <div class="card__header"><div><h2 class="card__title">Trainingslast ↔ Knie am Folgetag</h2><p class="card__sub">Nur Tendenzen aus deinen Daten (8 Wochen) – kein Beweis für Ursache und Wirkung.</p></div></div>
         <div class="v2-corr">
-          <div class="v2-corr__head"><strong><span aria-hidden="true">🏋️</span> Zusammenhang</strong>
+          <div class="v2-corr__head"><strong>Zusammenhang</strong>
             ${cv.enough ? html`<span class="chip chip--sm ${Math.abs(cv.r) >= 0.4 ? 'chip--gold' : 'chip--outline'} num">r = ${fmtNum(cv.r, 2)}</span>` : html`<span class="chip chip--sm chip--outline num">${cv.n}/${cv.need}</span>`}</div>
           ${cv.enough ? html`<p>${cv.text}</p>` : html`<p>${cv.text} – mach weiter den Folgetag-Check, dann wird es spannend.</p>${meter(cv.n / cv.need, 'v2-meter--primary')}`}
         </div>

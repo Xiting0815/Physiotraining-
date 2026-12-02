@@ -257,7 +257,7 @@ const CSS = `
 :where(pt-timer[data-kind="rest"],pt-timer[data-kind="pause"],pt-timer[data-kind="setrest"]) :where(.pt-timer__progress){stroke:var(--pt-timer-rest-color,var(--accent,#E07A1F))}
 :where(pt-timer[data-state="done"]) :where(.pt-timer__progress){stroke:var(--green,#1F8A4C)}
 :where(pt-timer) :where(.pt-timer__center){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-:where(pt-timer) :where(.pt-timer__phase){font-size:var(--fs-sm,14px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5B6573);min-height:1.2em}
+:where(pt-timer) :where(.pt-timer__phase){font-size:var(--fs-md,16px);font-weight:600;color:var(--muted,#5B6573);min-height:1.2em}
 :where(pt-timer) :where(.pt-timer__display){font-size:var(--fs-timer,clamp(72px,22vw,112px));font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--text,#14181F)}
 :where(pt-timer) :where(.pt-timer__meta){font-size:max(20px,var(--fs-lg,1.25rem));font-weight:700;line-height:1.2;color:var(--text,#14181F);font-variant-numeric:tabular-nums;min-height:1.2em;white-space:pre-line}
 :where(pt-timer) :where(.pt-timer__controls){display:flex;align-items:center;justify-content:center;gap:var(--s-3,12px)}

@@ -173,7 +173,7 @@ export function render(root, { store, content, query }) {
       </ul>
 
       ${backupDue ? html`<button class="banner banner--accent" style="width:100%;text-align:left" data-export>
-        <span class="banner__icon">💾</span>
+        <span class="banner__icon" aria-hidden="true">${raw(ICON.save)}</span>
         <span class="banner__body"><span class="banner__title">${age == null ? 'Noch keine Sicherung' : `Letzte Sicherung vor ${age} Tagen`}</span>
         <span class="banner__text">Deine Daten liegen nur auf diesem Gerät. Jetzt kurz sichern?</span></span>
         ${raw(ICON.chev)}
@@ -217,7 +217,7 @@ export function render(root, { store, content, query }) {
           ${VOICE_VOLUMES.map((r) => html`<label><input type="radio" name="voiceVolume" value="${r.v}" ${Math.abs(vs.voiceVolume - r.v) < 0.01 ? 'checked' : ''}><span>${r.l}</span></label>`)}
         </div>
         <label class="switch-row mt-4"><span>Leiser Ton zur Ansage<span class="pv-setting-row__hint">Kurzes Ticken bei jedem Phasenwechsel unter der Stimme</span></span><input type="checkbox" class="switch" name="beepsWithVoice" ${vs.beepsWithVoice ? 'checked' : ''}></label>
-        <button class="btn btn--outline btn--block mt-4" data-voice-test ${s.sound ? '' : 'disabled'}>🔊 Stimme testen</button>
+        <button class="btn btn--outline btn--block mt-4" data-voice-test ${s.sound ? '' : 'disabled'}><span class="pv-inline-icon" aria-hidden="true">${raw(ICON.speaker)}</span>Stimme testen</button>
         <p class="field__hint mt-2 mb-0">Bildschirm bleibt während des Trainings an – bei gesperrtem Bildschirm kann Chrome die Ansagen anhalten.</p>
       </section>
 

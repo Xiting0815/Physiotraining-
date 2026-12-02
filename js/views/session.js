@@ -1042,7 +1042,7 @@ export function render(root, ctx) {
         ${seg ? html`<ul class="row-card__detail">${mainBrief.detail.map((d) => html`<li>${d}</li>`)}</ul>`
           : html`<ol class="row-card__detail">${briefs.map((x) => html`<li><strong>${x.ex.name}:</strong> ${x.b.title}${x.b.detail.length ? html`<br><span class="muted">${x.b.detail.join(' · ')}</span>` : ''}</li>`)}</ol>`}
         <div class="chip-row">${mainBrief.spm ? html`<span class="chip chip--outline">${mainBrief.spm}</span>` : ''}${mainBrief.rpe ? html`<span class="chip chip--outline">${mainBrief.rpe}</span>` : ''}</div>
-        <button type="button" class="btn btn--outline row-done-toggle mt-4" data-act="row-tick" aria-pressed="${String(done)}">${done ? '✓ Erledigt' : '☐ Erledigt'}</button>
+        <button type="button" class="btn btn--outline row-done-toggle mt-4" data-act="row-tick" aria-pressed="${String(done)}"><span class="row-done-box" aria-hidden="true"></span><span>Erledigt</span></button>
         <div class="field mt-3"><span class="field__label">Gerudert <span class="muted">(Minuten)</span></span>
           <div class="row-min">
             <button type="button" class="btn btn--outline" data-act="row-minus" aria-label="1 Minute weniger">−</button>
@@ -1096,7 +1096,7 @@ export function render(root, ctx) {
     const refresh = () => {
       const d = isDone();
       const t = root.querySelector('[data-act="row-tick"]');
-      if (t) { t.setAttribute('aria-pressed', String(d)); t.textContent = d ? '✓ Erledigt' : '☐ Erledigt'; }
+      if (t) t.setAttribute('aria-pressed', String(d)); // the box is drawn by CSS from aria-pressed
       const st = H.ctaState({ rowEntry: true, rowDone: d, hasNext: seg ? next >= 0 : true });
       const b = root.querySelector('[data-act="cta"]');
       if (b) { b.dataset.cta = st.key; b.textContent = st.label; b.classList.toggle('ses-pulse', d); }
