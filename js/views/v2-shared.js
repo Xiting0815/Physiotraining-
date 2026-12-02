@@ -199,6 +199,7 @@ const CSS_TEXT = `
 .v2-kpi { padding: var(--s-3); border-radius: var(--radius-sm); background: var(--surface-2); min-width: 0; }
 .v2-kpi__v { display: block; font-size: var(--fs-xl); font-weight: var(--fw-black); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .v2-kpi__v small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-bold); margin-left: 2px; }
+.v2-kpi__v small.v2-kpi__delta { display: block; margin: 2px 0 0; font-weight: var(--fw-semibold); }
 .v2-kpi__l { display: block; font-size: var(--fs-label); color: var(--muted); font-weight: var(--fw-semibold); margin-top: 2px; }
 .v2-kpi.is-met .v2-kpi__v { color: var(--gold-ink); }
 .v2-list-check { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }

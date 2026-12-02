@@ -12,9 +12,9 @@ import { equipmentPlanChanges } from '../logic/progression.js';
 export const title = 'Meine Ausrüstung';
 
 const PRIORITY_INFO = {
-  muss: { icon: '⭐', text: 'Lohnt sich sofort – macht die meisten Übungen erst richtig möglich.' },
-  sinnvoll: { icon: '👍', text: 'Bringt spürbar mehr Abwechslung und Sicherheit.' },
-  nice: { icon: '✨', text: 'Schön zu haben, aber kein Muss.' },
+  muss: { text: 'Lohnt sich sofort – macht die meisten Übungen erst richtig möglich.' },
+  sinnvoll: { text: 'Bringt spürbar mehr Abwechslung und Sicherheit.' },
+  nice: { text: 'Schön zu haben, aber kein Muss.' },
 };
 
 const euro = ([lo, hi]) => (lo === hi ? `${lo} €` : `${lo}–${hi} €`);
@@ -115,7 +115,7 @@ export function render(root, { content, store }) {
       ${missing.length ? html`
         <h2 class="section-title">Einkaufsideen <span class="count">noch offen</span></h2>
         ${groups.map((g) => html`
-          <h3 class="section-title pv-eq-group">${PRIORITY_INFO[g.priority].icon} ${PRIORITY_LABEL[g.priority]} <span class="num">${euro(budgetSum(g.items))}</span></h3>
+          <h3 class="section-title pv-eq-group">${PRIORITY_LABEL[g.priority]} <span class="num">${euro(budgetSum(g.items))}</span></h3>
           <p class="text-sm muted" style="margin-top:calc(-1 * var(--s-2))">${PRIORITY_INFO[g.priority].text}</p>
           ${g.items.map((it) => {
             const range = parsePriceRange(it.priceEur);
@@ -131,7 +131,7 @@ export function render(root, { content, store }) {
                 <button class="btn btn--ghost btn--sm" data-more="${it.id}">Mehr dazu</button>` : html`
                 ${it.why || it.description ? html`<p class="pv-eq__why">${it.why ?? it.description}</p>` : ''}
                 ${(it.enables || []).length ? html`<div><p class="eyebrow mb-2">Damit möglich</p><div class="chip-row">${it.enables.map((x) => html`<span class="chip chip--sm chip--accent">${x}</span>`)}</div></div>` : ''}
-                ${it.tips ? html`<details class="disclosure mt-2 mb-0"><summary>💡 Kauftipps</summary><p class="text-sm">${it.tips}</p></details>` : ''}`}
+                ${it.tips ? html`<details class="disclosure mt-2 mb-0"><summary>Kauftipps</summary><p class="text-sm">${it.tips}</p></details>` : ''}`}
               ${ids.length ? html`<button class="btn btn--soft btn--sm mt-2" data-own-item="${it.id}">${raw(ICON.check)} Hab ich</button>` : ''}
             </section>`;
           })}`)}` : html`<div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">🎉</span><p class="text-sm">Alles aus der Einkaufsliste ist abgehakt.</p></div>`}

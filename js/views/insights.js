@@ -100,7 +100,7 @@ export function render(root, { store, content, query }) {
           ${kpi(html`<span class="num">${rep.cardio.done}</span><small>/ ${rep.cardio.goal}</small>`, 'Rudereinheiten', rep.cardio.done >= rep.cardio.goal)}
           ${kpi(html`${rep.cardio.distanceM ? fmtDistance(rep.cardio.distanceM) : '–'}`, `Gerudert${rep.cardio.minutes ? ` · ${fmtMinutes(rep.cardio.minutes)}` : ''}`)}
           ${kpi(html`≈ <span class="num">${fmtNum(rep.kcal)}</span><small>kcal</small>`, 'Training (Schätzung)')}
-          ${kpi(html`<span class="num">${fmtNum(rep.load)}</span>${loadDelta == null ? '' : html`<small>${loadDelta > 0 ? '+' : ''}${loadDelta} %</small>`}`, 'Trainingslast')}
+          ${kpi(html`<span class="num">${fmtNum(rep.load)}</span>${loadDelta == null ? '' : html`<small class="v2-kpi__delta">${loadDelta > 0 ? '+' : loadDelta < 0 ? '−' : '±'}${Math.abs(loadDelta)} % zur Vorwoche</small>`}`, 'Trainingslast')}
           ${kpi(html`${rep.avgNextDayPain == null ? '–' : html`<span class="num">${fmtNum(rep.avgNextDayPain, 1)}</span>${painDelta == null ? '' : html`<small>${painDelta < -0.2 ? '↓ besser' : painDelta > 0.2 ? '↑ höher' : '→ stabil'}</small>`}`}`, 'Knie Folgetag Ø')}
         </div>
         ${rep.cardio.inSessionMinutes ? html`<p class="text-sm muted mt-2 mb-0">🚣 Rudern im Krafttraining (Aufwärmen/Finisher): <span class="num">${fmtMinutes(rep.cardio.inSessionMinutes)}</span>${rep.cardio.inSessionDistanceM ? html` · <span class="num">${fmtDistance(rep.cardio.inSessionDistanceM)}</span>` : ''} – zählt nicht als Rudereinheit.</p>` : ''}

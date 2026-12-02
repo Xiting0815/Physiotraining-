@@ -754,6 +754,11 @@ icons, 24 px, `currentColor`), safe-area insets. **Traffic light always symbol +
 (●/▲/■ shapes or ✓/!/✕ + „Grün/Gelb/Rot/Stopp“), never color alone. Contrast WCAG AA.
 Theme: `settings.theme` → `<html data-theme="light|dark">` (system = no attribute).
 Motion: 150–250 ms ease-out; disable non-essential motion for reduced-motion users.
+**Polish rules (v5.6, UI only):** depth is neutral (no coloured glows or radial colour washes; hero cards keep a
+same-hue petrol/orange tone shift and the target-ring corner mark); labels/eyebrows are sentence case (no uppercase
+tracking); headings ≤ 700 weight; one ease-out curve without overshoot and no looping decoration (only truly live
+states may pulse); focus = 3 px outline in `--primary`; every control ≥ 48 px (`--tap`), session set checks 72 px;
+decorative emoji in chrome are line icons from `ICON` (equipment, badges, celebration and safety callouts keep emoji).
 
 ## 10. Work packages (parallel)
 
