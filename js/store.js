@@ -115,7 +115,8 @@ function mergeDefaults(def, data) {
   if (isObj(def)) {
     if (!isObj(data)) return def;
     const out = { ...def };
-    for (const k of Object.keys(data)) out[k] = k in def ? mergeDefaults(def[k], data[k]) : data[k];
+    // "__proto__" (an own key after JSON.parse) would become the prototype on assignment – never taken over
+    for (const k of Object.keys(data)) if (k !== '__proto__') out[k] = Object.hasOwn(def, k) ? mergeDefaults(def[k], data[k]) : data[k];
     return out;
   }
   if (Array.isArray(def)) return Array.isArray(data) ? data : def;

@@ -46,3 +46,13 @@ test('content: all data files are requested in parallel (optional files no longe
     assert.ok(c.exercises.length > 10 && c.quotes.length > 0 && c.equipment);
   } finally { globalThis.fetch = orig; }
 });
+
+test('migrate: "__proto__" keys from a backup/sync file never become prototypes', () => {
+  const json = '{"schemaVersion":1,"settings":{"__proto__":{"surgeryDate":"2030-01-01"},"profile":{"__proto__":{"weightKg":500}}},'
+    + '"state":{"__proto__":{"evil":true}},"sessions":[]}';
+  const out = migrate(JSON.parse(json));
+  for (const o of [out, out.settings, out.state, out.settings.profile]) assert.equal(Object.getPrototypeOf(o), Object.prototype);
+  assert.equal(out.state.evil, undefined);
+  assert.equal(out.settings.profile.weightKg, null);
+  assert.equal(({}).evil, undefined);
+});
