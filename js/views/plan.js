@@ -236,9 +236,9 @@ export function render(root, { store, content, navigate }) {
         </p>
       </section>
 
-      ${hint.text ? html`<div class="pv-callout ${hint.status === 'behind' ? 'pv-callout--warn' : 'pv-callout--knee'}"><span class="pv-callout__icon" aria-hidden="true">🗓️</span>
+      ${hint.text ? html`<div class="pv-callout ${hint.status === 'behind' ? 'pv-callout--warn' : 'pv-callout--knee'}"><span class="pv-callout__icon" aria-hidden="true">${raw(ICON.calendar)}</span>
         <p class="text-sm">${hint.text}${settings.surgeryDate ? html` <span class="muted">OP: ${formatDE(settings.surgeryDate, { weekday: false })}.</span>` : ''}</p></div>`
-        : !settings.surgeryDate ? html`<div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">🗓️</span>
+        : !settings.surgeryDate ? html`<div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">${raw(ICON.calendar)}</span>
         <p class="text-sm">Mit OP-Termin zeigt der Plan, wann welche Phase ungefähr dran ist.</p><a class="tap-link pv-tap-left" href="#/mehr?focus=surgeryDate">Termin eintragen ${raw(ICON.right)}</a></div>` : ''}
 
       ${isPostOp ? html`<div class="pv-callout pv-callout--stop"><span class="pv-callout__icon" aria-hidden="true">⛔</span>

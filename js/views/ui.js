@@ -705,6 +705,7 @@ a.card.pv-badge-row, .pv-badge-row { display: flex; align-items: center; gap: va
 .pv-callout--warn { background: var(--yellow-soft); border-left-color: var(--yellow); }
 .pv-callout--stop { background: var(--stop-soft); border-left-color: var(--stop); }
 .pv-callout__icon { font-size: 20px; line-height: 1.3; flex: none; }
+.pv-callout__icon svg { width: 20px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--primary-ink); }
 .pv-callout p { margin: 0; }
 .pv-bullets { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s-2); }
 .pv-bullets--ok li::marker { content: "✓  "; color: var(--green); font-weight: 900; }
