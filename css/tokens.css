@@ -74,11 +74,11 @@
   --ring-line: rgba(0, 0, 0, 0.25);
 
   /* Gradients */
-  --grad-hero: radial-gradient(70% 90% at 100% 0%, rgba(63, 193, 201, 0.28) 0%, rgba(63, 193, 201, 0) 55%), linear-gradient(140deg, #0C7079 0%, #0A5E68 50%, #0B4552 100%);
-  --grad-accent: radial-gradient(70% 90% at 100% 0%, rgba(255, 190, 110, 0.22) 0%, rgba(255, 190, 110, 0) 55%), linear-gradient(140deg, #A84E0A 0%, #964508 55%, #7A3707 100%);
+  --grad-hero: linear-gradient(160deg, #0C7079 0%, #0A5E68 55%, #0B4F5B 100%);
+  --grad-accent: linear-gradient(160deg, #A84E0A 0%, #964508 55%, #843C08 100%);
   --grad-primary-btn: linear-gradient(180deg, #0E838D 0%, #0D7680 100%);
   --grad-accent-btn: linear-gradient(180deg, #AD520B 0%, #9C4709 100%);
-  --grad-xp: linear-gradient(90deg, #0E7C86 0%, #3FC1C9 60%, #D4A72C 100%);
+  --grad-xp: linear-gradient(90deg, #0B6A73 0%, #0E7C86 100%);
   --grad-gold: linear-gradient(135deg, #E9C55A 0%, #D4A72C 100%);
   --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
 
@@ -89,10 +89,12 @@
   --radius-pill: 999px;
   --shadow-1: 0 1px 2px rgba(20, 24, 31, 0.06), 0 2px 8px rgba(20, 24, 31, 0.06);
   --shadow-2: 0 4px 12px rgba(20, 24, 31, 0.08), 0 12px 32px rgba(20, 24, 31, 0.10);
-  --shadow-hero: 0 10px 30px -8px rgba(11, 69, 82, 0.55);
-  --shadow-accent: 0 10px 30px -8px rgba(132, 60, 8, 0.5);
-  --shadow-cta: 0 8px 20px -6px rgba(14, 124, 134, 0.55);
+  /* Neutral depth only – no coloured glows (v5.6 polish) */
+  --shadow-hero: 0 1px 2px rgba(20, 24, 31, 0.08), 0 8px 24px -10px rgba(20, 24, 31, 0.28);
+  --shadow-accent: 0 1px 2px rgba(20, 24, 31, 0.08), 0 8px 24px -10px rgba(20, 24, 31, 0.28);
+  --shadow-cta: 0 1px 2px rgba(20, 24, 31, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
+  --focus-outline: 3px solid var(--primary);
 
   /* Spacing (4px scale) */
   --s-1: 4px;
@@ -108,6 +110,7 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fs-xs: 0.75rem;
+  --fs-label: 0.875rem; /* sentence-case labels (eyebrows, stat labels) */
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
   --fs-lg: 1.125rem;
@@ -121,7 +124,7 @@
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
-  --fw-black: 800;
+  --fw-black: 700;
 
   /* Sizing */
   --tap: 48px;
@@ -134,11 +137,11 @@
   --safe-left: env(safe-area-inset-left, 0px);
 
   /* Motion */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur: 220ms;
   --dur-slow: 600ms;
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1); /* name kept; no overshoot */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -166,8 +169,8 @@
     --red-soft: rgba(255, 107, 94, 0.16);
     --stop: #FF9A90;
     --ring-line: rgba(255, 255, 255, 0.25);
-    --grad-hero: radial-gradient(70% 90% at 100% 0%, rgba(63, 193, 201, 0.28) 0%, rgba(63, 193, 201, 0) 55%), linear-gradient(140deg, #0F5961 0%, #0D3F48 55%, #0F2830 100%);
-    --grad-accent: radial-gradient(70% 90% at 100% 0%, rgba(242, 160, 78, 0.30) 0%, rgba(242, 160, 78, 0) 55%), linear-gradient(140deg, #8E4A12 0%, #6A360D 55%, #47250B 100%);
+    --grad-hero: linear-gradient(160deg, #0F5961 0%, #0D4650 55%, #0F3038 100%);
+    --grad-accent: linear-gradient(160deg, #8E4A12 0%, #73390E 55%, #5A2D0B 100%);
     --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 100%);
     --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -194,11 +197,12 @@
     --chart-3: #A99CF2;
     --grad-primary-btn: linear-gradient(180deg, #5ED0D7 0%, #3FC1C9 100%);
     --grad-accent-btn: linear-gradient(180deg, #F6B26B 0%, #F2A04E 100%);
-    --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 55%, #E9C55A 100%);
-    --shadow-hero: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-    --shadow-accent: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-    --shadow-cta: 0 8px 22px -6px rgba(63, 193, 201, 0.35);
+    --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 100%);
+    --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
+    --focus-outline: 3px solid var(--primary);
   }
 }
 
@@ -226,8 +230,8 @@
   --red-soft: rgba(255, 107, 94, 0.16);
   --stop: #FF9A90;
   --ring-line: rgba(255, 255, 255, 0.25);
-  --grad-hero: radial-gradient(70% 90% at 100% 0%, rgba(63, 193, 201, 0.28) 0%, rgba(63, 193, 201, 0) 55%), linear-gradient(140deg, #0F5961 0%, #0D3F48 55%, #0F2830 100%);
-  --grad-accent: radial-gradient(70% 90% at 100% 0%, rgba(242, 160, 78, 0.30) 0%, rgba(242, 160, 78, 0) 55%), linear-gradient(140deg, #8E4A12 0%, #6A360D 55%, #47250B 100%);
+  --grad-hero: linear-gradient(160deg, #0F5961 0%, #0D4650 55%, #0F3038 100%);
+  --grad-accent: linear-gradient(160deg, #8E4A12 0%, #73390E 55%, #5A2D0B 100%);
   --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 100%);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -254,13 +258,14 @@
   --chart-3: #A99CF2;
   --grad-primary-btn: linear-gradient(180deg, #5ED0D7 0%, #3FC1C9 100%);
   --grad-accent-btn: linear-gradient(180deg, #F6B26B 0%, #F2A04E 100%);
-  --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 55%, #E9C55A 100%);
-  --shadow-hero: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-  --shadow-accent: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-  --shadow-cta: 0 8px 22px -6px rgba(63, 193, 201, 0.35);
+  --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 100%);
+  --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
+  --focus-outline: 3px solid var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur: 0ms; }
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
 }
