@@ -84,6 +84,14 @@ export function renderErrorCard(root, ctx, m) {
 }
 
 /**
+ * Start loading the view module of `hash` (boot: in parallel with the content download). Never rejects.
+ * @param {string} hash
+ */
+export function preloadView(hash) {
+  return import(`./views/${matchRoute(hash).route.view}.js`).catch(() => null);
+}
+
+/**
  * @param {{root: HTMLElement, ctx: Omit<import('./types.js').ViewContext,'params'|'query'>, onRoute?: (m: ReturnType<typeof matchRoute>) => void}} opts
  */
 export function startRouter({ root, ctx, onRoute }) {

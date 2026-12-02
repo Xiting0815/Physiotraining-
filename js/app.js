@@ -319,17 +319,20 @@ function startSync(store, content) {
 async function main() {
   const root = document.getElementById('app');
   try {
-    const [store, contentMod, routerMod] = await Promise.all([
+    // Startup: every module, the content download (data/*.json) and the module of the first view are requested in
+    // parallel – no waterfall of round trips on a cold start. Errors are handled where the results are awaited.
+    const contentP = import('./content.js').then((m) => m.loadContent());
+    contentP.catch(() => {}); // reported below („Inhalte nicht geladen“)
+    import('./router.js').then((r) => r.preloadView?.(location.hash)).catch(() => {});
+    const [store, contentMod, routerMod, ui, audio] = await Promise.all([
       import('./store.js'), import('./content.js'), import('./router.js'),
-    ]);
-    storeMod = store;
-    // optional modules: a failing component must not take the whole app down
-    const [ui, audio] = await Promise.all([
+      // optional modules: a failing component must not take the whole app down
       import('./views/ui.js').catch((e) => { console.error(e); return null; }),
       import('./util/audio.js').catch((e) => { console.error(e); return null; }),
       ...['./components/pt-timer.js', './components/pt-figure.js', './components/pt-pain-scale.js']
         .map((p) => import(p).catch((e) => console.error(`${p} nicht geladen`, e))),
     ]);
+    storeMod = store;
     const applyFont = (s) => { try { ui?.applyFontScale?.(s); } catch (e) { console.error(e); } };
 
     const data = store.load();
@@ -344,7 +347,7 @@ async function main() {
 
     let content;
     try {
-      content = await contentMod.loadContent();
+      content = await contentP.catch(() => contentMod.loadContent()); // one retry (loadContent resets after a failure)
     } catch (err) {
       console.error(err);
       root.innerHTML = '<div class="card"><h2>Inhalte nicht geladen</h2><p>Bitte Verbindung prüfen und neu laden.</p>'

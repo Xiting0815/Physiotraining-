@@ -21,3 +21,28 @@ test('sanitize: band colours are restricted to plain colour values (no CSS injec
   assert.equal(c.x, undefined, 'unknown band without valid colour gets none (views use var(--muted))');
   assert.equal(out.settings.bands.length, 5, 'bands themselves are kept');
 });
+
+test('content: all data files are requested in parallel (optional files no longer wait for the required ones)', async () => {
+  const { loadContent } = await import('../js/content.js');
+  const { readFileSync } = await import('node:fs');
+  const orig = globalThis.fetch;
+  const started = [];
+  const gates = [];
+  globalThis.fetch = (url) => {
+    const name = String(url).match(/data\/([^/]+)\.json/)?.[1];
+    started.push(name);
+    return new Promise((resolve) => gates.push(() => {
+      try { const j = JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8')); resolve({ ok: true, json: async () => j }); }
+      catch { resolve({ ok: false, status: 404, json: async () => null }); }
+    }));
+  };
+  try {
+    const p = loadContent({ force: true });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(started.slice().sort(), ['badges', 'equipment', 'exercises', 'figure-overrides', 'phases', 'poses', 'quotes', 'workouts'],
+      'every file is in flight before the first response arrives');
+    gates.forEach((g) => g());
+    const c = await p;
+    assert.ok(c.exercises.length > 10 && c.quotes.length > 0 && c.equipment);
+  } finally { globalThis.fetch = orig; }
+});
