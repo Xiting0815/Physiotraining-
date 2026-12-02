@@ -47,6 +47,15 @@ test('content: all data files are requested in parallel (optional files no longe
   } finally { globalThis.fetch = orig; }
 });
 
+test('import: an oversized file is rejected before it is read (no tab freeze)', async () => {
+  const { readBackupFile, MAX_BACKUP_BYTES } = await import('../js/util/export-import.js');
+  let read = false;
+  const file = { name: 'x.json', size: MAX_BACKUP_BYTES + 1, text: async () => { read = true; return '{}'; } };
+  await assert.rejects(readBackupFile(file), /zu groß/);
+  assert.equal(read, false);
+  assert.ok(MAX_BACKUP_BYTES >= 10 * 1024 * 1024, 'real backups (localStorage ≤ 5 MB) always fit');
+});
+
 test('migrate: "__proto__" keys from a backup/sync file never become prototypes', () => {
   const json = '{"schemaVersion":1,"settings":{"__proto__":{"surgeryDate":"2030-01-01"},"profile":{"__proto__":{"weightKg":500}}},'
     + '"state":{"__proto__":{"evil":true}},"sessions":[]}';

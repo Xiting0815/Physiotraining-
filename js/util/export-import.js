@@ -230,6 +230,9 @@ export function downloadBackup() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Largest accepted backup file (bytes). */
+export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
+
 /**
  * Read a backup file and import it (replace = default, or merge by session id).
  * @param {File} file
@@ -237,6 +240,8 @@ export function downloadBackup() {
  * @returns {Promise<void>}
  */
 export async function readBackupFile(file, { mode = 'replace' } = {}) {
+  // localStorage holds ≤ ~5 MB, so a real backup is far smaller; a huge (wrong) file would freeze the tab
+  if (Number(file?.size) > MAX_BACKUP_BYTES) throw new Error('Die Datei ist zu groß für eine Physio-Sicherung.');
   const text = await file.text();
   importData(prepareImport(text, get(), { mode }));
 }
