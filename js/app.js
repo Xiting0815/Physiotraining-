@@ -376,10 +376,16 @@ function registerServiceWorker() {
   let userAccepted = false;
   let deferred = null;
   let observer = null;
-  sw.addEventListener('controllerchange', () => {
-    if (!userAccepted || reloading) return;
+  const reloadOnce = () => {
+    if (reloading) return;
     reloading = true;
     location.reload();
+  };
+  sw.addEventListener('controllerchange', () => {
+    // Another tab/window accepted the update: this page still runs the old code against the new cache (lazy view
+    // modules would come from the new version) → offer „neu laden“ (no forced reload: a form may be half filled).
+    if (!userAccepted) { showUpdateToast(sw.controller); return; }
+    reloadOnce();
   });
   const inSession = () => document.body.classList.contains('is-session');
   const flushDeferred = () => {
@@ -412,7 +418,9 @@ function registerServiceWorker() {
       + '<button type="button" class="btn btn--primary" data-sw-reload>neu laden</button>';
     toast.querySelector('[data-sw-reload]').addEventListener('click', () => {
       userAccepted = true;
-      worker.postMessage({ type: 'SKIP_WAITING' });
+      // still waiting → activate it (controllerchange reloads); already active (another tab accepted) → reload now
+      if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
+      else reloadOnce();
     });
     document.body.appendChild(toast);
   };
