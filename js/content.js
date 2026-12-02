@@ -1,5 +1,8 @@
 // Loads static content from data/*.json. See docs/SPEC.md §6.1–6.6, §7.4.
-import { getWorkout as logicGetWorkout } from './logic/progression.js';
+// No static imports: the data requests start as soon as this small module is evaluated (boot critical path);
+// the logic module behind getAnyWorkout is loaded alongside the data.
+/** @type {typeof import('./logic/progression.js').getWorkout|null} */
+let logicGetWorkout = null;
 
 const FILES = ['exercises', 'workouts', 'phases', 'poses', 'badges'];
 const dataUrl = (name) => new URL(`../data/${name}.json`, import.meta.url).href;
@@ -40,8 +43,12 @@ export function loadContent({ force = false } = {}) {
   if (content && !force) return Promise.resolve(content);
   if (pending && !force) return pending;
   pending = (async () => {
+    // all requests in flight at once (the optional files used to wait for the required ones: one extra round trip)
+    const logic = import('./logic/progression.js').then((m) => { logicGetWorkout = m.getWorkout; }).catch(() => {});
+    const optional = Promise.all([fetchOptional('equipment'), fetchOptional('quotes'), fetchOptional('figure-overrides')]);
     const [exercises, workouts, phases, poses, badges] = await Promise.all(FILES.map(fetchJson));
-    const [equipment, quotes, figOv] = await Promise.all([fetchOptional('equipment'), fetchOptional('quotes'), fetchOptional('figure-overrides')]);
+    const [equipment, quotes, figOv] = await optional;
+    await logic;
     const figureOverrides = (figOv && typeof figOv.overrides === 'object' && figOv.overrides) || {};
     content = {
       exercises: unwrap(exercises, 'exercises').map((e) => withFigureOverride(e, figureOverrides[e?.id])),
@@ -71,7 +78,7 @@ export const getWorkout = (id) => content?.workouts.find((w) => w.id === id);
  * v2: any workout incl. the user's custom workouts (`state.customWorkouts`), see logic/progression.getWorkout.
  * @param {string} id @param {import('./types.js').State} [state]
  */
-export const getAnyWorkout = (id, state) => (content ? logicGetWorkout(id, content, state) : undefined);
+export const getAnyWorkout = (id, state) => (content && logicGetWorkout ? logicGetWorkout(id, content, state) : undefined);
 /** @param {string} id */
 export const getPhase = (id) => content?.phases.find((p) => p.id === id);
 /** @param {string} id */
