@@ -137,6 +137,16 @@ function exerciseCriteria(e, thr) {
   return c;
 }
 
+/**
+ * Light of one entry from its own pain report (pain during + sharp pain), same thresholds as the session light;
+ * null = nothing reported yet. Used for the warning while training (SPEC §21.1).
+ * @returns {Light|null}
+ */
+export function entryPainLight(entry, settings) {
+  if (!entry || (!entry.sharpPain && num(entry.painDuring) == null)) return null;
+  return exerciseCriteria(entry, thresholds(settings)).light;
+}
+
 /** Previous done session (excluding `session` itself), newest first. */
 function previousDone(session, history) {
   return (history || []).filter((h) => h && h.status === 'done' && h.id !== session?.id);
@@ -345,7 +355,8 @@ export function recommendLevels(session, history, state, content, settings, { to
   const seen = new Set();
 
   for (const e of session.exercises || []) {
-    if (!e || seen.has(e.exerciseId) || !performed(e)) continue;
+    // v5.6.1: an exercise stopped by red pain before the first set was finished still gets its „one step back“
+    if (!e || seen.has(e.exerciseId) || !(performed(e) || (!e.skipped && entryPainLight(e, settings) === 'red'))) continue;
     if (e.section !== 'knee' && e.section !== 'archery' && e.section !== 'cardio') continue;
     seen.add(e.exerciseId);
     const ex = exById.get(e.exerciseId);
@@ -382,12 +393,16 @@ export function recommendLevels(session, history, state, content, settings, { to
       if (n >= 2) { wantsProgress = true; reason = '2× grün und RPE ≤ 6 beim Rudern.'; }
       else { out.push(rec(id, 'hold', from, from, `Rudern locker – noch ${2 - n}× bis zur nächsten Stufe.`)); continue; }
     } else {
+      // v5.6.1: pain can be reported here too (e.g. shoulder) – it comes before the effort
+      const pain = entryPainLight(e, settings);
+      if (pain === 'red') { out.push(regressRec(ex, id, from, content, 'Schmerz bei dieser Übung.')); continue; }
+      if (pain === 'yellow') { out.push(rec(id, 'hold', from, from, 'Schmerz bei dieser Übung – Stufe halten.')); continue; }
       const rpe = num(e.rpe);
       if (rpe == null) continue;
       if (rpe >= 9) { out.push(regressRec(ex, id, from, content, `RPE ${rpe} – zu schwer.`)); continue; }
       if (rpe >= 7) { out.push(rec(id, 'hold', from, from, `RPE ${rpe} – Stufe halten.`)); continue; }
       const cur = (e.level ?? 0) === from ? 1 : 0;
-      const n = cur ? cur + streakFor(id, from, newestFirst, (_s, entries) => entries.every((x) => num(x.rpe) != null && x.rpe <= 6)) : 0;
+      const n = cur ? cur + streakFor(id, from, newestFirst, (_s, entries) => entries.every((x) => num(x.rpe) != null && x.rpe <= 6 && (entryPainLight(x, settings) ?? 'green') === 'green')) : 0;
       if (n >= 2) { wantsProgress = true; reason = '2× RPE ≤ 6 in Folge.'; }
       else { out.push(rec(id, 'hold', from, from, `RPE ${rpe} – noch ${2 - n}× locker bis zur nächsten Stufe.`)); continue; }
     }

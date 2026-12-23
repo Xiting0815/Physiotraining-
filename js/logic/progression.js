@@ -252,7 +252,7 @@ export function finisherEligible(session, settings) {
   if (pre?.mechanical?.locking || pre?.mechanical?.givingWay) reasons.push('Blockieren oder Wegknicken.');
   const entries = (session?.exercises || []).filter((e) => !e.finisher && !e.skipped);
   if (entries.some((e) => e.sharpPain)) reasons.push('Stechender Schmerz in dieser Einheit.');
-  if (entries.some((e) => typeof e.painDuring === 'number' && e.painDuring > g)) reasons.push(`Knieschmerz in dieser Einheit über ${g}/10.`);
+  if (entries.some((e) => typeof e.painDuring === 'number' && e.painDuring > g)) reasons.push(`Schmerz in dieser Einheit über ${g}/10.`);
   return { ok: reasons.length === 0, reasons };
 }
 

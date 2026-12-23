@@ -86,3 +86,120 @@ test('rowing start button: contrast ≥ 4.5:1 in light, dark, auto-light and aut
     await ctx.close();
   }
 });
+
+const PRE = { pain: 0, swelling: 0, mechanical: { locking: false, givingWay: false }, nightPain: false, swellingOver48h: false };
+const entry = (exerciseId, section, x = {}) => ({ exerciseId, section, level: 0, sets: [], painDuring: null, sharpPain: false, rpe: null, skipped: false, ...x });
+const active = (exercises, x = {}) => user((d) => {
+  d.settings.prepSeconds = 2;
+  d.state.activeSession = { id: 'a', workoutId: 'p1-a', phaseId: 'p1-basis', status: 'active', startedAt: new Date().toISOString(), taper: false, kind: 'strength', pausedMs: 0, pre: PRE, exercises, cursor: { index: 0, set: 0, step: 'exercise' }, ...x };
+});
+const pickPain = async (page, v) => { await page.$eval('[data-slot="pain"] pt-pain-scale', (e) => e.scrollIntoView({ block: 'center' })); await page.click(`[data-slot="pain"] pt-pain-scale button >> nth=${v}`); };
+const cta = (page) => page.getAttribute('[data-act="cta"]', 'data-cta');
+
+test('pain stop: red pain holds the big button (during rest, after the last set), survives reload, choices work', E2E, async () => {
+  const list = () => [entry('quad-set', 'knee', { plannedSets: 2 }), entry('mini-squat', 'knee', { plannedSets: 2 }), entry('seated-row', 'archery', { plannedSets: 1 })];
+  for (const scheme of ['light', 'dark']) {
+    const { page, ctx } = await open(active(list()), '#/session', { scheme });
+    await page.waitForSelector('.set-check');
+    await page.waitForTimeout(600);
+    await page.click('.set-check[data-set="0"]'); // set done → rest runs
+    await page.waitForSelector('pt-timer[data-role="rest"]');
+    await page.waitForTimeout(700);
+    await pickPain(page, 8);
+    await page.waitForSelector('[data-pain-stop]');
+    assert.equal(await cta(page), 'pain');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(SHOTS, `v561-pain-${scheme}.png`) });
+    const card = await page.locator('[data-pain-stop]').boundingBox();
+    assert.ok(card.y >= 60 && card.y < 500, `card in view (${card.y})`);
+    await page.click('[data-act="cta"]');
+    await page.waitForTimeout(300);
+    let a = (await stored(page)).state.activeSession;
+    assert.equal(a.cursor.index, 0, 'the big button does not lead on');
+    await page.reload();
+    await page.waitForSelector('[data-pain-stop]');
+    assert.equal(await cta(page), 'pain', 'still held after a reload');
+    await page.click('[data-key="continue"]');
+    assert.equal(await cta(page), 'start');
+    await page.reload();
+    await page.waitForSelector('[data-pain-chosen="continue"]');
+    assert.equal(await cta(page), 'start', 'choice survives a reload');
+    await page.waitForTimeout(1200);
+    await page.click('.set-check[data-set="1"]'); // last set
+    await page.waitForTimeout(300);
+    assert.equal(await cta(page), 'next');
+    await pickPain(page, 9);
+    await page.waitForSelector('[data-pain-stop]');
+    assert.equal(await cta(page), 'pain', 'worse pain asks again after the last set');
+    await page.click('[data-act="skip"]');
+    await page.waitForTimeout(300);
+    assert.equal((await stored(page)).state.activeSession.cursor.index, 0, 'the skip link asks too');
+    await page.click('[data-key="skip-knee"]');
+    await page.waitForTimeout(500);
+    a = (await stored(page)).state.activeSession;
+    assert.equal(a.cursor.index, 2, 'on to the exercise without knee load');
+    assert.equal(a.exercises[1].skipReason, 'pain');
+    // shoulder pain
+    await page.click('[data-slot="pain"] > summary');
+    await page.waitForTimeout(1100);
+    await pickPain(page, 7);
+    await page.waitForSelector('[data-key="skip-exercise"]');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: join(SHOTS, `v561-pain-shoulder-${scheme}.png`) });
+    await page.click('[data-key="skip-exercise"]');
+    await page.waitForSelector('[data-act="finish"]');
+    await page.click('pt-pain-scale button >> nth=2');
+    await page.click('[data-act="finish"]');
+    await page.waitForSelector('.ses-summary');
+    const s = (await stored(page)).sessions.at(-1);
+    assert.equal(s.traffic.provisional, 'red');
+    assert.equal(s.score.points, s.score.max, 'nothing lost for the sets left out');
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(SHOTS, `v561-summary-${scheme}.png`) });
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  }
+});
+
+test('pain stop: „Leichter“, „Beenden“ while the set timer runs, rowing warm-up', E2E, async () => {
+  const { page, ctx } = await open(active([entry('mini-squat', 'knee', { plannedSets: 2, level: 1 }), entry('quad-set', 'knee', { plannedSets: 3 })]), '#/session');
+  await page.waitForSelector('.set-check');
+  await page.waitForTimeout(800);
+  await page.click('[data-act="cta"]');
+  await page.waitForTimeout(500);
+  assert.equal(await cta(page), 'pause');
+  await pickPain(page, 7);
+  await page.waitForSelector('[data-pain-stop]');
+  assert.equal(await page.$eval('pt-timer[data-role="work"]', (t) => t.running), false, 'running set stops');
+  await page.click('[data-key="easier"]');
+  await page.waitForTimeout(300);
+  let a = (await stored(page)).state.activeSession;
+  assert.equal(a.exercises[0].level, 0);
+  assert.equal(a.exercises[1].plannedSets, 2);
+  await page.click('[data-act="pain-undo"]');
+  await page.waitForSelector('[data-pain-stop]');
+  await page.click('[data-key="end"]');
+  await page.waitForSelector('[data-act="finish"]');
+  a = (await stored(page)).state.activeSession;
+  assert.equal(a.cursor.step, 'post');
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
+
+  const r = await open(active([entry('row-warmup-10', 'cardio', { plannedSets: 1 }), entry('mini-squat', 'knee', { plannedSets: 2 }), entry('seated-row', 'archery', { plannedSets: 1 })]), '#/session');
+  await r.page.waitForSelector('[data-act="row-tick"]');
+  await pickPain(r.page, 8);
+  await r.page.waitForSelector('[data-pain-stop]');
+  assert.equal(await cta(r.page), 'pain');
+  await r.page.waitForTimeout(700);
+  await r.page.screenshot({ path: join(SHOTS, 'v561-pain-row.png') });
+  await r.page.click('[data-key="skip-knee"]');
+  await r.page.waitForTimeout(500);
+  assert.equal(await cta(r.page), 'row-done');
+  await r.page.click('[data-act="cta"]');
+  await r.page.waitForTimeout(500);
+  a = (await stored(r.page)).state.activeSession;
+  assert.equal(a.cursor.index, 2);
+  assert.ok(a.exercises[0].sets.some((x) => x.done), 'rowed minutes are kept');
+  assert.deepEqual(r.page.errors, []);
+  await r.ctx.close();
+});

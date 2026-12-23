@@ -3,6 +3,7 @@
 // The few DOM helpers at the bottom (toast, sheet, styles) only touch `document` when called.
 // See docs/SPEC.md §4.2, §5, §6.7, §8.
 import { evaluateSession, finalizeWithNextDay, recommendLevels, thresholds, LIGHT_LABELS, worst } from '../logic/traffic-light.js';
+import { lightenEntry } from '../logic/pain-stop.js';
 import { rotationAfter, applyRecommendation, getWorkout, workoutKind } from '../logic/progression.js';
 import { xpFor, levelFor, evaluateBadges, sessionScore, XP } from '../logic/motivation.js';
 import { doneSessions, sessionLight, personalRecords, newRecords, dayOf, isCardioSession, inSessionRowingParts } from '../logic/stats.js';
@@ -215,8 +216,8 @@ export const setXp = () => XP.perSet;
 /** XP collected so far in an active session (without the finish bonus). */
 export const liveXp = (session) => xpFor({ ...session, status: 'active' });
 
-/** Entries the user still walks through (pre-check "upper body only" hides knee entries). */
-export const isVisible = (entry) => !(entry?.skipped && entry.skipReason === 'precheck');
+/** Entries the user still walks through (hidden: pre-check „nur Oberkörper“ and exercises left out because of pain). */
+export const isVisible = (entry) => !(entry?.skipped && (entry.skipReason === 'precheck' || entry.skipReason === 'pain'));
 
 export function nextIndex(session, from) {
   const list = session?.exercises || [];
@@ -284,15 +285,7 @@ export function applyLighterVariants(session, content) {
   for (const e of session.exercises || []) {
     if (!isKneeEntry(e, content)) continue;
     const ex = exOf(content, e.exerciseId);
-    const planned = e.plannedSets ?? ex?.levels?.[e.level ?? 0]?.sets ?? 1;
-    if ((e.level ?? 0) > 0 && ex) {
-      e.level -= 1;
-      const sets = ex.levels[e.level]?.sets ?? planned;
-      e.plannedSets = session.taper ? Math.max(1, Math.round(sets * 0.65)) : sets;
-    } else {
-      e.plannedSets = Math.max(1, Math.round(planned * 0.6));
-    }
-    e.lighter = true;
+    lightenEntry(e, ex, { taper: !!session.taper });
   }
   session.mode = 'light';
   return session;
@@ -321,9 +314,10 @@ export function sessionHoldSeconds(session) {
 export function setTotals(session) {
   let done = 0, planned = 0;
   for (const e of session?.exercises || []) {
-    if (e.skipReason === 'precheck') continue;
+    if (!isVisible(e)) continue;
     done += doneCount(e);
-    planned += Math.max(e.plannedSets ?? 0, (e.sets || []).length);
+    // sets left out because of pain are not „missing“ (SPEC §21.1)
+    planned += e.stopped === 'pain' ? doneCount(e) : Math.max(e.plannedSets ?? 0, (e.sets || []).length);
   }
   return { done, planned };
 }
@@ -603,13 +597,15 @@ export function rowPhaseSay(phase, content, session) {
 
 /**
  * State of the big bottom button of an exercise screen (SPEC §18.2). Pure – the session view feeds the facts.
+ * v5.6.1: `painPending` (red pain without a decision) comes first – the button then only points to the choices.
  * Order: rowing part → done/finish → rest → timer (start/pause/resume) → manual „Satz fertig“.
  * The button never skips an unfinished exercise (that is the small „Übung überspringen“ link).
  * @param {{allDone?: boolean, hasNext?: boolean, resting?: boolean, timerLed?: boolean,
- *   timerState?: 'idle'|'running'|'paused'|'done'|null, rowEntry?: boolean, rowDone?: boolean}} f
- * @returns {{key: 'row-done'|'next'|'finish'|'skip-rest'|'start'|'pause'|'resume'|'set-done', label: string}}
+ *   timerState?: 'idle'|'running'|'paused'|'done'|null, rowEntry?: boolean, rowDone?: boolean, painPending?: boolean}} f
+ * @returns {{key: 'pain'|'row-done'|'next'|'finish'|'skip-rest'|'start'|'pause'|'resume'|'set-done', label: string}}
  */
 export function ctaState(f = {}) {
+  if (f.painPending) return { key: 'pain', label: 'Bitte erst wählen' };
   if (f.rowEntry) {
     if (!f.rowDone) return { key: 'row-done', label: 'Gerudert ✓' };
     return f.hasNext ? { key: 'next', label: 'Weiter' } : { key: 'finish', label: 'Zum Abschluss' };
@@ -841,14 +837,8 @@ export function applyLighterCardio(session, content) {
   return session;
 }
 
-/** Live traffic light of the rowing entry (pain during + sharp pain) for the in-session warning. */
-export function rowingPainLight(entry, settings) {
-  const thr = thresholds(settings);
-  if (entry?.sharpPain) return 'red';
-  const p = entry?.painDuring;
-  if (!isNum(p)) return null;
-  return p > thr.yellowMax ? 'red' : p > thr.greenMax ? 'yellow' : 'green';
-}
+/** Live traffic light of the running entry (pain during + sharp pain) for the in-session warning. */
+export { entryPainLight as rowingPainLight } from '../logic/traffic-light.js';
 
 /** Default answers of a check (pre/post/next day); post-op sessions add redness + fever. */
 export function withPostOpFlags(draft, postOp) {
@@ -1128,6 +1118,15 @@ pt-timer[data-ses-onerep] .pt-timer__meta{display:none}
 .ses-done__icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--green);color:var(--on-primary);font-size:20px;flex:none}
 .ses-sharp{margin-top:var(--s-3);min-height:56px}
 .ses-sharp[aria-pressed="true"]{background:var(--red);color:var(--on-primary)}
+.ses-pain-stop{scroll-margin-top:calc(var(--safe-top,0px) + 100px)}
+.ses-pain-stop .card__title{font-size:var(--fs-xl);margin:var(--s-3) 0 var(--s-1)}
+.ses-pain-stop p{font-size:17px}
+.ses-pain-stop .btn{white-space:normal;line-height:1.25;padding-top:8px;padding-bottom:8px;font-size:18px}
+.ses-pain-stop .btn--outline{background:var(--surface)}
+.ses-pain-stop .btn--ghost{color:var(--text)}
+.ses-pain-chosen{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);font-size:16px}
+.ses-painmore>summary{min-height:52px;font-size:17px}
+.ses-cta>.ses-cta__main.is-held{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 2px var(--stop)}
 .ses-shake{animation:ses-shake .45s ease-in-out}
 @keyframes ses-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 /* ready for the next step: a steady ring instead of a looping pulse */

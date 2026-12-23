@@ -18,7 +18,7 @@
 // removing or changing app files (the version is a content hash, so any change triggers an update).
 
 // <precache-version>
-const CACHE_VERSION = '0025a5e109';
+const CACHE_VERSION = '10e8b020f0';
 // </precache-version>
 const CACHE_PREFIX = 'physio-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
@@ -61,6 +61,7 @@ const PRECACHE = [
   'js/logic/insights.js',
   'js/logic/motivation.js',
   'js/logic/next-day.js',
+  'js/logic/pain-stop.js',
   'js/logic/progression.js',
   'js/logic/schedule.js',
   'js/logic/shoulder.js',
@@ -88,6 +89,7 @@ const PRECACHE = [
   'js/views/history.js',
   'js/views/insights.js',
   'js/views/next-day.js',
+  'js/views/pain-card.js',
   'js/views/plan.js',
   'js/views/profile.js',
   'js/views/session-helpers.js',

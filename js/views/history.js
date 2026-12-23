@@ -300,7 +300,7 @@ export function render(root, { store, content, query }) {
           return html`<li>
             <span class="pv-sec-dot ${e.section === 'knee' ? 'is-knee' : e.section === 'archery' || e.section === 'cardio' ? 'is-archery' : ''}"></span>
             <span class="pv-ex-sum__name">${exName(e.exerciseId)}</span>
-            <span class="pv-ex-sum__val">${e.skipped ? 'übersprungen' : e.section === 'cardio' || (e.sets || []).some((x) => x?.seconds && !x?.reps) ? fmtDuration((e.sets || []).reduce((a, x) => a + (x?.done ? x.seconds || 0 : 0), 0)) : `${doneSets} ${doneSets === 1 ? 'Satz' : 'Sätze'}`}${e.painDuring != null ? ` · S ${e.painDuring}` : ''}${e.rpe != null ? ` · RPE ${e.rpe}` : ''}${e.sharpPain ? ' · ⚡' : ''}</span>
+            <span class="pv-ex-sum__val">${e.skipped ? (e.skipReason === 'pain' ? 'wegen Schmerz ausgelassen' : 'übersprungen') : e.section === 'cardio' || (e.sets || []).some((x) => x?.seconds && !x?.reps) ? fmtDuration((e.sets || []).reduce((a, x) => a + (x?.done ? x.seconds || 0 : 0), 0)) : `${doneSets} ${doneSets === 1 ? 'Satz' : 'Sätze'}`}${e.painDuring != null ? ` · S ${e.painDuring}` : ''}${e.rpe != null ? ` · RPE ${e.rpe}` : ''}${e.sharpPain ? ' · ⚡' : ''}</span>
           </li>`;
         })}</ul>
       </details>

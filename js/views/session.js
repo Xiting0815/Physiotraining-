@@ -21,6 +21,9 @@ import { say, cancel as voiceCancel, unlock as voiceUnlock, cueVibrate } from '.
 import { targetFace, confetti } from '../components/celebrate.js';
 import { xpBar } from '../components/charts.js';
 import { cueWordsFor } from '../logic/cues.js';
+import { painPending, applyPainChoice, undoPainChoice } from '../logic/pain-stop.js';
+import { entryPainLight } from '../logic/traffic-light.js';
+import { painCardHtml } from './pain-card.js';
 import * as H from './session-helpers.js';
 
 export const title = 'Training';
@@ -172,6 +175,37 @@ export function render(root, ctx) {
     chip.classList.add('is-bump');
     setTimeout(() => chip.classList.remove('is-bump'), 240);
   };
+
+  // ------------------------------------------------------------------ pain stop (SPEC §21.1)
+  const isPainPending = (idx) => painPending(session.exercises[idx], settings());
+  const toPainCard = () => toTimer(root.querySelector('[data-pain-stop]'));
+  const paintPainCard = (idx) => {
+    const slot = root.querySelector('[data-slot="painstop"]');
+    if (slot) paint(slot, html`${painCardHtml(session, idx, settings(), content)}`);
+  };
+  /** Pain or sharp pain of the entry on screen changed: store, warn, stop the running set. */
+  function painChanged(idx) {
+    const entry = session.exercises[idx];
+    if (entryPainLight(entry, settings()) !== 'red' && (entry.painChoice || entry.stopped)) undoPainChoice(session, idx);
+    persist();
+    paintPainCard(idx);
+    if (isPainPending(idx)) {
+      const work = root.querySelector('pt-timer[data-role="work"]');
+      if (work?.running) work.pause();
+      say('Stopp. Wähle in Ruhe, wie es weitergeht.', { priority: 'high', interrupt: true, cue: 'relax' });
+      toPainCard();
+    }
+    screen.refreshCta?.();
+  }
+  /** Red pain without a decision anywhere before `target` → stay on / go back to that exercise. */
+  function heldByPain(target, from) {
+    const end = target < 0 ? session.exercises.length : target;
+    const p = session.exercises.findIndex((e, i) => i < end && H.isVisible(e) && isPainPending(i));
+    if (p < 0) return false;
+    if (p !== from || session.cursor.step !== 'exercise') goTo(p, from);
+    nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.');
+    return true;
+  }
 
   // ------------------------------------------------------------------ menu (pause / abort)
   async function openMenu() {
@@ -538,12 +572,15 @@ export function render(root, ctx) {
           ${samePain != null ? html`<div class="ses-pain-same" data-pain-same ${entry.painDuring != null ? 'hidden' : ''}><button type="button" class="btn btn--soft" data-act="pain-same" data-v="${samePain}">Wie eben (${samePain})</button><span>oder unten wählen</span></div>` : ''}
           <pt-pain-scale label="Schmerz während der Übung" data-f="painDuring" ${entry.painDuring != null ? html`value="${entry.painDuring}"` : ''}></pt-pain-scale>
           <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!entry.sharpPain)}">⚡ Stechender Schmerz</button>
-          <p class="text-sm muted mt-2 mb-0" data-sharp-note ${entry.sharpPain ? '' : 'hidden'}>Bei stechendem Schmerz die Übung beenden und mit der nächsten weitermachen. Das ist kluges Training, kein Aufgeben.</p>
         </section>` : ''}
       ${archery ? html`<section class="card" data-slot="rpe" ${allDone || entry.rpe != null ? '' : 'hidden'}>
           <pt-pain-scale kind="rpe" label="Anstrengung (RPE)" data-f="rpe" ${entry.rpe != null ? html`value="${entry.rpe}"` : ''}></pt-pain-scale>
           <p class="text-xs muted mt-2 mb-0">≤ 6 locker · 7–8 fordernd · ≥ 9 zu schwer</p>
         </section>` : ''}
+      ${knee ? '' : html`<details class="disclosure ses-painmore" data-slot="pain" ${entry.painDuring != null || entry.sharpPain ? 'open' : ''}><summary>Tut dabei etwas weh?</summary><div>
+          <pt-pain-scale label="Schmerz bei dieser Übung" data-f="painDuring" ${entry.painDuring != null ? html`value="${entry.painDuring}"` : ''}></pt-pain-scale>
+          <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!entry.sharpPain)}">⚡ Stechender Schmerz</button></div></details>`}
+      <div data-slot="painstop"></div>
       <button type="button" class="ses-link ses-skip" data-act="skip">Übung überspringen</button>
       <div class="sticky-cta"><div class="ses-cta">
         <button type="button" class="btn btn--outline btn--prev" data-act="prev" aria-label="Vorherige Übung" ${prev < 0 ? 'disabled' : ''}>${raw(ICON.prev)}</button>
@@ -554,10 +591,12 @@ export function render(root, ctx) {
     armGuard();
     wireWorkTimer(entry, dose);
     wireLongPress(entry, dose);
+    paintPainCard(idx);
     // v5.3 (SPEC §18.2): the big button follows the set: Satz starten → Anhalten/Weiter → Pause überspringen → Nächste Übung
     const ctaFacts = () => {
       const work = root.querySelector('pt-timer[data-role="work"]');
       return {
+        painPending: isPainPending(idx),
         allDone: H.doneCount(entry) >= dose.sets,
         hasNext: next >= 0,
         resting: !!screen.resting,
@@ -571,6 +610,7 @@ export function render(root, ctx) {
       const st = H.ctaState(ctaFacts());
       if (b.dataset.cta !== st.key) { b.dataset.cta = st.key; b.textContent = st.label; }
       b.classList.toggle('ses-pulse', st.key === 'next' || st.key === 'finish');
+      b.classList.toggle('is-held', st.key === 'pain');
     };
     screen.refreshCta();
 
@@ -578,7 +618,7 @@ export function render(root, ctx) {
     onChange = (e) => {
       const t = /** @type {any} */ (e.target);
       if (t.tagName !== 'PT-PAIN-SCALE' || e.type !== 'change') return;
-      if (t.dataset.f === 'painDuring') { entry.painDuring = e.detail?.value ?? t.value; persist(); bumpXp(); hidePainSame(); }
+      if (t.dataset.f === 'painDuring') { entry.painDuring = e.detail?.value ?? t.value; hidePainSame(); painChanged(idx); }
       if (t.dataset.f === 'rpe') { entry.rpe = e.detail?.value ?? t.value; persist(); }
     };
 
@@ -595,6 +635,7 @@ export function render(root, ctx) {
         voiceUnlock();
         const st = H.ctaState(ctaFacts());
         const work = root.querySelector('pt-timer[data-role="work"]');
+        if (st.key === 'pain') { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
         if (st.key === 'next' || st.key === 'finish') { actions.next(); return; }
         if (st.key === 'skip-rest') { afterRest(); screen.refreshCta?.(); return; }
         if (st.key === 'start' || st.key === 'set-done') collapseMore();
@@ -632,6 +673,7 @@ export function render(root, ctx) {
         completeSet(entry, dose, i, b);
       },
       tempo: () => {
+        if (isPainPending(idx)) { toPainCard(); return; }
         voiceUnlock();
         collapseMore();
         entry.manualTempo = false;
@@ -655,26 +697,48 @@ export function render(root, ctx) {
         entry.painDuring = v;
         const scale = /** @type {any} */ (root.querySelector('[data-slot="pain"] pt-pain-scale'));
         if (scale) scale.setAttribute('value', String(v));
-        persist();
-        bumpXp();
         hidePainSame();
         H.toast(`Schmerz ${v}/10 übernommen`, { icon: '✓', kind: '' });
+        painChanged(idx);
       },
       sharp: (b) => {
         entry.sharpPain = !entry.sharpPain;
         b.setAttribute('aria-pressed', String(entry.sharpPain));
-        const note = root.querySelector('[data-sharp-note]');
-        if (note) note.hidden = !entry.sharpPain;
+        painChanged(idx);
+      },
+      'pain-choose': (b) => {
+        const key = b.dataset.key;
+        applyPainChoice(session, idx, key, content);
+        voiceCancel();
+        if (key === 'end') { stopRest(); goTo(-1, idx); return; }
+        if (key === 'skip-knee' || key === 'skip-exercise') {
+          const to = H.nextIndex(session, idx);
+          H.toast(key === 'skip-knee' ? 'Das Knie hat Pause.' : 'Übung ausgelassen', { icon: '💚', kind: 'success' });
+          go(to, idx);
+          return;
+        }
         persist();
-        bumpXp();
+        if (key === 'easier') { H.toast('Leichter weiter: eine Stufe runter oder weniger Sätze.', { icon: '🪶', kind: '' }); renderExercise(); scrollTop(); return; }
+        paintPainCard(idx);
+        screen.refreshCta?.();
+      },
+      'pain-undo': () => {
+        undoPainChoice(session, idx);
+        persist();
+        renderExercise();
+        toPainCard();
       },
       skip: () => {
-        if (H.doneCount(entry) === 0) entry.skipped = true;
+        if (heldByPain(next, idx)) return;
+        // red pain must stay visible for the traffic light → „stopped“, not „skipped“
+        if (entryPainLight(entry, settings()) === 'red') entry.stopped = 'pain';
+        else if (H.doneCount(entry) === 0) entry.skipped = true;
         H.toast(H.doneCount(entry) ? 'Restliche Sätze ausgelassen' : 'Übung übersprungen', { icon: '↷', kind: '' });
         go(next, idx);
       },
       prev: () => { if (prev >= 0) go(prev, idx); },
       next: () => {
+        if (heldByPain(next, idx)) return;
         const done = H.doneCount(entry);
         if (knee && done > 0 && entry.painDuring == null) {
           nudge(root.querySelector('[data-slot="pain"]'), 'Kurz eintragen: Schmerz während der Übung.');
@@ -697,6 +761,7 @@ export function render(root, ctx) {
   }
 
   function go(target, from) {
+    if (heldByPain(target, from)) return;
     if (maybeOfferFinisher(target, from)) return;
     goTo(target, from);
   }
@@ -829,6 +894,7 @@ export function render(root, ctx) {
   function completeSet(entry, dose, i, btn) {
     screen.tickedAt = { ...(screen.tickedAt || {}), [i]: perfNow() };
     H.markSet(entry, i, H.setValues(dose));
+    if (!entry.painChoice) delete entry.stopped;
     session.cursor.set = H.doneCount(entry);
     persist();
     refreshSets(entry, dose);
@@ -845,6 +911,7 @@ export function render(root, ctx) {
   /** "Übung fertig. Nächste Übung: <Name>" (or the last-exercise variant). */
   function announceExerciseDone(entry) {
     const idx = session.exercises.indexOf(entry);
+    if (isPainPending(idx)) return; // the pain card asks what comes next
     const n = H.nextIndex(session, idx < 0 ? session.cursor.index : idx);
     const nextEx = n >= 0 ? exById(session.exercises[n].exerciseId) : null;
     const ex = exById(entry.exerciseId);
@@ -864,6 +931,7 @@ export function render(root, ctx) {
     stopRest();
     const timer = root.querySelector('[data-slot="timer"]');
     if (timer) timer.hidden = true;
+    if (isPainPending(session.exercises.indexOf(entry))) { toPainCard(); return; }
     if (entry.section === 'archery') {
       const rpe = root.querySelector('[data-slot="rpe"]');
       if (rpe) { rpe.hidden = false; if (entry.rpe == null) setTimeout(() => smooth(rpe), 350); }
@@ -897,7 +965,7 @@ export function render(root, ctx) {
       t.start();
     }
     t?.addEventListener('done', (e) => { if (e.target === t) { afterRest(); screen.refreshCta?.(); } });
-    setTimeout(() => smooth(slot.firstElementChild), 120);
+    setTimeout(() => { if (!disposed && session && !isPainPending(session.exercises.indexOf(entry))) smooth(slot.firstElementChild); }, 120);
     screen.refreshCta?.();
   }
 
@@ -916,7 +984,9 @@ export function render(root, ctx) {
     const allDone = H.doneCount(entry) >= dose.sets;
     if (timerCard) timerCard.hidden = allDone;
     const work = root.querySelector('pt-timer[data-role="work"]');
-    if (work && !allDone && timerLed(dose)) {
+    if (isPainPending(session.cursor.index)) { // no next set before the decision
+      toPainCard();
+    } else if (work && !allDone && timerLed(dose)) {
       applyWorkPlan(work, entry);
       work.reset();
       work.start(); // starts with „Satz n von m. Bereit machen“ + 3-2-1
@@ -1060,7 +1130,7 @@ export function render(root, ctx) {
         <pt-pain-scale label="Knieschmerz beim Rudern" data-f="painDuring" ${main.painDuring != null ? html`value="${main.painDuring}"` : ''}></pt-pain-scale>
         <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!main.sharpPain)}">⚡ Stechender Schmerz</button>
       </section>
-      <div data-slot="redwarn"></div>
+      <div data-slot="painstop"></div>
       <details class="disclosure">
         <summary>Technik: Beine – Körper – Arme</summary>
         <div class="stack stack--sm">
@@ -1081,26 +1151,19 @@ export function render(root, ctx) {
       say(`Rudern: ${(seg ? mainBrief.title : `${Math.round(plannedSec / 60)} Minuten`).replace(/Min\./g, 'Minuten').replace(/–/g, ' bis ')}. Tippe auf Erledigt, wenn du fertig bist.`, { priority: 'normal', interrupt: true });
     }
 
-    const paintRedWarn = () => {
-      const slot = root.querySelector('[data-slot="redwarn"]');
-      if (!slot) return;
-      if (H.rowingPainLight(main, settings()) !== 'red') { slot.innerHTML = ''; return; }
-      paint(slot, html`<section class="card stop-card" role="alert">
-        <span class="traffic traffic--red">${LIGHT_LABELS.red}</span>
-        <h2 class="card__title mt-2">Das Knie meldet sich deutlich</h2>
-        <p class="mb-0">${main.sharpPain ? 'Stechender Schmerz' : `Schmerz ${main.painDuring}/10`} – bitte jetzt aufhören oder nur noch ganz locker ausrudern. Kluges Aufhören ist Training, kein Aufgeben.</p>
-      </section>`);
-    };
-    paintRedWarn();
+    paintPainCard(mainIdx);
     const isDone = () => entries.some((e) => H.doneCount(e) > 0);
     const refresh = () => {
       const d = isDone();
       const t = root.querySelector('[data-act="row-tick"]');
       if (t) t.setAttribute('aria-pressed', String(d)); // the box is drawn by CSS from aria-pressed
-      const st = H.ctaState({ rowEntry: true, rowDone: d, hasNext: seg ? next >= 0 : true });
+      const held = isPainPending(mainIdx);
+      const st = H.ctaState({ rowEntry: true, rowDone: d, hasNext: seg ? next >= 0 : true, painPending: held });
       const b = root.querySelector('[data-act="cta"]');
-      if (b) { b.dataset.cta = st.key; b.textContent = st.label; b.classList.toggle('ses-pulse', d); }
+      if (b) { b.dataset.cta = st.key; b.textContent = st.label; b.classList.toggle('ses-pulse', d && !held); b.classList.toggle('is-held', held); }
     };
+    screen.refreshCta = refresh;
+    refresh();
     /** validate + store the minutes and display values; returns false (with a nudge) when something is missing */
     const save = () => {
       const minutes = Number(String(draft.minutes).replace(',', '.'));
@@ -1140,9 +1203,7 @@ export function render(root, ctx) {
       if (el.tagName === 'PT-PAIN-SCALE') {
         if (e.type !== 'change') return;
         main.painDuring = e.detail?.value ?? el.value;
-        persist();
-        paintRedWarn();
-        if (H.rowingPainLight(main, settings()) === 'red') smooth(root.querySelector('[data-slot="redwarn"]'));
+        painChanged(mainIdx);
         return;
       }
       const k = el.dataset?.row;
@@ -1174,13 +1235,32 @@ export function render(root, ctx) {
       sharp: (b) => {
         main.sharpPain = !main.sharpPain;
         b.setAttribute('aria-pressed', String(main.sharpPain));
+        painChanged(mainIdx);
+      },
+      'pain-choose': (b) => {
+        const key = b.dataset.key;
+        // a rowing session has no other exercises to leave out: „beenden“ only leads to the minutes + final check
+        if (session.kind === 'cardio') main.painChoice = { key, pain: main.painDuring ?? null, sharp: !!main.sharpPain, at: new Date().toISOString() };
+        else applyPainChoice(session, mainIdx, key, content);
         persist();
-        paintRedWarn();
-        if (main.sharpPain) smooth(root.querySelector('[data-slot="redwarn"]'));
+        voiceCancel();
+        const keep = screen.rowDraft;
+        screen = { rowDraft: keep };
+        renderRow();
+        if (key !== 'continue') { H.toast('Trag noch ein, wie viele Minuten du gerudert bist.', { icon: '💚', kind: 'success', ms: 3600 }); smooth(root.querySelector('.row-min')); }
+      },
+      'pain-undo': () => {
+        undoPainChoice(session, mainIdx);
+        persist();
+        const keep = screen.rowDraft;
+        screen = { rowDraft: keep };
+        renderRow();
+        toPainCard();
       },
       'row-omit': () => {
+        if (isPainPending(mainIdx)) { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
         voiceCancel();
-        for (const e of entries) { e.sets = []; e.skipped = true; }
+        for (const e of entries) { e.sets = []; if (e === main && entryPainLight(main, settings()) === 'red') e.stopped = 'pain'; else e.skipped = true; }
         delete session[key];
         H.toast(seg ? (main.finisher ? 'Finisher übersprungen' : 'Rudern übersprungen') : 'Heute nicht gerudert', { icon: '↷', kind: '' });
         if (!seg) session.rowing = null;
@@ -1191,6 +1271,7 @@ export function render(root, ctx) {
         screen.ctaAt = perfNow();
         unlock();
         voiceUnlock();
+        if (isPainPending(mainIdx)) { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
         if (!painOk()) return;
         if (!save()) return;
         refresh();
@@ -1272,7 +1353,7 @@ export function render(root, ctx) {
       const head = e.section !== lastSec ? html`<li><p class="section-title" style="margin:var(--s-3) 0 var(--s-1)">${H.SECTION_LABELS[e.section]}</p></li>` : '';
       lastSec = e.section;
       const d = H.doneCount(e);
-      const status = !H.isVisible(e) ? 'heute ausgelassen' : e.skipped ? 'übersprungen' : `${d}/${e.plannedSets ?? 1} Sätze`;
+      const status = !H.isVisible(e) ? (e.skipReason === 'pain' ? 'wegen Schmerz ausgelassen' : 'heute ausgelassen') : e.stopped === 'pain' ? `wegen Schmerz beendet · ${d} Sätze` : e.skipped ? 'übersprungen' : `${d}/${e.plannedSets ?? 1} Sätze`;
       const icon = e.section === 'archery' ? '🏹' : e.section === 'knee' ? '🦵' : e.section === 'warmup' ? '🔥' : e.section === 'cardio' ? '🚣' : '🧘';
       return html`${head}<li><button type="button" class="list-item ${i === cur ? 'is-cur' : ''}" ${H.isVisible(e) ? html`data-value="${i}"` : 'disabled'} style="width:100%;text-align:left">
         <span class="list-item__icon ${e.section === 'archery' ? 'list-item__icon--accent' : e.section === 'knee' ? '' : 'list-item__icon--neutral'}">${d >= (e.plannedSets ?? 1) ? '✓' : icon}</span>
@@ -1281,7 +1362,7 @@ export function render(root, ctx) {
     const v = await H.openDialog(String(html`<div class="sheet__handle"></div><h2 class="sheet__title">Übersicht</h2>
       <ul class="list ses-overview" style="max-height:60vh;overflow:auto">${rows}</ul>
       <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`), { className: 'sheet ses-dlg' });
-    if (v != null && v !== 'close') go(Number(v), cur);
+    if (v != null && v !== 'close' && Number(v) !== cur) go(Number(v), cur);
   }
 
   // ------------------------------------------------------------------ 5. post-check
