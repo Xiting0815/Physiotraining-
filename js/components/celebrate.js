@@ -179,7 +179,7 @@ export function targetFaceSvg(results, opts = {}) {
     s += '</g>';
   });
   if (showScore) {
-    s += `<text class="tf-score" x="${C}" y="${H - 14}" text-anchor="middle" style="fill:var(--text);font-weight:800;font-size:26px;letter-spacing:-0.5px">${points}<tspan style="fill:var(--muted);font-weight:700;font-size:15px"> / ${max}</tspan></text>`;
+    s += `<text class="tf-score" x="${C}" y="${H - 14}" text-anchor="middle" style="fill:var(--text);font-weight:600;font-size:26px;letter-spacing:-0.5px">${points}<tspan style="fill:var(--muted);font-weight:600;font-size:15px"> / ${max}</tspan></text>`;
   }
   return s + '</svg>';
 }
