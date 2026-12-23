@@ -64,7 +64,7 @@ export const prepMarkup = ({ ex, level, dose, tags, warn, short, steps, chosen }
       <button type="button" class="tr-link" data-act="not-yet">Noch nicht</button></div>
   </div>`;
 
-const dots = (done, sets) => html`<span class="tr-sets"><span class="tr-dots" aria-hidden="true">${Array.from({ length: Math.min(6, sets) }, (_, i) => html`<i class="${i <= done ? 'is-on' : ''}"></i>`)}</span><span class="tr-setno"><span data-setno>Satz ${Math.min(sets, done + 1)} von ${sets}</span><span data-part></span></span></span>`;
+const dots = (done, sets) => (sets < 2 ? html`<span class="tr-sets"><span class="tr-setno"><span data-part></span></span></span>` : html`<span class="tr-sets"><span class="tr-dots" aria-hidden="true">${Array.from({ length: Math.min(6, sets) }, (_, i) => html`<i class="${i <= done ? 'is-on' : ''}"></i>`)}</span><span class="tr-setno"><span data-setno>Satz ${Math.min(sets, done + 1)} von ${sets}</span><span data-part></span></span></span>`);
 
 /** Läuft. `manual`: the user counts, no timer. `sides`: labels of the trained sides when nothing times them. */
 export const runMarkup = ({ ex, level, dose, done, sets, manual, sides = [] }) => html`

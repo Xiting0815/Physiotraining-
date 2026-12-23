@@ -187,13 +187,12 @@ body.is-session .sticky-cta, .sticky-cta--bottom { bottom: 0; padding-bottom: ca
   font-size: 13px; font-weight: var(--fw-black); line-height: 1; color: var(--surface);
 }
 .traffic--green { color: var(--green-ink); background: var(--green-soft); }
-.traffic--green::before { content: "" / ""; background: currentColor; transform: scale(0.72); }
+.traffic--green::before { content: "" / ""; background: var(--green-ink); transform: scale(0.72); }
 .traffic--yellow { color: var(--yellow-ink); background: var(--yellow-soft); }
 .traffic--yellow::before { content: "!" / ""; background: var(--yellow); border-radius: 0; clip-path: polygon(50% 2%, 100% 94%, 0 94%); padding-top: 6px; height: 22px; box-sizing: border-box; }
 .traffic--red { color: var(--red-ink); background: var(--red-soft); }
-.traffic--red::before { content: "–" / ""; background: currentColor; border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
 .traffic--stop { color: var(--stop-ink); background: var(--stop-soft); }
-.traffic--stop::before { content: "–" / ""; background: currentColor; border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+.traffic--red::before, .traffic--stop::before { content: "" / ""; border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); background: linear-gradient(var(--surface), var(--surface)) center / 62% 3px no-repeat, var(--stop-ink); }
 .traffic--lg { min-height: 44px; font-size: var(--fs-lg); padding: 6px var(--s-4) 6px 6px; }
 .traffic--lg::before { width: 32px; height: 32px; font-size: 18px; }
 .traffic--lg.traffic--yellow::before { padding-top: 7px; }

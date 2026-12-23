@@ -21,11 +21,13 @@ import { say, cancel as voiceCancel, unlock as voiceUnlock, cueVibrate } from '.
 import { targetFace, confetti } from '../components/celebrate.js';
 import { xpBar } from '../components/charts.js';
 import { cueWordsFor } from '../logic/cues.js';
-import { painPending, applyPainChoice, undoPainChoice } from '../logic/pain-stop.js';
+import { painPending, applyPainChoice, undoPainChoice, lightenEntry, loadsKnee } from '../logic/pain-stop.js';
+import { autoAdvance, autoStartSeconds, questionFor, openQuestions, answerQuestion, CHANGE_SECONDS } from '../logic/auto-flow.js';
 import { entryPainLight } from '../logic/traffic-light.js';
 import { painCardHtml } from './pain-card.js';
 import { sidesFor, sideLabels } from '../logic/side.js';
 import * as H from './session-helpers.js';
+import { TR_ICON, ctaInner, ctaButton, topBar, nameParts, prepMarkup, runMarkup, restMarkup, painQuestion, effortQuestion, noQuestion, runPainter, paintClock, countdown } from './training-ui.js';
 
 export const title = 'Training';
 
@@ -43,7 +45,6 @@ const ICON = {
 };
 
 const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
-const LONG_PRESS_MS = 550;
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, ctx) {
@@ -85,9 +86,9 @@ export function render(root, ctx) {
   };
   const saveReadonly = () => { try { return store.getLastSaveError?.()?.code === 'readonly'; } catch { return false; } };
   const setCta = (on) => document.body.classList.toggle('has-cta', on);
+  /** Full-height training screens (css/training.css) – no page padding, own button bar. */
+  const setTraining = (on) => { document.body.classList.toggle('is-training', on); if (on) setCta(false); };
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  /** Timer card: align its top below the sticky header (scroll-margin-top) so „Satz x von y“ + cue + clock show. */
-  const toTimer = (el) => el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   const smooth = (el) => el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
 
   // ------------------------------------------------------------------ delegation
@@ -123,33 +124,6 @@ export function render(root, ctx) {
   root.addEventListener('input', onChangeEvt);
 
   // ------------------------------------------------------------------ shared markup
-  /** Sticky header. `ex` (exercise screens): the exercise name is the big line (readable from the mat), the
-   *  eyebrow carries „Übung n von m · Workout“. */
-  const topBar = (eyebrow, strong, { menu = true, xp = true, ex = null } = {}) => html`
-    <header class="ses-top">
-      ${menu ? html`<button type="button" class="btn btn--icon" data-act="menu" aria-label="Pausieren oder abbrechen">${raw(ICON.close)}</button>` : ''}
-      ${ex ? html`<div class="ses-top__title"><span class="ses-top__row">${ex.side ? html`<span class="ses-top__side ${ex.side === 'Links' ? 'ses-top__side--left' : ''}" data-top-side>${ex.side}</span>` : ''}<span class="eyebrow truncate ses-top__eyebrow">${eyebrow}</span></span><strong class="ses-top__ex" data-top-ex>${ex.name}</strong></div>`
-        : html`<div class="ses-top__title"><span class="eyebrow truncate">${eyebrow}</span><strong>${strong}</strong></div>`}
-      ${xp ? html`<span class="chip chip--gold ses-xp" title="XP in dieser Einheit">⚡ <span class="num" data-xp>${H.liveXp(session)}</span> XP</span>` : ''}
-    </header>`;
-
-  const progressBar = (cur, step) => {
-    const list = session.exercises;
-    const visible = list.filter(H.isVisible).length;
-    const spans = list.map((e, i) => {
-      const c = [];
-      if (e.section === 'archery') c.push('is-archery');
-      else if (e.section !== 'knee') c.push('is-neutral');
-      if (i > 0 && list[i - 1].section !== e.section) c.push('ses-gap');
-      if (!H.isVisible(e)) c.push('is-skipped');
-      else if (i === cur && step === 'exercise') c.push('is-current');
-      else if (step === 'post' || i < cur || H.doneCount(e) >= (e.plannedSets ?? 1)) c.push('is-done');
-      return html`<span class="${c.join(' ')}"></span>`;
-    });
-    const pos = step === 'post' ? visible : H.positionOf(session, cur).pos;
-    return html`<div class="session-progress" role="progressbar" aria-label="Fortschritt der Einheit" aria-valuemin="0" aria-valuemax="${visible}" aria-valuenow="${pos}">${spans}</div>`;
-  };
-
   const segmented = (name, value, label) => html`
     <div class="segmented" role="radiogroup" aria-label="${label}">
       ${H.SWELLING_LABELS.map((l, i) => html`<label><input type="radio" name="${name}" value="${i}" ${i === value ? 'checked' : ''}><span>${l}</span></label>`)}
@@ -165,38 +139,23 @@ export function render(root, ctx) {
     el.classList.remove('ses-shake');
     void el.offsetWidth;
     el.classList.add('ses-shake');
-    if (msg) H.toast(msg, { icon: '👉', kind: 'accent' });
-  };
-
-  const bumpXp = () => {
-    const chip = root.querySelector('.ses-xp');
-    const n = root.querySelector('[data-xp]');
-    if (n) n.textContent = String(H.liveXp(session));
-    if (!chip) return;
-    chip.classList.add('is-bump');
-    setTimeout(() => chip.classList.remove('is-bump'), 240);
+    if (msg) H.toast(msg, { kind: '' });
   };
 
   // ------------------------------------------------------------------ pain stop (SPEC §21.1)
   const isPainPending = (idx) => painPending(session.exercises[idx], settings());
-  const toPainCard = () => toTimer(root.querySelector('[data-pain-stop]'));
-  const paintPainCard = (idx) => {
-    const slot = root.querySelector('[data-slot="painstop"]');
-    if (slot) paint(slot, html`${painCardHtml(session, idx, settings(), content)}`);
-  };
-  /** Pain or sharp pain of the entry on screen changed: store, warn, stop the running set. */
+  /** Pain or sharp pain of the entry on screen changed: store, stop the running set, show the warning. */
   function painChanged(idx) {
     const entry = session.exercises[idx];
     if (entryPainLight(entry, settings()) !== 'red' && (entry.painChoice || entry.stopped)) undoPainChoice(session, idx);
     persist();
-    paintPainCard(idx);
-    if (isPainPending(idx)) {
-      const work = root.querySelector('pt-timer[data-role="work"]');
+    const pending = isPainPending(idx);
+    if (pending) {
+      const work = /** @type {any} */ (root.querySelector('pt-timer[data-role="work"]'));
       if (work?.running) work.pause();
       say('Stopp. Wähle in Ruhe, wie es weitergeht.', { priority: 'high', interrupt: true, cue: 'relax' });
-      toPainCard();
     }
-    screen.refreshCta?.();
+    screen.onPain?.(pending);
   }
   /** Red pain without a decision anywhere before `target` → stay on / go back to that exercise. */
   function heldByPain(target, from) {
@@ -222,7 +181,7 @@ export function render(root, ctx) {
     if (choice === 'pause') {
       if (saved) { session.pausedAt = new Date().toISOString(); persist(); }
       leaving = true;
-      H.toast(saved ? 'Pausiert – auf „Heute“ geht’s weiter.' : 'Bis gleich!', { icon: '⏸', kind: '' });
+      H.toast(saved ? 'Pausiert – auf „Heute“ geht’s weiter.' : 'Bis gleich!', { kind: '' });
       navigate('/heute');
     } else if (choice === 'abort') {
       const sure = !saved ? 'yes' : await H.openDialog(String(html`
@@ -258,49 +217,40 @@ export function render(root, ctx) {
       && !session.exercises.some((e) => H.doneCount(e) > 0);
     const loadHint = sameDayLoadHint(store.getSessions(), todayISO(), cardio ? 'cardio' : 'strength');
     const eyebrow = t.kind === 'strength' ? (phase?.name ?? '') : `${t.kindLabel}${phase ? ` · ${phase.name}` : ''}`;
-    paint(root, html`
-      ${topBar(t.title, 'Vor dem Training', { xp: false })}
-      <section class="card ${cardio ? 'card--accent' : 'card--hero'} ses-intro">
-        <div class="hero__row">
-          <div>
-            <p class="hero__eyebrow">${eyebrow}</p>
-            <h1 class="hero__title">${cardio ? '🚣 ' : ''}${t.title}</h1>
-          </div>
+    const bow = count('archery');
+    const parts = cardio ? '' : [count('knee') ? `${count('knee')} fürs Knie` : '', bow ? `${bow} für den Bogen` : ''].filter(Boolean).join(', ');
+    paint(root, html`<div class="tr tr--form" data-mode="pre">
+      ${topBar('Vor dem Training', { menu: false })}
+      <div class="tr-body">
+        <div class="tr-a">
+          <h1 class="tr-name is-mid">${t.title}</h1>
+          <p class="tr-dose">ca. <span class="num" data-min>${minutes}</span> Min · ${cardio ? `${rowingPhases(session, content).length} Teile` : html`<span class="num" data-count>${vis.length}</span> Übungen`}</p>
+          <p class="tr-tags">${[eyebrow, parts].filter(Boolean).join(' · ')}</p>
         </div>
-        ${w?.description ? html`<p class="hero__meta ses-intro__desc">${w.description}</p>` : ''}
-        <p class="hero__meta">
-          <span>${raw(ICON.clock)}ca. <span class="num" data-min>${minutes}</span>&nbsp;Min</span>
-          <span>${raw(ICON.list)}${cardio ? `${rowingPhases(session, content).length} Teile` : html`<span class="num" data-count>${vis.length}</span>&nbsp;Übungen`}</span>
-        </p>
-        ${cardio ? '' : html`<div class="hero__split" aria-hidden="true">
-          <span style="flex:${count('warmup') || 0.5}"></span><span class="is-knee" style="flex:${count('knee') || 0.01}"></span><span class="is-archery" style="flex:${count('archery') || 0.01}"></span><span style="flex:${count('cooldown') || 0.5}"></span>
-        </div>`}
-      </section>
-      ${rowOpt ? html`<section class="card ses-rowopt">
-        <label class="switch-row"><span>🚣 Mit 10 Min. Rudern aufwärmen<small class="muted ses-rowopt__hint" style="display:block;font-weight:400;margin-top:2px" data-row-hint>${rowHint(session.rowWarmup)}</small></span>
-          <input type="checkbox" class="switch" data-f="rowWarmup" ${session.rowWarmup ? 'checked' : ''}></label>
-      </section>` : ''}
-      ${session.taper ? html`<div class="banner banner--accent"><span class="banner__icon">🗓️</span><span class="banner__body"><span class="banner__title">OP-Woche</span><span class="banner__text">Weniger Umfang, gleiche Qualität.</span></span></div>` : ''}
-      ${loadHint ? html`<div class="banner banner--gold"><span class="banner__icon">⚖️</span><span class="banner__body"><span class="banner__title">Heute schon trainiert</span><span class="banner__text">${loadHint}</span></span></div>` : ''}
-      ${postOp && phase?.redFlagNote ? html`<div class="banner" style="--c:var(--stop);--c-soft:var(--stop-soft);--c-ink:var(--stop-ink)"><span class="banner__icon">🩺</span><span class="banner__body"><span class="banner__title">Entlastungsphase – Warnzeichen</span><span class="banner__text">${phase.redFlagNote}</span></span></div>` : ''}
-      <h2 class="ses-big-q ses-pre-q">Wie geht’s dem Knie gerade?</h2>
-      <section class="card stack">
-        <pt-pain-scale label="Schmerz jetzt" data-f="pain" ${draft.pain != null ? html`value="${draft.pain}"` : ''}></pt-pain-scale>
-        <div class="ses-field"><span class="field__label">Schwellung</span>${segmented('pre-swelling', draft.swelling, 'Schwellung')}</div>
-      </section>
-      <p class="muted">${cardio ? 'Die Ampel gilt auch auf dem Rudergerät.' : 'Ehrliche Antworten machen die Empfehlungen gut.'}</p>
-      <section class="card ses-check">
-        <p class="field__label mb-2">Seit dem letzten Training …</p>
-        ${checkRow('locking', 'Knie blockiert oder hakt', draft.mechanical.locking)}
-        ${checkRow('givingWay', 'Knie knickt weg oder gibt nach', draft.mechanical.givingWay)}
-        ${checkRow('nightPain', 'Nachtschmerz', draft.nightPain)}
-        ${checkRow('swellingOver48h', 'Schwellung seit mehr als 48 h', draft.swellingOver48h)}
-        ${postOp ? html`${checkRow('redness', 'Rötung oder Überwärmung am Knie', draft.redness)}${checkRow('fever', 'Fieber (über 38 °C)', draft.fever)}` : ''}
-      </section>
-      <div data-slot="stop"></div>
-      <div class="sticky-cta" data-slot="cta"><button type="button" class="btn ${cardio ? 'btn--accent' : 'btn--primary'} btn--block btn--session" data-act="pre-go">${cardio ? 'Los geht’s – ab aufs Rudergerät' : 'Los geht’s'}</button></div>
-    `);
-    setCta(true);
+        ${session.taper ? html`<p class="tr-warn">OP-Woche: weniger Umfang, gleiche Qualität.</p>` : ''}
+        ${loadHint ? html`<p class="tr-warn">${loadHint}</p>` : ''}
+        ${postOp && phase?.redFlagNote ? html`<p class="tr-warn tr-warn--stop">${phase.redFlagNote}</p>` : ''}
+        <section class="tr-q">
+          <pt-pain-scale label="Wie weh tut das Knie jetzt?" data-f="pain" ${draft.pain != null ? html`value="${draft.pain}"` : ''}></pt-pain-scale>
+          <div class="ses-field"><span class="field__label">Schwellung</span>${segmented('pre-swelling', draft.swelling, 'Schwellung')}</div>
+        </section>
+        <section class="tr-sec ses-check">
+          <h2>Seit dem letzten Training</h2>
+          ${checkRow('locking', 'Knie blockiert oder hakt', draft.mechanical.locking)}
+          ${checkRow('givingWay', 'Knie knickt weg oder gibt nach', draft.mechanical.givingWay)}
+          ${checkRow('nightPain', 'Nachtschmerz', draft.nightPain)}
+          ${checkRow('swellingOver48h', 'Schwellung seit mehr als 48 h', draft.swellingOver48h)}
+          ${postOp ? html`${checkRow('redness', 'Rötung oder Überwärmung am Knie', draft.redness)}${checkRow('fever', 'Fieber (über 38 °C)', draft.fever)}` : ''}
+        </section>
+        ${rowOpt ? html`<section class="tr-sec">
+          <label class="switch-row"><span>Mit 10 Min Rudern aufwärmen<small class="muted ses-rowopt__hint" data-row-hint>${rowHint(session.rowWarmup)}</small></span>
+            <input type="checkbox" class="switch" data-f="rowWarmup" ${session.rowWarmup ? 'checked' : ''}></label>
+        </section>` : ''}
+        <div data-slot="stop"></div>
+      </div>
+      <div class="tr-foot" data-slot="cta">${ctaButton({ key: 'start', label: cardio ? 'Rudern starten' : 'Los geht’s' }, 'pre-go')}</div>
+    </div>`);
+    setTraining(true);
 
     onChange = (e) => {
       const t = /** @type {any} */ (e.target);
@@ -319,7 +269,7 @@ export function render(root, ctx) {
     actions = {
       menu: openMenu,
       'pre-go': () => {
-        if (draft.pain == null) { nudge(root.querySelector('pt-pain-scale'), 'Bitte zuerst „Schmerz jetzt“ wählen.'); return; }
+        if (draft.pain == null) { nudge(root.querySelector('pt-pain-scale'), 'Bitte zuerst den Knieschmerz wählen'); return; }
         unlock();
         voiceUnlock();
         session.pre = clone(draft);
@@ -328,10 +278,10 @@ export function render(root, ctx) {
         if (a.showCard) showStopCard(a);
         else startExercises();
       },
-      upper: () => { H.applyUpperBodyOnly(session, content); H.toast('Oberkörper-Einheit – das Knie hat Pause.', { icon: '🏹', kind: 'accent' }); startExercises(); },
+      upper: () => { H.applyUpperBodyOnly(session, content); H.toast('Nur Oberkörper, das Knie hat Pause', { kind: '' }); startExercises(); },
       lighter: () => {
-        if (cardio) { H.applyLighterCardio(session, content); H.toast('Lockerer & kürzer – heute zählt die Bewegung.', { icon: '🪶', kind: '' }); }
-        else { H.applyLighterVariants(session, content); H.toast('Knie-Übungen eine Stufe leichter.', { icon: '🪶', kind: '' }); }
+        if (cardio) { H.applyLighterCardio(session, content); H.toast('Lockerer und kürzer', { kind: '' }); }
+        else { H.applyLighterVariants(session, content); H.toast('Knie-Übungen eine Stufe leichter', { kind: '' }); }
         startExercises();
       },
       'as-planned': () => startExercises(),
@@ -339,7 +289,7 @@ export function render(root, ctx) {
         leaving = true;
         session = null;
         store.update((d) => { d.state.activeSession = null; });
-        H.toast('Gute Entscheidung. Gönn dem Knie Ruhe – bis bald!', { icon: '💚', kind: 'success', ms: 3200 });
+        H.toast('Gute Entscheidung. Gönn dem Knie Ruhe.', { kind: '', ms: 3200 });
         navigate('/heute');
       },
     };
@@ -350,7 +300,7 @@ export function render(root, ctx) {
     }
   }
 
-  const rowHint = (on) => (on ? 'Statt Mobilisation · danach kurz Schultern für den Bogen' : 'Aus: Mobilisations-Aufwärmen (3–4 Min)');
+  const rowHint = (on) => (on ? 'Statt Mobilisation · danach kurz Schultern für den Bogen' : 'Aus: Mobilisation (3–4 Min)');
 
   /** v4: rebuild the plan with/without the rowing warm-up (start screen toggle); updates „ca. N Min“ live. */
   function setRowWarmup(on) {
@@ -377,18 +327,18 @@ export function render(root, ctx) {
     const slot = root.querySelector('[data-slot="stop"]');
     const title = doctor ? 'Bitte Arzt kontaktieren' : stop ? 'Heute lieber pausieren und Rücksprache halten' : cardio ? 'Heute locker rudern' : 'Heute schonend trainieren';
     paint(slot, html`
-      <section class="card stop-card ${doctor ? 'ses-doctor' : ''}" role="alert">
-        ${doctor ? html`<div class="row"><span class="ses-doctor__icon" aria-hidden="true">🩺</span><span class="traffic traffic--stop">${LIGHT_LABELS.stop}</span></div>` : html`<span class="traffic traffic--${a.light}">${LIGHT_LABELS[a.light]}</span>`}
-        <h2 class="card__title mt-2">${title}</h2>
+      <section class="stop-card tr-stopcard ${doctor ? 'ses-doctor' : ''}" role="alert">
+        <span class="traffic traffic--${doctor ? 'stop' : a.light}">${LIGHT_LABELS[doctor ? 'stop' : a.light]}</span>
+        <h2>${title}</h2>
         <ul class="ses-reasons">${a.reasons.map((r) => html`<li>${r}</li>`)}</ul>
         ${doctor ? html`<p class="ses-consult">In der Entlastungsphase nach der OP sind Rötung, Überwärmung, Fieber, neue Schwellung oder starker Schmerz Warnzeichen. Bitte melde dich heute noch bei deinem Arzt bzw. in der Klinik – bei hohem Fieber oder starken Beschwerden sofort.</p>`
           : stop ? html`<p class="ses-consult">Bitte lass das Knie ärztlich oder physiotherapeutisch abklären, bevor du es wieder belastest.${hasUpper ? ' Oberkörper geht trotzdem – du entscheidest.' : ''}</p>`
-          : html`<p class="muted mb-0">Dein Knie meldet sich. Wähle, wie du heute trainieren möchtest.</p>`}
+          : html`<p>Dein Knie meldet sich. Wähle, wie du heute trainieren möchtest.</p>`}
         <div class="ses-choices">
-          <button type="button" class="btn ${doctor || stop ? 'btn--primary' : 'btn--outline'} btn--block" data-act="pause-today"><span aria-hidden="true">💚</span><span>Heute pausieren<small>Erholung ist auch Training</small></span></button>
-          ${hasUpper ? html`<button type="button" class="btn btn--accent btn--block" data-act="upper"><span aria-hidden="true">🏹</span><span>Nur Oberkörper (Bogen-Block)<small>Knie-Übungen werden heute ausgelassen</small></span></button>` : ''}
-          ${doctor ? '' : html`<button type="button" class="btn btn--soft btn--block" data-act="lighter"><span aria-hidden="true">🪶</span><span>${cardio ? 'Lockerer & kürzer rudern' : 'Leichtere Varianten'}<small>${cardio ? 'Eine Stufe leichter bzw. kürzer' : 'Knie-Übungen eine Stufe leichter'}</small></span></button>`}
-          ${stop ? '' : html`<button type="button" class="btn btn--ghost btn--block" data-act="as-planned"><span aria-hidden="true">➜</span><span>Trotzdem wie geplant</span></button>`}
+          <button type="button" class="btn ${doctor || stop ? 'btn--primary' : 'btn--outline'} btn--block" data-act="pause-today"><span>Heute pausieren<small>Erholung ist auch Training</small></span></button>
+          ${hasUpper ? html`<button type="button" class="btn btn--outline btn--block" data-act="upper"><span>Nur Oberkörper (Bogen-Block)<small>Knie-Übungen werden heute ausgelassen</small></span></button>` : ''}
+          ${doctor ? '' : html`<button type="button" class="btn btn--outline btn--block" data-act="lighter"><span>${cardio ? 'Lockerer und kürzer rudern' : 'Leichtere Varianten'}<small>${cardio ? 'Eine Stufe leichter bzw. kürzer' : 'Knie-Übungen eine Stufe leichter'}</small></span></button>`}
+          ${stop ? '' : html`<button type="button" class="btn btn--ghost btn--block" data-act="as-planned"><span>Trotzdem wie geplant</span></button>`}
         </div>
       </section>`);
     const cta = root.querySelector('[data-slot="cta"]');
@@ -409,95 +359,63 @@ export function render(root, ctx) {
     const i = H.firstIndex(session);
     session.cursor = i < 0 ? { index: 0, set: 0, step: 'post' } : { index: i, set: H.doneCount(session.exercises[i]), step: 'exercise' };
     persist();
-    show();
+    show({ auto: true });
     scrollTop();
   }
 
-  // ------------------------------------------------------------------ 4. exercise screen
-  function doseItems(dose) {
-    const items = [[dose.sets, 'Sätze']];
-    const side = dose.perSide ? ' / Seite' : '';
-    if (dose.type === 'timed') items.push([dose.seconds >= 90 ? formatDuration(dose.seconds) : html`${dose.seconds}<small>s</small>`, `Dauer${side}`]);
-    else if (dose.type === 'hold') {
-      if ((dose.reps ?? 1) > 1) items.push([dose.reps, `Wdh.${side}`]);
-      items.push([html`${dose.hold}<small>s</small>`, (dose.reps ?? 1) > 1 ? 'Halten' : `Halten${side}`]);
-    } else items.push([dose.reps ?? '–', `Wdh.${side}`]);
-    return html`<div class="dose">${items.map(([v, l]) => html`<div class="dose__item"><span class="dose__value">${v}</span><span class="dose__label">${l}</span></div>`)}</div>`;
+  // ------------------------------------------------------------------ 4. exercise: Vorbereiten / Läuft / Pause (SPEC §22.2)
+  const sheetOpen = () => !!document.querySelector('dialog.ses-dlg[open]');
+  /** Automatic steps wait while a sheet is open or the page is in the background. */
+  const autoHeld = () => sheetOpen() || document.visibilityState !== 'visible' || leaving;
+  const workTimer = () => /** @type {any} */ (root.querySelector('pt-timer[data-role="work"]'));
+  let nameOpen = false; // „Übung fertig.“ was said without the name of the next exercise (rowing question in between)
+
+  function doseView(entry, ex, dose = H.doseFor(entry, ex, settings())) {
+    const band = H.bandInfo(settings(), dose.band);
+    let text = H.doseLabel(entry, ex, dose);
+    if (band && !/band|loop/i.test(text) && !text.toLowerCase().includes(band.label.toLowerCase())) text += ` · Band ${band.label.toLowerCase()}`;
+    if (band && band.kind !== 'loop' && text.startsWith(`${band.label} `)) text = `Band ${band.label.toLowerCase()}${text.slice(band.label.length)}`;
+    return { text, band, num: String(dose.reps ?? '') };
   }
 
-  function setButtons(entry, dose, archery) {
-    const open = H.nextOpenSet(entry, dose.sets);
-    const n = Math.max(dose.sets, (entry.sets || []).length);
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const done = !!entry.sets?.[i]?.done;
-      out.push(html`<button type="button" class="set-check ${archery ? 'set-check--archery' : ''} ${i === open ? 'is-current' : ''}" data-act="set" data-set="${i}" aria-pressed="${String(done)}" aria-label="Satz ${i + 1}${done ? ' erledigt' : ''}"><span class="set-check__num">${i + 1}</span>${raw(ICON.check)}</button>`);
-    }
-    return out;
+  /** Short words under the dose; the full sentences stand in „Mehr zur Übung“. */
+  function tagsFor(entry, ex, dose) {
+    const done = H.doneCount(entry);
+    return [
+      done > 0 && done < dose.sets ? `Satz ${done + 1} von ${dose.sets}` : '',
+      session.taper ? 'OP-Woche, weniger Sätze' : '',
+      entry.lighter ? 'Leichtere Variante' : '',
+      entry.upgradedFrom ? `${entry.newVariant ? 'Neu: ' : ''}${entry.upgradeChip || 'Variante'}` : '',
+      entry.trimmed ? `Gekürzt für ${workoutOf(session)?.maxMinutes ?? 30} Min` : '',
+      shoulderProtect(settings()) && (isShoulderExercise(ex) || ex.archeryDraw) ? 'Schulter tief lassen' : '',
+      officeChairOnly(ex, settings()) ? 'Stuhl an die Wand' : '',
+    ].filter(Boolean);
   }
 
-  /** v5.4 (SPEC §19.1): every rep exercise with a tempo runs with the Tempo-Coach unless „Lieber selbst zählen“. */
-  const tempoCoachOn = (dose, entry) => H.tempoCoachActive(dose, entry);
+  const postOpText = (ex) => (session.postOp && ex.postOpNote ? `${/^nach der op/i.test(ex.postOpNote) ? '' : 'Nach der OP: '}${ex.postOpNote}` : '');
+  const chosenHtml = (idx) => (session.exercises[idx].painChoice && !isPainPending(idx) ? painCardHtml(session, idx, settings(), content) : '');
 
-  function timerMarkup(dose, entry, ex) {
+  /** The timer is the engine only (voice, cues, wake lock); the big readout is painted from it. */
+  function timerMarkup(dose, entry) {
     const blk = H.timerBlock(entry?.section);
-    if (dose.type === 'hold') {
-      const reps = (dose.reps ?? 1) * (dose.perSide ? 2 : 1);
-      return html`<pt-timer mode="hold" block="${blk}" seconds="${dose.hold ?? 10}" reps="${reps}" rest-between="${dose.perSide && (dose.reps ?? 1) === 1 ? 5 : dose.restBetween}" data-role="work"></pt-timer>
-        <p class="ses-hint">${dose.perSide ? 'Seitenwechsel in der kurzen Pause. ' : ''}Unten „Satz starten“ – der Satz wird nach dem Timer automatisch abgehakt.</p>`;
-    }
-    if (dose.type === 'timed') {
-      if (dose.perSide) {
-        return html`<pt-timer mode="hold" block="${blk}" seconds="${dose.seconds ?? 30}" reps="2" rest-between="5" data-role="work"></pt-timer>
-          <p class="ses-hint">Unten „Satz starten“: erst eine Seite, nach der kurzen Pause die andere. Satz wird danach automatisch abgehakt.</p>`;
-      }
-      return html`<pt-timer mode="set" block="${blk}" seconds="${dose.seconds ?? 30}" data-role="work"></pt-timer>
-        <p class="ses-hint">Unten „Satz starten“ – der Satz wird nach dem Timer automatisch abgehakt.</p>`;
-    }
-    if (tempoCoachOn(dose, entry)) {
-      return html`<div data-slot="tempo"><pt-timer compact mode="set" block="${blk}" reps="${dose.reps ?? 10}" tempo="${dose.tempo}" data-role="work"></pt-timer>
-        <p class="ses-hint">Tempo-Coach ${dose.tempo}: unten „Satz starten“ tippen, dann führt die Stimme. Der Satz wird danach abgehakt.</p>
-        <button type="button" class="ses-link" data-act="tempo-manual">Lieber selbst zählen</button></div>`;
-    }
-    // plain reps (or manual tempo): v5.3 – the big bottom button reads „Satz fertig“ (SPEC §18.2)
-    const sides = sidesFor(ex, entry?.level ?? 0);
-    return html`${sides.length ? html`<p class="ses-sides" data-sides>${sides.map((x, i) => html`<span class="ses-sides__one">${i ? html`<small>dann</small> ` : ''}<span class="pt-timer__side" data-side="${x.key}">${x.big}</span></span>`)}</p>` : ''}<p class="ses-hint ses-hint--big">Nach jedem Satz unten auf <strong>„Satz fertig“</strong> tippen – die Satzpause startet automatisch.</p>
-      ${dose.tempo ? html`<button type="button" class="btn btn--soft btn--block btn--session mt-3" data-act="tempo">Tempo-Coach · ${dose.tempo}</button>
-        <p class="ses-hint">Gibt den Takt vor (Hoch–Halten–Runter) – mit 5 s „Bereit machen“ und Ansage.</p>` : ''}`;
+    if (dose.type === 'hold') return html`<pt-timer mode="hold" block="${blk}" seconds="${dose.hold ?? 10}" reps="${(dose.reps ?? 1) * (dose.perSide ? 2 : 1)}" rest-between="${dose.restBetween}" data-role="work"></pt-timer>`;
+    if (dose.type === 'timed') return html`<pt-timer mode="set" block="${blk}" seconds="${dose.seconds ?? 30}" data-role="work"></pt-timer>`;
+    return H.tempoCoachActive(dose, entry) ? html`<pt-timer compact mode="set" block="${blk}" reps="${dose.reps ?? 10}" tempo="${dose.tempo}" data-role="work"></pt-timer>` : '';
   }
 
-  /**
-   * v5.3 (verständliche Anleitungen): always-visible „short“ line + numbered steps directly below the figure, then the
-   * collapsible „Mehr Details“ (Ausgangsposition incl. equipment setup, feel, cues, mistakes, knee/shoulder notes).
-   */
-  function howtoMarkup(ex, sec, level) {
-    const archery = sec === 'archery';
-    const setup = setupFor(ex, settings(), { chair: false, level });
-    const feel = feelFor(ex);
-    return html`<div class="ses-howto" data-howto>
-        ${shortFor(ex, level) ? html`<p class="ses-howto__short" data-short>${shortFor(ex, level)}</p>` : ''}
-        <ol class="steps ses-steps" data-steps>${stepsFor(ex, level).map((x) => html`<li>${x}</li>`)}</ol>
-      </div>
-      <details class="disclosure ses-more" data-more>
-        <summary>Mehr Details</summary>
-        <div class="stack stack--sm">
-          ${setup.length ? html`<p class="field__label mb-0">Ausgangsposition</p><ul class="ses-setup-list" data-setup-list>${setup.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
-          ${feel ? html`<p class="ses-feel mb-0" data-feel>🎯 ${feel}</p>` : ''}
-          ${ex.cues?.length ? html`<p class="field__label mb-0 mt-2">Darauf achten</p><div class="chip-row">${ex.cues.map((c) => html`<span class="chip chip--${archery ? 'archery' : 'knee'}">${c}</span>`)}</div>` : ''}
-          ${ex.mistakes?.length ? html`<p class="field__label mb-0 mt-2">Typische Fehler</p><ul class="ses-reasons">${ex.mistakes.map((m) => html`<li>${m}</li>`)}</ul>` : ''}
-          ${ex.kneeNote ? html`<p class="ses-consult mb-0">🦵 ${ex.kneeNote}</p>` : ''}
-          ${ex.description && ex.description !== shortFor(ex, level) ? html`<p class="text-sm muted mb-0">${ex.description}</p>` : ''}
-        </div>
-      </details>`;
+  /** What follows after exercise `idx`: exercise, rowing question or the final check. */
+  function nextView(idx) {
+    const n = H.nextIndex(session, idx);
+    if (finisherAhead(n, idx)) return { label: 'Danach', name: 'Noch kurz rudern? (freiwillig)', ex: null };
+    if (n < 0) return { label: 'Danach', name: 'Kurzer Knie-Check zum Abschluss', ex: null };
+    const e = session.exercises[n];
+    const ex = exById(e.exerciseId);
+    if (!ex) return null;
+    const dose = isRowEntry(e) ? { text: H.rowingBrief(e, ex).title, band: null } : doseView(e, ex);
+    return { label: 'Gleich', name: ex.name, ex, level: e.level, dose };
   }
 
-  /** Collapse „Mehr Details“ so the timer card stays visible above the sticky button during a set. */
-  function collapseMore() {
-    const d = /** @type {HTMLDetailsElement|null} */ (root.querySelector('details[data-more]'));
-    if (d?.open) d.open = false;
-  }
-
-  function renderExercise() {
+  function renderExercise({ auto = false } = {}) {
     const idx = session.cursor.index;
     const entry = session.exercises[idx];
     const ex = entry && exById(entry.exerciseId);
@@ -506,128 +424,158 @@ export function render(root, ctx) {
       session.cursor = n < 0 ? { index: idx, set: 0, step: 'post' } : { index: n, set: 0, step: 'exercise' };
       return show();
     }
-    const w = workoutOf(session);
+    leaveScreen();
     const dose = H.doseFor(entry, ex, settings());
-    const sec = entry.section;
-    const knee = sec === 'knee';
-    const archery = sec === 'archery';
     const pos = H.positionOf(session, idx);
-    const band = H.bandInfo(settings(), dose.band);
-    const prev = H.prevIndex(session, idx);
+    const knee = entry.section === 'knee';
     const next = H.nextIndex(session, idx);
-    const allDone = H.doneCount(entry) >= dose.sets;
-    screen = { rpeNudged: false, pressTimer: 0, longPressed: false, plan: H.cuePlanFor(entry, ex, settings()), openedAt: perfNow(), lastDoneAt: -1e9 };
-    const { long: sideLabel = '', short: sideShort = '' } = sideLabels(ex, entry.level ?? 0) ?? {};
-    const timer = timerMarkup(dose, entry, ex);
-    const compactFig = dose.type === 'hold' || dose.type === 'timed' || tempoCoachOn(dose, entry);
-    const hasWorkTimer = compactFig;
-    const cta0 = H.ctaState({ allDone, hasNext: next >= 0, timerLed: hasWorkTimer, timerState: 'idle' });
-    const shoulderHint = shoulderProtect(settings()) && (isShoulderExercise(ex) || ex.archeryDraw) ? (ex.archeryDraw ? DRAW_NOTE : SHOULDER_NOTE) : '';
-    const chairHint = officeChairOnly(ex, settings()) ? OFFICE_CHAIR_NOTE : '';
-    const samePain = knee ? H.prevKneePain(session, idx, content) : null;
-    paint(root, html`
-      ${topBar(`Übung ${pos.pos} von ${pos.total} · ${titleOf(session).title}`, '', { ex: { name: ex.name, side: sideShort } })}
-      ${progressBar(idx, 'exercise')}
-      <div class="row row--between">
-        <div class="block-header block-header--${sec}" style="margin:0"><span class="block-header__dot"></span>${H.SECTION_LABELS[sec]}<span class="block-header__count">${pos.secPos}/${pos.secTotal}</span></div>
-        <button type="button" class="btn btn--ghost btn--sm ses-ovw" data-act="overview">${raw(ICON.list)}Übersicht</button>
-      </div>
-      <section class="card ses-ex mt-4">
-        <div class="row row--between row--top">
-          <h1 class="card__title">${ex.name}</h1>
-          <span class="chip chip--${archery ? 'archery' : 'knee'} chip--sm" style="flex:none">Stufe ${(entry.level ?? 0) + 1}/${ex.levels.length}</span>
-        </div>
-        <div class="ses-fig ${compactFig ? 'ses-fig--compact' : ''}"><pt-figure aspect="${compactFig ? '2.2' : '1.5'}" exercise-id="${ex.id}" level="${entry.level ?? 0}" ${dose.band ? html`band-id="${dose.band}"` : ''} aria-label="${ex.name}"></pt-figure></div>
-        ${howtoMarkup(ex, sec, entry.level ?? 0)}
-        <p class="ses-note" data-dose-label>${H.doseLabel(entry, ex, dose)}</p>
-        ${entry.note ? html`<p class="ses-note">💡 ${entry.note}</p>` : ''}
-        <div class="ses-meta">
-          ${band ? html`<span class="chip chip--band" style="--band:${band.color}"><i class="chip__swatch"></i>${band.label}</span>` : ''}
-          ${dose.tempo ? html`<span class="chip chip--outline">Tempo ${dose.tempo}</span>` : ''}
-          ${sideLabel ? html`<span class="chip chip--outline">${sideLabel}</span>` : ''}
-          ${dose.rest ? html`<span class="chip chip--outline">Pause ${dose.rest} s</span>` : ''}
-          ${session.taper ? html`<span class="chip chip--accent">OP-Woche · weniger Sätze</span>` : ''}
-          ${entry.lighter ? html`<span class="chip chip--green">Leichtere Variante</span>` : ''}
-          ${entry.upgradedFrom ? html`<span class="chip chip--accent" title="Mit deiner Ausrüstung statt ${content.exercises.find((e) => e.id === entry.upgradedFrom)?.name ?? ''}">${entry.newVariant ? 'Neu: ' : ''}${entry.upgradeChip || 'Variante'}</span>` : ''}
-          ${entry.trimmed ? html`<span class="chip chip--outline" title="Sätze gekürzt, damit die Einheit ins Zeitbudget passt">⏱ gekürzt für ${w?.maxMinutes ?? 30} Min</span>` : ''}
-        </div>
-        ${chairHint ? html`<p class="ses-note" data-chair-note>💺 ${chairHint}</p>` : ''}
-        ${shoulderHint ? html`<p class="ses-note" data-shoulder-note>🛡️ ${shoulderHint}</p>` : ''}
-        ${entry.fallbackFrom ? html`<p class="ses-note text-sm muted">Statt ${content.exercises.find((e) => e.id === entry.fallbackFrom)?.name ?? ''} (passend zu deiner Ausrüstung bzw. Schulter).</p>` : ''}
-        ${session.postOp && ex.postOpNote ? html`<p class="ses-postop">🩺 ${/^nach der op/i.test(ex.postOpNote) ? '' : html`<strong>Nach der OP:</strong> `}${ex.postOpNote}</p>` : ''}
-        <div class="ses-dose mt-4">
-          ${doseItems(dose)}
-          <button type="button" class="ses-edit" data-act="adjust" aria-label="Vorgabe anpassen (Wdh., Halten, Band)">${raw(ICON.edit)}</button>
-        </div>
-        <div class="ses-sets"><div class="set-checks" role="group" aria-label="Sätze abhaken">${setButtons(entry, dose, archery)}</div></div>
-        <p class="ses-hint">Tippen = Satz geschafft · gedrückt halten = anpassen</p>
-        <div data-slot="done" class="mt-4" ${allDone ? '' : 'hidden'}><div class="ses-done"><span class="ses-done__icon">✓</span><span>Übung geschafft! ${archery ? 'Wie anstrengend war’s?' : knee ? 'Wie war das Knie?' : 'Weiter geht’s.'}</span></div></div>
-      </section>
-      <div data-slot="rest"></div>
-      ${timer ? html`<section class="card ses-timer" data-slot="timer" ${allDone ? 'hidden' : ''}>${setupHeadline(ex, entry.level ?? 0) ? html`<p class="ses-setup" data-setup><span aria-hidden="true">📍</span> ${setupHeadline(ex, entry.level ?? 0)}</p>` : ''}<p class="ses-setno" data-setno>${allDone ? '' : `Satz ${Math.min(dose.sets, H.doneCount(entry) + 1)} von ${dose.sets}`}</p>${timer}
-        ${hasWorkTimer ? html`<details class="ses-tctl"><summary>Timer anpassen</summary><div class="ses-tctl__row">
-          <button type="button" class="btn btn--outline btn--sm" data-act="t-minus" aria-label="15 Sekunden weniger">−15 s</button>
-          <button type="button" class="btn btn--outline btn--sm" data-act="t-plus" aria-label="15 Sekunden mehr">+15 s</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-act="t-reset">Zurücksetzen</button></div></details>` : ''}</section>` : ''}
-      ${knee ? html`<section class="card" data-slot="pain">
-          ${samePain != null ? html`<div class="ses-pain-same" data-pain-same ${entry.painDuring != null ? 'hidden' : ''}><button type="button" class="btn btn--soft" data-act="pain-same" data-v="${samePain}">Wie eben (${samePain})</button><span>oder unten wählen</span></div>` : ''}
-          <pt-pain-scale label="Schmerz während der Übung" data-f="painDuring" ${entry.painDuring != null ? html`value="${entry.painDuring}"` : ''}></pt-pain-scale>
-          <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!entry.sharpPain)}">⚡ Stechender Schmerz</button>
-        </section>` : ''}
-      ${archery ? html`<section class="card" data-slot="rpe" ${allDone || entry.rpe != null ? '' : 'hidden'}>
-          <pt-pain-scale kind="rpe" label="Anstrengung (RPE)" data-f="rpe" ${entry.rpe != null ? html`value="${entry.rpe}"` : ''}></pt-pain-scale>
-          <p class="text-xs muted mt-2 mb-0">≤ 6 locker · 7–8 fordernd · ≥ 9 zu schwer</p>
-        </section>` : ''}
-      ${knee ? '' : html`<details class="disclosure ses-painmore" data-slot="pain" ${entry.painDuring != null || entry.sharpPain ? 'open' : ''}><summary>Tut dabei etwas weh?</summary><div>
-          <pt-pain-scale label="Schmerz bei dieser Übung" data-f="painDuring" ${entry.painDuring != null ? html`value="${entry.painDuring}"` : ''}></pt-pain-scale>
-          <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!entry.sharpPain)}">⚡ Stechender Schmerz</button></div></details>`}
-      <div data-slot="painstop"></div>
-      <button type="button" class="ses-link ses-skip" data-act="skip">Übung überspringen</button>
-      <div class="sticky-cta"><div class="ses-cta">
-        <button type="button" class="btn btn--outline btn--prev" data-act="prev" aria-label="Vorherige Übung" ${prev < 0 ? 'disabled' : ''}>${raw(ICON.prev)}</button>
-        <button type="button" class="btn btn--primary ses-cta__main ${allDone ? 'ses-pulse' : ''}" data-act="cta" data-cta="${cta0.key}">${cta0.label}</button>
-      </div></div>
-    `);
-    setCta(true);
+    screen = { idx, entry, ex, dose, mode: '', plan: H.cuePlanFor(entry, ex, settings()), lastDoneAt: -1e9 };
+    paint(root, html`<div class="tr" data-section="${entry.section}">
+        ${topBar('')}
+        <div class="tr-body" data-slot="mode"></div>
+        <div class="tr-foot"><button type="button" class="btn btn--primary tr-cta" data-act="cta" data-cta=""></button></div>
+        <div class="tr-engine">${timerMarkup(dose, entry)}<div data-slot="resttimer"></div></div>
+      </div>`);
+    setTraining(true);
     armGuard();
-    wireWorkTimer(entry, dose);
-    wireLongPress(entry, dose);
-    paintPainCard(idx);
-    // v5.3 (SPEC §18.2): the big button follows the set: Satz starten → Anhalten/Weiter → Pause überspringen → Nächste Übung
-    const ctaFacts = () => {
-      const work = root.querySelector('pt-timer[data-role="work"]');
-      return {
-        painPending: isPainPending(idx),
-        allDone: H.doneCount(entry) >= dose.sets,
-        hasNext: next >= 0,
-        resting: !!screen.resting,
-        timerLed: !!work && timerLed(dose),
-        timerState: work?.dataset?.state || 'idle',
-      };
-    };
+    const tr = /** @type {HTMLElement} */ (root.querySelector('.tr'));
+    const slot = /** @type {HTMLElement} */ (root.querySelector('[data-slot="mode"]'));
+    const allDone = () => H.doneCount(entry) >= screen.dose.sets;
+    // the figure moves by itself inside the hold where balancing is the exercise
+    const free = (ex.equipment || []).includes('swing-platform');
+
+    const ctaFacts = () => ({
+      painPending: isPainPending(idx),
+      allDone: allDone(),
+      hasNext: next >= 0,
+      resting: screen.mode === 'rest',
+      counting: screen.mode === 'manual',
+      timerLed: !!workTimer(),
+      timerState: workTimer()?.dataset?.state || 'idle',
+    });
     screen.refreshCta = () => {
       const b = root.querySelector('[data-act="cta"]');
       if (!b) return;
       const st = H.ctaState(ctaFacts());
-      if (b.dataset.cta !== st.key) { b.dataset.cta = st.key; b.textContent = st.label; }
-      b.classList.toggle('ses-pulse', st.key === 'next' || st.key === 'finish');
+      if (b.dataset.cta !== st.key) { b.dataset.cta = st.key; paint(b, ctaInner(st)); }
       b.classList.toggle('is-held', st.key === 'pain');
     };
-    screen.refreshCta();
 
-    const hidePainSame = () => { const el = root.querySelector('[data-pain-same]'); if (el) el.hidden = entry.painDuring != null; };
+    /** @param {'prep'|'run'|'manual'|'rest'|'change'|'stop'} mode */
+    screen.setMode = (mode, { clock = true } = {}) => {
+      stopClocks();
+      screen.mode = mode;
+      const view = mode === 'manual' ? 'run' : mode === 'change' ? 'rest' : mode;
+      tr.dataset.mode = view;
+      tr.removeAttribute('data-paused');
+      tr.toggleAttribute('data-question', (view === 'rest') && (knee || mode === 'change') && !!(knee || entry.section === 'archery'));
+      const t = root.querySelector('[data-top-title]');
+      if (t) t.textContent = view === 'run' ? `${nameParts(ex.name).main} · ${pos.pos} von ${pos.total}` : `Übung ${pos.pos} von ${pos.total}`;
+      const base = { ex, level: entry.level ?? 0, dose: doseView(entry, ex, screen.dose) };
+      if (view === 'prep') {
+        const note = [postOpText(ex), entry.note && entry.note.length <= 90 ? entry.note : ''].filter(Boolean).join(' ');
+        paint(slot, prepMarkup({ ...base, tags: tagsFor(entry, ex, screen.dose), warn: note, short: shortFor(ex, entry.level ?? 0), steps: stepsFor(ex, entry.level ?? 0), chosen: chosenHtml(idx) }));
+      } else if (view === 'run') {
+        paint(slot, runMarkup({ ...base, done: H.doneCount(entry), sets: screen.dose.sets, manual: mode === 'manual', sides: sidesFor(ex, entry.level ?? 0) }));
+        if (mode === 'run') screen.painter = runPainter(tr, workTimer(), { free });
+      } else if (view === 'rest') {
+        const question = entry.painChoice ? '' : knee ? painQuestion({ value: entry.painDuring, sharp: entry.sharpPain, same: H.prevKneePain(session, idx, content) })
+          : mode === 'change' && entry.section === 'archery' ? effortQuestion({ value: entry.rpe }) : noQuestion();
+        const nxt = mode === 'rest'
+          ? { label: 'Gleich', name: `Satz ${H.doneCount(entry) + 1} von ${screen.dose.sets}`, ex, level: entry.level, dose: base.dose }
+          : nextView(idx);
+        paint(slot, restMarkup({ title: mode === 'rest' || clock ? 'Pause' : 'Geschafft', clock, question, next: nxt, chosen: chosenHtml(idx) }));
+      } else {
+        paint(slot, html`<div class="tr-b tr-stop"><div data-slot="painstop">${painCardHtml(session, idx, settings(), content)}</div>
+          <div class="tr-links"><button type="button" class="tr-link" data-act="pain-open">Vertippt? Wert ändern ${raw(TR_ICON.chev)}</button></div></div>`);
+      }
+      screen.refreshCta();
+      scrollTop();
+    };
+
+    /** Pause between two sets: the rest timer speaks, the clock is painted from it. */
+    screen.startRest = (nextSet) => {
+      const d = screen.dose;
+      if (!(d.rest > 0)) {
+        say(`${d.type === 'hold' ? 'Loslassen. ' : ''}Satz geschafft`, { priority: 'high', interrupt: true, cue: 'set-done' });
+        screen.afterRest();
+        return;
+      }
+      const host = root.querySelector('[data-slot="resttimer"]');
+      paint(host, html`<pt-timer mode="rest" seconds="${d.rest}" data-role="rest"></pt-timer>`);
+      const t = /** @type {any} */ (host.querySelector('pt-timer'));
+      screen.setMode('rest');
+      // spoken: "Satz geschafft. Pause, 45 Sekunden" … "Gleich geht's weiter" (+ 3-2-1 when no prep follows)
+      t.plan = [{ phase: 'rest', seconds: d.rest, say: H.restAnnouncement(d), setIndex: nextSet - 1, repIndex: null, countdown: !workTimer() }];
+      t.addEventListener('done', (e) => { if (e.target === t) screen.afterRest(); });
+      t.start();
+      const tick = () => { const p = t.position; paintClock(tr, p.remainingMs, p.phase?.ms ?? d.rest * 1000); };
+      tick();
+      screen.clock = setInterval(tick, 200);
+      if (isPainPending(idx)) screen.setMode('stop');
+    };
+
+    screen.afterRest = () => {
+      stopRestTimer();
+      if (isPainPending(idx)) { screen.setMode('stop'); return; } // no next set before the decision
+      if (allDone()) { screen.finished(); return; }
+      screen.startSet();
+      if (screen.mode === 'manual') say(H.nextSetAnnouncement(H.doneCount(entry) + 1, screen.dose.sets), { priority: 'high', interrupt: true, cue: 'tense' });
+    };
+
+    screen.startSet = () => {
+      const work = workTimer();
+      if (!work) { screen.setMode('manual'); return; }
+      applyWorkPlan(work, entry);
+      work.reset();
+      work.start(); // starts with „Satz n von m. Bereit machen“ + 3-2-1
+      screen.setMode('run');
+    };
+
+    /** Last set done: question with a short pause, else straight on. */
+    screen.finished = () => {
+      announceExerciseDone(entry);
+      if (isPainPending(idx)) { screen.setMode('stop'); return; }
+      const auto = autoAdvance(settings());
+      if (auto && !questionFor(entry) && !sheetOpen()) { actions.next(); return; }
+      screen.startChange(auto);
+    };
+    screen.startChange = (clock) => {
+      screen.setMode('change', { clock });
+      if (clock) screen.count = countdown(CHANGE_SECONDS, { hold: autoHeld, onTick: (ms) => paintClock(tr, ms, CHANGE_SECONDS * 1000), onEnd: () => actions.next() });
+    };
+
+    screen.onPain = (pending) => {
+      if (pending) { stopRestTimer(); screen.setMode('stop'); return; }
+      if (screen.mode !== 'stop') { const c = root.querySelector('[data-slot="painstop"]'); if (c) paint(c, html`${chosenHtml(idx)}`); screen.refreshCta(); return; }
+      screen.goOn();
+    };
+    /** Back from the warning: paused set → stays paused, else before the next set. */
+    screen.goOn = () => {
+      if (allDone()) screen.startChange(autoAdvance(settings()));
+      else if (workTimer()?.dataset.state === 'paused') screen.setMode('run');
+      else screen.setMode('prep');
+    };
+
+    workTimer()?.addEventListener('done', (e) => {
+      if (e.target !== workTimer()) return;
+      const open = H.nextOpenSet(entry, screen.dose.sets);
+      if (open >= 0) completeSet(open);
+    });
+    if (workTimer()) applyWorkPlan(workTimer(), entry);
+
     onChange = (e) => {
       const t = /** @type {any} */ (e.target);
       if (t.tagName !== 'PT-PAIN-SCALE' || e.type !== 'change') return;
-      if (t.dataset.f === 'painDuring') { entry.painDuring = e.detail?.value ?? t.value; hidePainSame(); painChanged(idx); }
-      if (t.dataset.f === 'rpe') { entry.rpe = e.detail?.value ?? t.value; persist(); }
+      const v = e.detail?.value ?? t.value;
+      if (t.dataset.f === 'painDuring') { entry.painDuring = v; const s = root.querySelector('[data-pain-same]'); if (s) s.hidden = true; painChanged(idx); }
+      if (t.dataset.f === 'rpe') { entry.rpe = v; persist(); }
     };
 
-    const activeTimer = () => (screen.resting ? root.querySelector('pt-timer[data-role="rest"]') : root.querySelector('pt-timer[data-role="work"]'));
     actions = {
       menu: openMenu,
-      overview: openOverview,
-      adjust: () => openAdjust(entry, ex, null),
+      more: () => openMore(),
+      howto: () => openHowto(entry, ex),
       cta: () => {
         // P1-1 double taps: the label changes under the finger – ignore a second tap for a moment
         if (perfNow() - (screen.ctaAt ?? -1e9) < 700) return;
@@ -635,71 +583,22 @@ export function render(root, ctx) {
         unlock();
         voiceUnlock();
         const st = H.ctaState(ctaFacts());
-        const work = root.querySelector('pt-timer[data-role="work"]');
-        if (st.key === 'pain') { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
-        if (st.key === 'next' || st.key === 'finish') { actions.next(); return; }
-        if (st.key === 'skip-rest') { afterRest(); screen.refreshCta?.(); return; }
-        if (st.key === 'start' || st.key === 'set-done') collapseMore();
-        if (st.key === 'start' && work) {
-          applyWorkPlan(work, entry);
-          work.start();
-          toTimer(root.querySelector('[data-slot="timer"]'));
-        } else if (st.key === 'pause' && work) work.pause();
-        else if (st.key === 'resume' && work) work.start();
-        else if (st.key === 'set-done') {
-          const open = H.nextOpenSet(entry, dose.sets);
-          if (open >= 0) { armGuard(700); completeSet(entry, dose, open); }
-        }
+        const work = workTimer();
+        if (st.key === 'pain') nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.');
+        else if (st.key === 'next' || st.key === 'finish') actions.next();
+        else if (st.key === 'skip-rest') screen.afterRest();
+        else if (st.key === 'start') screen.startSet();
+        else if (st.key === 'pause') { work.pause(); screen.painter?.paint(); }
+        else if (st.key === 'resume') { work.start(); screen.painter?.paint(); }
+        else if (st.key === 'set-done') { const open = H.nextOpenSet(entry, screen.dose.sets); if (open >= 0) completeSet(open); }
         screen.refreshCta?.();
       },
-      't-minus': () => { activeTimer()?.adjust(-15); },
-      't-plus': () => { activeTimer()?.adjust(15); },
-      't-reset': () => { const t = activeTimer(); if (t && !screen.resting) { t.reset(); applyWorkPlan(t, entry); screen.refreshCta?.(); } },
-      set: (b) => {
-        if (screen.longPressed) { screen.longPressed = false; return; }
-        const i = Number(b.dataset.set);
-        if (entry.sets?.[i]?.done) {
-          // P1-1: a double tap must not tick + untick – offer an explicit undo instead
-          if (perfNow() - (screen.tickedAt?.[i] ?? -1e9) < 600) {
-            H.toast(`Satz ${i + 1} abgehakt`, { icon: '✓', kind: 'success', ms: 4000, action: { label: 'Rückgängig', onClick: () => undoSet(entry, i) } });
-            return;
-          }
-          H.unmarkSet(entry, i);
-          session.cursor.set = H.doneCount(entry);
-          persist();
-          refreshSets(entry, dose);
-          H.toast(`Satz ${i + 1} zurückgenommen`, { icon: '↺', kind: '' });
-          return;
-        }
-        completeSet(entry, dose, i, b);
-      },
-      tempo: () => {
-        if (isPainPending(idx)) { toPainCard(); return; }
-        voiceUnlock();
-        collapseMore();
-        entry.manualTempo = false;
-        delete entry.tempoCoach;
-        persist();
-        renderExercise();
-        const card = root.querySelector('[data-slot="timer"]');
-        root.querySelector('pt-timer[data-role="work"]')?.start();
-        toTimer(card);
-        screen.refreshCta?.();
-      },
-      'tempo-manual': () => {
-        entry.manualTempo = true;
-        delete entry.tempoCoach;
-        persist();
-        renderExercise();
-        toTimer(root.querySelector('[data-slot="timer"]'));
-      },
+      'not-yet': () => stopAuto(),
+      'pain-open': () => openPain(),
       'pain-same': (b) => {
-        const v = Number(b.dataset.v);
-        entry.painDuring = v;
-        const scale = /** @type {any} */ (root.querySelector('[data-slot="pain"] pt-pain-scale'));
-        if (scale) scale.setAttribute('value', String(v));
-        hidePainSame();
-        H.toast(`Schmerz ${v}/10 übernommen`, { icon: '✓', kind: '' });
+        entry.painDuring = Number(b.dataset.v);
+        root.querySelector('[data-slot="pain"] pt-pain-scale')?.setAttribute('value', b.dataset.v);
+        b.hidden = true;
         painChanged(idx);
       },
       sharp: (b) => {
@@ -711,82 +610,141 @@ export function render(root, ctx) {
         const key = b.dataset.key;
         applyPainChoice(session, idx, key, content);
         voiceCancel();
-        if (key === 'end') { stopRest(); goTo(-1, idx); return; }
+        if (key === 'end') { goTo(-1, idx); return; }
         if (key === 'skip-knee' || key === 'skip-exercise') {
-          const to = H.nextIndex(session, idx);
-          H.toast(key === 'skip-knee' ? 'Das Knie hat Pause.' : 'Übung ausgelassen', { icon: '💚', kind: 'success' });
-          go(to, idx);
+          H.toast(key === 'skip-knee' ? 'Das Knie hat Pause' : 'Übung ausgelassen', { kind: '' });
+          go(H.nextIndex(session, idx), idx, { auto: true });
           return;
         }
         persist();
-        if (key === 'easier') { H.toast('Leichter weiter: eine Stufe runter oder weniger Sätze.', { icon: '🪶', kind: '' }); renderExercise(); scrollTop(); return; }
-        paintPainCard(idx);
-        screen.refreshCta?.();
+        if (key === 'easier') { H.toast('Leichter weiter: eine Stufe runter oder weniger Sätze', { kind: '' }); renderExercise(); return; }
+        screen.goOn();
       },
       'pain-undo': () => {
         undoPainChoice(session, idx);
         persist();
-        renderExercise();
-        toPainCard();
+        if (isPainPending(idx)) { workTimer()?.pause(); stopRestTimer(); screen.setMode('stop'); } else screen.onPain(false);
       },
       skip: () => {
         if (heldByPain(next, idx)) return;
         // red pain must stay visible for the traffic light → „stopped“, not „skipped“
         if (entryPainLight(entry, settings()) === 'red') entry.stopped = 'pain';
         else if (H.doneCount(entry) === 0) entry.skipped = true;
-        H.toast(H.doneCount(entry) ? 'Restliche Sätze ausgelassen' : 'Übung übersprungen', { icon: '↷', kind: '' });
-        go(next, idx);
+        voiceCancel();
+        H.toast(H.doneCount(entry) ? 'Restliche Sätze ausgelassen' : 'Übung ausgelassen', { kind: '' });
+        go(next, idx, { auto: true });
       },
-      prev: () => { if (prev >= 0) go(prev, idx); },
-      next: () => {
-        if (heldByPain(next, idx)) return;
-        const done = H.doneCount(entry);
-        if (knee && done > 0 && entry.painDuring == null) {
-          nudge(root.querySelector('[data-slot="pain"]'), 'Kurz eintragen: Schmerz während der Übung.');
-          return;
-        }
-        if (archery && done > 0 && entry.rpe == null && !screen.rpeNudged) {
-          screen.rpeNudged = true;
-          nudge(root.querySelector('[data-slot="rpe"]'), 'Wie anstrengend war’s? (hilft bei der Stufen-Empfehlung)');
-          return;
-        }
-        // P1-1: never auto-skip an exercise that was opened a moment ago (double tap from the screen before)
-        if (done === 0 && !entry.skipped && perfNow() - screen.openedAt < 1000) return;
-        if (done === 0 && !entry.skipped) {
-          entry.skipped = true;
-          H.toast('Übung übersprungen', { icon: '↷', kind: '' });
-        }
-        go(next, idx);
-      },
+      prev: () => { const p = H.prevIndex(session, idx); if (p >= 0) go(p, idx); },
+      next: () => { if (!heldByPain(next, idx)) go(next, idx, { auto: true }); },
     };
+
+    if (isPainPending(idx)) screen.setMode('stop');
+    else if (allDone()) screen.setMode('change', { clock: false });
+    else screen.setMode('prep');
+    if (auto && screen.mode === 'prep') beginAuto(idx, ex);
   }
 
-  function go(target, from) {
+  /** „Startet in 15 s“ with „Noch nicht“ (warm-up and cool-down only, logic/auto-flow.js). */
+  function beginAuto(idx, ex) {
+    const sec = autoStartSeconds(session, idx, ex, settings(), { timerLed: !!workTimer() });
+    const row = /** @type {HTMLElement|null} */ (root.querySelector('[data-slot="auto"]'));
+    if (!sec || !row) return;
+    row.hidden = false;
+    say(`Startet in ${sec} Sekunden`, { priority: 'normal' });
+    screen.count = countdown(sec, {
+      hold: autoHeld,
+      onTick: (ms) => { const o = row.querySelector('[data-auto]'); if (o) o.textContent = String(Math.max(0, Math.ceil(ms / 1000))); },
+      onEnd: () => { if (screen.mode === 'prep' && !isPainPending(idx)) screen.startSet(); },
+    });
+  }
+  function stopAuto() {
+    screen.count?.cancel();
+    const row = root.querySelector('[data-slot="auto"]');
+    if (row) row.hidden = true;
+  }
+  function stopClocks() {
+    screen.count?.cancel();
+    screen.painter?.stop();
+    clearInterval(screen.clock);
+    screen.count = screen.painter = null;
+  }
+  function stopRestTimer() {
+    clearInterval(screen.clock);
+    const host = root.querySelector('[data-slot="resttimer"]');
+    if (host) host.innerHTML = '';
+  }
+
+  function completeSet(i) {
+    const { entry, dose } = screen;
+    H.markSet(entry, i, H.setValues(dose));
+    if (!entry.painChoice) delete entry.stopped;
+    session.cursor.set = H.doneCount(entry);
+    persist();
+    try { navigator.vibrate?.(30); } catch { /* ignore */ }
+    const open = H.nextOpenSet(entry, dose.sets);
+    if (open >= 0) screen.startRest(open);
+    else screen.finished();
+  }
+
+  /** "Übung fertig. Nächste Übung: <Name>" (or the last-exercise variant). */
+  function announceExerciseDone(entry) {
+    const idx = session.exercises.indexOf(entry);
+    if (isPainPending(idx)) return; // the pain card asks what comes next
+    const n = H.nextIndex(session, idx < 0 ? session.cursor.index : idx);
+    const nextEx = n >= 0 ? exById(session.exercises[n].exerciseId) : null;
+    const ex = exById(entry.exerciseId);
+    // holds (stretches/isometrics) end with the release word first: „Lösen. Übung fertig …“
+    const rw = ex?.type === 'hold' ? cueWordsFor(ex).release : '';
+    const release = rw ? `${rw}. ` : '';
+    nameOpen = finisherAhead(n, idx); // the rowing question comes first – never announce an exercise before it
+    cueVibrate('exercise-done');
+    say(release + (nameOpen ? 'Übung fertig.' : H.exerciseDoneAnnouncement(nextEx?.name)), { priority: 'high', interrupt: true, cue: 'exercise-done' });
+  }
+
+  /** Give the work timer the cue-plan steps of the next open set (prep → work → relax). */
+  function applyWorkPlan(t, entry) {
+    const ex = exById(entry.exerciseId);
+    const dose = H.doseFor(entry, ex, settings());
+    if (!screen.plan) screen.plan = H.cuePlanFor(entry, ex, settings());
+    const open = H.nextOpenSet(entry, dose.sets);
+    const steps = H.timerCuePlan(screen.plan, open < 0 ? 0 : open);
+    if (steps) t.plan = steps;
+  }
+
+  function go(target, from, o = {}) {
     if (heldByPain(target, from)) return;
     if (maybeOfferFinisher(target, from)) return;
-    goTo(target, from);
+    goTo(target, from, o);
   }
 
-  function goTo(target, from) {
+  /** @param {{auto?: boolean}} [o] `auto`: reached by the flow (not by „Zurück“/Übersicht) → may start itself */
+  function goTo(target, from, { auto = false } = {}) {
     if (target < 0) session.cursor = { index: from, set: 0, step: 'post' };
     else session.cursor = { index: target, set: H.doneCount(session.exercises[target]), step: 'exercise' };
     persist();
-    show();
+    if (nameOpen && target >= 0) say(`Nächste Übung: ${exById(session.exercises[target].exerciseId)?.name ?? ''}`, { priority: 'high', interrupt: true });
+    nameOpen = false;
+    show({ auto });
     scrollTop();
   }
 
+  /** Plan of the rowing finisher when leaving the strength part (next target = cool-down or the end), else null. */
+  function finisherAt(target, from) {
+    if (isCardio() || (session.kind ?? 'strength') !== 'strength' || session.finisherAsked || session.exercises.some((e) => e.finisher)) return null;
+    const cool = session.exercises.findIndex((e) => e.section === 'cooldown');
+    const boundary = cool < 0 ? session.exercises.length : cool;
+    if (!(from < boundary && (target < 0 || target >= boundary))) return null;
+    return finisherPlan(workoutOf(session), store.getState(), content, { taper: !!session.taper, settings: settings() });
+  }
+  const finisherAhead = (target, from) => !!finisherAt(target, from) && finisherEligible(session, settings()).ok;
+
   /**
-   * v4 (SPEC §15.6): leaving the strength part (next target is the cool-down or the end) → offer the rowing
-   * finisher once, only at a green knee light (finisherEligible) and when the phase has one (finisherPlan).
+   * v4 (SPEC §15.6): offer the rowing finisher once, only at a green knee light (finisherEligible) and when the phase
+   * has one (finisherPlan).
    * @returns {boolean} true when the offer screen is shown
    */
   function maybeOfferFinisher(target, from) {
-    if (isCardio() || (session.kind ?? 'strength') !== 'strength' || session.finisherAsked || session.exercises.some((e) => e.finisher)) return false;
-    const cool = session.exercises.findIndex((e) => e.section === 'cooldown');
-    const boundary = cool < 0 ? session.exercises.length : cool;
-    if (!(from < boundary && (target < 0 || target >= boundary))) return false;
-    const f = finisherPlan(workoutOf(session), store.getState(), content, { taper: !!session.taper, settings: settings() });
-    if (!f) return false;
+    if (!finisherAt(target, from)) return false;
     session.finisherAsked = true;
     const el = finisherEligible(session, settings());
     if (!el.ok) { session.finisherSkipped = el.reasons; return false; }
@@ -807,22 +765,22 @@ export function render(root, ctx) {
     if (!f || !ex) { session.cursor = { index: from, set: 0, step: 'exercise' }; goTo(target, from); return; }
     const lvl = ex.levels[f.level] || {};
     const yes = !!settings().rowFinisherDefault;
-    paint(root, html`
-      ${topBar(titleOf(session).title, 'Kraftteil geschafft')}
-      <section class="card card--accent ses-fin mt-2">
-        <span class="traffic traffic--green">${LIGHT_LABELS.green}</span>
-        <h1 class="ses-big-q mt-4">Noch 5–10 Min. rudern? 🚣</h1>
-        <p>Dein Knie war heute im grünen Bereich. Ein kurzer Ruder-Finisher bringt extra Ausdauer und Kalorien – ganz freiwillig.</p>
-        <p class="hero__meta mb-0"><span>${raw(ICON.clock)}ca. ${f.minutes} Min</span><span>${lvl.label || ex.name}</span></p>
-      </section>
-      <div class="ses-choices">
-        <button type="button" class="btn ${yes ? 'btn--accent' : 'btn--outline'} btn--block btn--session" data-act="fin-yes"><span aria-hidden="true">🚣</span><span>Ja, noch rudern<small>${ex.name}</small></span></button>
-        <button type="button" class="btn ${yes ? 'btn--outline' : 'btn--primary'} btn--block btn--session" data-act="fin-no"><span aria-hidden="true">🧘</span><span>Nein, weiter zum Dehnen<small>Cool-down mit 4-7-8-Atmung</small></span></button>
+    const YES = { key: 'fin-yes', label: 'Ja, rudern' };
+    const NO = { key: 'fin-no', label: target < 0 ? 'Ohne Rudern fertig' : 'Weiter ohne Rudern' };
+    const [main, other] = yes ? [YES, NO] : [NO, YES];
+    paint(root, html`<div class="tr" data-mode="ask">
+      ${topBar('Kraftteil geschafft', { menu: false })}
+      <div class="tr-body">
+        <div class="tr-a"><h1 class="tr-name is-mid">Noch kurz rudern?</h1><p class="tr-dose">${lvl.label || ex.name} · ca. ${f.minutes} Min</p></div>
+        <div class="tr-fig"><pt-figure stage exercise-id="${ex.id}" level="${f.level}" aria-label="${ex.name}"></pt-figure></div>
+        <div class="tr-b"><p class="tr-short">Dein Knie ist im grünen Bereich. Das Rudern ist freiwillig.</p>
+          <p class="tr-tags">Stopp bei Schmerz über 5, Stechen, Blockieren oder Wegknicken</p>
+          <div class="tr-links"><button type="button" class="tr-link tr-link--muted" data-act="fin-back">Zurück zur letzten Übung</button></div>
+          <button type="button" class="btn btn--outline btn--block tr-second" data-act="${other.key}">${other.label}</button></div>
       </div>
-      <p class="text-xs muted mt-4">Stopp bei Schmerz &gt; 5/10, stechendem Schmerz, Blockieren oder Wegknicken – die Ampel gilt auch beim Finisher.</p>
-      <button type="button" class="btn btn--ghost btn--block" data-act="fin-back">Zurück zur letzten Übung</button>
-    `);
-    setCta(false);
+      <div class="tr-foot">${ctaButton(main, main.key)}</div>
+    </div>`);
+    setTraining(true);
     say('Kraftteil geschafft. Noch fünf bis zehn Minuten rudern?', { priority: 'high', interrupt: true, cue: 'exercise-done' });
     onChange = () => {};
     actions = {
@@ -832,6 +790,7 @@ export function render(root, ctx) {
         voiceUnlock();
         session = appendFinisher(session, w, store.getState(), content, settings());
         session.finisherAccepted = true;
+        nameOpen = false;
         const i = session.exercises.findIndex((e) => e.finisher);
         session.cursor = { index: i, set: 0, step: 'exercise' };
         persist();
@@ -840,231 +799,158 @@ export function render(root, ctx) {
       },
       'fin-no': () => {
         session.finisherDeclined = true;
-        goTo(target, from);
+        nameOpen = true;
+        goTo(target, from, { auto: true });
       },
       'fin-back': () => {
         session.finisherAsked = false;
+        nameOpen = false;
         goTo(from, from);
       },
     };
   }
 
-  function refreshSets(entry, dose) {
-    const archery = entry.section === 'archery';
-    const wrap = root.querySelector('.set-checks');
-    if (wrap) paint(wrap, html`${setButtons(entry, dose, archery)}`);
-    const allDone = H.doneCount(entry) >= dose.sets;
-    const doneSlot = root.querySelector('[data-slot="done"]');
-    if (doneSlot) doneSlot.hidden = !allDone;
-    const timer = root.querySelector('[data-slot="timer"]');
-    if (timer && !screen.resting) timer.hidden = allDone;
-    const no = root.querySelector('[data-setno]');
-    if (no) no.textContent = allDone ? '' : `Satz ${H.doneCount(entry) + 1} von ${dose.sets}`;
-    root.querySelector('[data-act="next"]')?.classList.toggle('ses-pulse', allDone);
-    const work = root.querySelector('pt-timer[data-role="work"]');
-    if (work && !work.running && !allDone) applyWorkPlan(work, entry); // „Satz n von m“ of the next open set
-    bumpXp();
-    screen.refreshCta?.();
-  }
+  // ------------------------------------------------------------------ sheets of the training
+  /** Sheet whose [data-act] buttons work in place (`on` = act → handler); resolves with the chosen [data-value]. */
+  const openSheet = (markup, on = {}, onChg = null) => H.openDialog(String(markup), {
+    className: 'sheet ses-dlg tr-sheet',
+    onOpen: (dlg) => {
+      dlg.addEventListener('click', (e) => {
+        const b = /** @type {HTMLElement} */ (e.target).closest('[data-act]');
+        if (b) on[b.dataset.act]?.(b, dlg);
+      });
+      if (onChg) dlg.addEventListener('change', (e) => onChg(e, dlg));
+    },
+  });
+  const sheetRow = (value, label, sub = '') => html`<button type="button" class="tr-row" data-value="${value}"><span>${label}${sub ? html`<small>${sub}</small>` : ''}</span>${raw(TR_ICON.chev)}</button>`;
 
-  function floatXp(btn, amount) {
-    const host = root.querySelector('.ses-sets');
-    if (!host || !btn) return;
-    const el = document.createElement('span');
-    el.className = 'xp-gain ses-float';
-    el.textContent = `+${amount} XP`;
-    el.style.left = `${btn.offsetLeft + btn.offsetWidth / 2}px`;
-    el.style.top = `${btn.offsetTop - 18}px`;
-    host.appendChild(el);
-    setTimeout(() => el.remove(), 1100);
-  }
-
-  /** „Rückgängig“ from the toast: undo set `i` of `entry` (only while that exercise is still on screen). */
-  function undoSet(entry, i) {
-    if (disposed || !session || session.cursor?.step !== 'exercise' || session.exercises[session.cursor.index] !== entry) return;
-    if (!entry.sets?.[i]?.done) return;
-    const dose = H.doseFor(entry, exById(entry.exerciseId), settings());
-    H.unmarkSet(entry, i);
-    session.cursor.set = H.doneCount(entry);
-    stopRest();
-    persist();
-    refreshSets(entry, dose);
-    H.toast(`Satz ${i + 1} zurückgenommen`, { icon: '↺', kind: '' });
-  }
-
-  function completeSet(entry, dose, i, btn) {
-    screen.tickedAt = { ...(screen.tickedAt || {}), [i]: perfNow() };
-    H.markSet(entry, i, H.setValues(dose));
-    if (!entry.painChoice) delete entry.stopped;
-    session.cursor.set = H.doneCount(entry);
-    persist();
-    refreshSets(entry, dose);
-    floatXp(btn || root.querySelector(`.set-check[data-set="${i}"]`), H.setXp());
-    try { navigator.vibrate?.(30); } catch { /* ignore */ }
-    const open = H.nextOpenSet(entry, dose.sets);
-    if (open >= 0) startRest(entry, dose, open);
-    else {
-      announceExerciseDone(entry);
-      exerciseComplete(entry);
-    }
-  }
-
-  /** "Übung fertig. Nächste Übung: <Name>" (or the last-exercise variant). */
-  function announceExerciseDone(entry) {
-    const idx = session.exercises.indexOf(entry);
-    if (isPainPending(idx)) return; // the pain card asks what comes next
-    const n = H.nextIndex(session, idx < 0 ? session.cursor.index : idx);
-    const nextEx = n >= 0 ? exById(session.exercises[n].exerciseId) : null;
-    const ex = exById(entry.exerciseId);
-    // holds (stretches/isometrics) end with the release word first: „Lösen. Übung fertig …“
-    const rw = ex?.type === 'hold' ? cueWordsFor(ex).release : '';
-    const release = rw ? `${rw}. ` : '';
-    cueVibrate('exercise-done');
-    say(release + H.exerciseDoneAnnouncement(nextEx?.name), { priority: 'high', interrupt: true, cue: 'exercise-done' });
-  }
-
-  /** Does this exercise run its sets through the work timer (prep + cues)? */
-  function timerLed(dose) {
-    return !!root.querySelector('pt-timer[data-role="work"]') && (dose.type === 'hold' || dose.type === 'timed' || !!dose.tempo);
-  }
-
-  function exerciseComplete(entry) {
-    stopRest();
-    const timer = root.querySelector('[data-slot="timer"]');
-    if (timer) timer.hidden = true;
-    if (isPainPending(session.exercises.indexOf(entry))) { toPainCard(); return; }
-    if (entry.section === 'archery') {
-      const rpe = root.querySelector('[data-slot="rpe"]');
-      if (rpe) { rpe.hidden = false; if (entry.rpe == null) setTimeout(() => smooth(rpe), 350); }
-    } else if (entry.section === 'knee' && entry.painDuring == null) {
-      setTimeout(() => smooth(root.querySelector('[data-slot="pain"]')), 350);
-    } else {
-      setTimeout(() => smooth(root.querySelector('[data-slot="done"]')), 250);
-    }
-  }
-
-  function startRest(entry, dose, nextSet) {
-    stopRest();
-    if (!(dose.rest > 0)) {
-      say(`${dose.type === 'hold' ? 'Loslassen. ' : ''}Satz geschafft`, { priority: 'high', interrupt: true, cue: 'set-done' });
-      afterRest();
-      return;
-    }
-    const slot = root.querySelector('[data-slot="rest"]');
-    if (!slot) return;
-    screen.resting = true;
-    const timerCard = root.querySelector('[data-slot="timer"]');
-    if (timerCard) timerCard.hidden = true;
-    paint(slot, html`<section class="card ses-rest">
-      <p class="eyebrow">Satzpause · gleich Satz ${nextSet + 1} von ${dose.sets}</p>
-      <pt-timer mode="rest" seconds="${dose.rest}" data-role="rest"></pt-timer>
-    </section>`);
-    const t = slot.querySelector('pt-timer');
-    if (t) {
-      // spoken: "Satz geschafft. Pause, 45 Sekunden" … "Gleich geht's weiter" (+ 3-2-1 when no prep follows)
-      t.plan = [{ phase: 'rest', seconds: dose.rest, say: H.restAnnouncement(dose), setIndex: nextSet - 1, repIndex: null, countdown: !timerLed(dose) }];
-      t.start();
-    }
-    t?.addEventListener('done', (e) => { if (e.target === t) { afterRest(); screen.refreshCta?.(); } });
-    setTimeout(() => { if (!disposed && session && !isPainPending(session.exercises.indexOf(entry))) smooth(slot.firstElementChild); }, 120);
-    screen.refreshCta?.();
-  }
-
-  function stopRest() {
-    screen.resting = false;
-    const slot = root.querySelector('[data-slot="rest"]');
-    if (slot) slot.innerHTML = '';
-  }
-
-  function afterRest() {
-    const entry = session.exercises[session.cursor.index];
-    const ex = exById(entry.exerciseId);
-    const dose = H.doseFor(entry, ex, settings());
-    stopRest();
-    const timerCard = root.querySelector('[data-slot="timer"]');
-    const allDone = H.doneCount(entry) >= dose.sets;
-    if (timerCard) timerCard.hidden = allDone;
-    const work = root.querySelector('pt-timer[data-role="work"]');
-    if (isPainPending(session.cursor.index)) { // no next set before the decision
-      toPainCard();
-    } else if (work && !allDone && timerLed(dose)) {
-      applyWorkPlan(work, entry);
-      work.reset();
-      work.start(); // starts with „Satz n von m. Bereit machen“ + 3-2-1
-      toTimer(timerCard);
-    } else {
-      if (!allDone) say(H.nextSetAnnouncement(H.doneCount(entry) + 1, dose.sets), { priority: 'high', interrupt: true, cue: 'tense' });
-      smooth(root.querySelector('.set-check.is-current') || root.querySelector('.ses-ex'));
-    }
-    screen.refreshCta?.();
-  }
-
-  /** Give the work timer the cue-plan steps of the next open set (prep → work → relax). */
-  function applyWorkPlan(t, entry) {
-    const ex = exById(entry.exerciseId);
-    const dose = H.doseFor(entry, ex, settings());
-    if (!screen.plan) screen.plan = H.cuePlanFor(entry, ex, settings());
-    const open = H.nextOpenSet(entry, dose.sets);
-    const steps = H.timerCuePlan(screen.plan, open < 0 ? 0 : open);
-    if (steps) t.plan = steps;
-  }
-
-  function wireWorkTimer(entry, dose) {
-    const t = root.querySelector('pt-timer[data-role="work"]');
-    if (!t || t._sesWired) return;
-    t._sesWired = true;
-    applyWorkPlan(t, entry);
-    // P1-4: once started, bring the whole timer card (cue banner + clock) into view above the sticky CTA
-    t.addEventListener('click', (e) => {
-      if (/** @type {HTMLElement} */ (e.target).closest?.('[data-action="toggle"]') && t.running) toTimer(t.closest('[data-slot="timer"]'));
-    });
-    hideSingleRep(t);
-    t.addEventListener('done', (e) => {
-      if (e.target !== t) return;
-      const open = H.nextOpenSet(entry, dose.sets);
-      if (open >= 0) completeSet(entry, dose, open);
-      screen.refreshCta?.();
-    });
-  }
-
-  /** „Wdh. 1/1“ carries no information (single hold/timed block) → hide the timer meta line then. */
-  function hideSingleRep(t) {
-    const meta = t.querySelector('.pt-timer__meta');
-    if (!meta || typeof MutationObserver !== 'function') return;
-    const sync = () => {
-      const one = /^Wdh\.\s*1\s*\/\s*1\b/.test(meta.textContent || '');
-      if (one !== t.hasAttribute('data-ses-onerep')) t.toggleAttribute('data-ses-onerep', one);
+  /** Everything that is not the next step: sets, timer, dose, own counting, easier variant, pain, way back, overview. */
+  async function openMore() {
+    const { idx, entry, ex } = screen;
+    const mode = screen.mode;
+    const timed = !!workTimer();
+    let changed = false;
+    const setRows = () => {
+      const n = Math.max(screen.dose.sets, (entry.sets || []).length);
+      return html`${Array.from({ length: n }, (_, i) => {
+        const s = entry.sets?.[i];
+        const done = !!s?.done;
+        return html`<li class="tr-setrow"><button type="button" class="tr-check" data-act="set" data-set="${i}" aria-pressed="${String(done)}"><span class="tr-check__box">${done ? raw(TR_ICON.check) : ''}</span><span>Satz ${i + 1}<small>${done ? 'erledigt' : 'offen'}</small></span></button>
+          ${done ? html`<button type="button" class="tr-link" data-value="fix-${i}" aria-label="Satz ${i + 1} ändern">Ändern</button>` : ''}</li>`;
+      })}`;
     };
-    const mo = new MutationObserver(sync);
-    mo.observe(meta, { childList: true, characterData: true, subtree: true });
-    sync();
-    const prev = screen.observers || [];
-    screen.observers = [...prev, mo];
-  }
-
-  function wireLongPress(entry, dose) {
-    const wrap = root.querySelector('.set-checks');
-    if (!wrap) return;
-    const clear = () => { clearTimeout(screen.pressTimer); screen.pressTimer = 0; };
-    wrap.addEventListener('pointerdown', (e) => {
-      const b = /** @type {HTMLElement} */ (e.target).closest('.set-check');
-      if (!b) return;
-      screen.longPressed = false;
-      clear();
-      screen.pressTimer = setTimeout(() => {
-        screen.longPressed = true;
-        try { navigator.vibrate?.(20); } catch { /* ignore */ }
-        openAdjust(entry, exById(entry.exerciseId), Number(b.dataset.set));
-      }, LONG_PRESS_MS);
+    const coach = !!screen.dose.tempo && screen.dose.type !== 'hold' && screen.dose.type !== 'timed';
+    const live = () => (screen.mode === 'rest' ? root.querySelector('pt-timer[data-role="rest"]') : workTimer());
+    const adjustable = mode === 'rest' || (timed && !coach);
+    const v = await openSheet(html`<div class="sheet__handle"></div>
+      <h2 class="sheet__title">${nameParts(ex.name).main}</h2>
+      <ul class="tr-setlist" data-slot="sets">${setRows()}</ul>
+      ${adjustable ? html`<div class="tr-timerow"><span>${mode === 'rest' ? 'Pause' : 'Timer'}</span>
+        <button type="button" class="btn btn--outline" data-act="t-minus" aria-label="15 Sekunden weniger">−15 s</button>
+        <button type="button" class="btn btn--outline" data-act="t-plus" aria-label="15 Sekunden mehr">+15 s</button></div>` : ''}
+      <div class="tr-rows">
+        ${mode === 'run' ? sheetRow('restart', 'Satz von vorn beginnen') : ''}
+        ${sheetRow('adjust', 'Vorgabe ändern', 'Wiederholungen, Haltezeit, Band – nur heute')}
+        ${coach ? (timed ? sheetRow('manual', 'Lieber selbst zählen', 'Ohne Taktansage, du tippst nach dem Satz') : sheetRow('coach', 'Wieder mit Takt', `Die Ansage zählt für dich (${screen.dose.tempo})`)) : ''}
+        ${entry.lighter || H.doneCount(entry) >= screen.dose.sets ? '' : sheetRow('easier', 'Leichtere Variante', 'Eine Stufe runter oder weniger Sätze')}
+        ${sheetRow('pain', 'Schmerz eintragen')}
+        ${sheetRow('howto', 'Mehr zur Übung')}
+        ${H.prevIndex(session, idx) >= 0 ? sheetRow('prev', 'Vorherige Übung') : ''}
+        ${sheetRow('skip', H.doneCount(entry) ? 'Restliche Sätze auslassen' : 'Übung auslassen')}
+        ${sheetRow('overview', 'Übersicht', 'Alle Übungen dieser Einheit')}
+      </div>
+      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`, {
+      set: (b, dlg) => {
+        const i = Number(b.dataset.set);
+        if (entry.sets?.[i]?.done) H.unmarkSet(entry, i); else H.markSet(entry, i, H.setValues(screen.dose));
+        session.cursor.set = H.doneCount(entry);
+        changed = true;
+        persist();
+        paint(dlg.querySelector('[data-slot="sets"]'), setRows());
+      },
+      't-minus': () => live()?.adjust(-15),
+      't-plus': () => live()?.adjust(15),
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => wrap.addEventListener(ev, clear));
-    wrap.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (disposed || !session || screen.entry !== entry) return;
+    if (changed && !['skip', 'prev', 'overview'].includes(v || '')) { voiceCancel(); renderExercise(); }
+    if (v?.startsWith('fix-')) openAdjust(entry, ex, Number(v.slice(4)));
+    else if (v === 'restart') screen.startSet();
+    else if (v === 'adjust') openAdjust(entry, ex, null);
+    else if (v === 'manual' || v === 'coach') {
+      entry.manualTempo = v === 'manual';
+      delete entry.tempoCoach;
+      persist();
+      voiceCancel();
+      renderExercise();
+    } else if (v === 'easier') {
+      lightenEntry(entry, ex, { taper: !!session.taper });
+      persist();
+      voiceCancel();
+      H.toast('Leichtere Variante für heute', { kind: '' });
+      renderExercise();
+    } else if (v === 'pain') openPain();
+    else if (v === 'howto') openHowto(entry, ex);
+    else if (v === 'prev' || v === 'skip') actions[v]();
+    else if (v === 'overview') openOverview();
   }
 
-  // ------------------------------------------------------------------ v5.3: rowing without a timer (SPEC §18.5)
-  // Warm-up, finisher and separate rowing sessions show a card with goal + instructions. The user rows by the
-  // display of the machine, then ticks „Erledigt“, enters the minutes (pre-filled with the goal) and optionally the
-  // display values. Stored in the same fields as before (sets with seconds, warmupRowing / finisherRowing / rowing).
+  /** Pain for the exercise on screen, reachable from every mode. A red value closes the sheet and shows the warning. */
+  function openPain() {
+    const { idx, entry } = screen;
+    const knee = loadsKnee(entry, content);
+    const store1 = (dlg) => { const pending = isPainPending(idx); painChanged(idx); if (pending) dlg.close(); };
+    return openSheet(html`<div class="sheet__handle"></div>
+      ${painQuestion({ value: entry.painDuring, sharp: entry.sharpPain, label: knee ? 'Wie weh tut das Knie?' : 'Wie weh tut es dabei?' })}
+      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Fertig</button></div>`, {
+      sharp: (b, dlg) => { entry.sharpPain = !entry.sharpPain; b.setAttribute('aria-pressed', String(entry.sharpPain)); store1(dlg); },
+    }, (e, dlg) => {
+      if (e.target.tagName !== 'PT-PAIN-SCALE') return;
+      entry.painDuring = e.detail?.value ?? e.target.value;
+      store1(dlg);
+    });
+  }
+
+  function openHowto(entry, ex) {
+    const level = entry.level ?? 0;
+    const dose = H.doseFor(entry, ex, settings());
+    const setup = setupFor(ex, settings(), { chair: false, level });
+    const feel = feelFor(ex);
+    const nameOf = (id) => exById(id)?.name ?? '';
+    const facts = [
+      `Stufe ${level + 1} von ${ex.levels.length}`,
+      dose.tempo ? `Takt ${dose.tempo}` : '',
+      sideLabels(ex, level)?.long || '',
+      dose.rest ? `Pause ${dose.rest} s` : '',
+    ].filter(Boolean);
+    const notes = [
+      entry.note,
+      entry.upgradedFrom ? `Mit deiner Ausrüstung statt ${nameOf(entry.upgradedFrom)}.` : '',
+      entry.trimmed ? 'Sätze gekürzt, damit die Einheit in deine Zeit passt.' : '',
+      officeChairOnly(ex, settings()) ? OFFICE_CHAIR_NOTE : '',
+      shoulderProtect(settings()) && (isShoulderExercise(ex) || ex.archeryDraw) ? (ex.archeryDraw ? DRAW_NOTE : SHOULDER_NOTE) : '',
+      entry.fallbackFrom ? `Statt ${nameOf(entry.fallbackFrom)}, passend zu deiner Ausrüstung oder Schulter.` : '',
+      postOpText(ex),
+    ].filter(Boolean);
+    const list = (head, items, attr = '') => (items?.length ? html`<h3>${head}</h3><ul ${raw(attr)}>${items.map((x) => html`<li>${x}</li>`)}</ul>` : '');
+    return openSheet(html`<div class="sheet__handle"></div>
+      <h2 class="sheet__title">${ex.name}</h2>
+      <p class="tr-tags">${facts.join(' · ')}</p>
+      <div class="tr-more" data-more>
+        ${notes.map((n) => html`<p class="tr-warn">${n}</p>`)}
+        ${list('So stehst oder liegst du', setup, 'data-setup-list')}
+        ${feel ? html`<h3>Das spürst du</h3><p data-feel>${feel}</p>` : ''}
+        ${list('Darauf achten', ex.cues)}
+        ${list('Typische Fehler', ex.mistakes)}
+        ${ex.kneeNote ? html`<h3>Fürs Knie</h3><p>${ex.kneeNote}</p>` : ''}
+        ${ex.description && ex.description !== shortFor(ex, level) ? html`<h3>Wozu</h3><p>${ex.description}</p>` : ''}
+      </div>
+      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`);
+  }
+
+  // ------------------------------------------------------------------ rowing: no timer, minutes + one button (SPEC §18.5, §22.6)
+  // Warm-up, finisher and separate rowing sessions. The user rows by the display of the machine, checks the minutes
+  // (pre-filled with the goal) and taps the one button; display values are optional (sheet). Stored in the same fields
+  // as before (sets with seconds, warmupRowing / finisherRowing / rowing).
   const ROW_FIELDS = [
     ['distanceM', 'Distanz', 'm', 'numeric', 'z. B. 3200'],
     ['kcalDisplay', 'Kalorien', 'kcal', 'numeric', 'z. B. 160'],
@@ -1088,97 +974,77 @@ export function render(root, ctx) {
     const briefs = entries.map((e) => ({ e, ex: exById(e.exerciseId), b: H.rowingBrief(e, exById(e.exerciseId)) }));
     const mainBrief = H.rowingBrief(main, mainEx);
     const plannedSec = briefs.reduce((a, x) => a + (x.b.seconds || 0), 0);
+    const planMin = Math.round(plannedSec / 60);
     const key = seg ? (main.finisher ? 'finisherRowing' : 'warmupRowing') : 'rowing';
     const stored = session[key] || {};
-    const done = entries.some((e) => H.doneCount(e) > 0);
-    const segName = !seg ? 'Rudern' : main.finisher ? 'Ruder-Finisher' : 'Rudern zum Aufwärmen';
     const next = seg ? H.nextIndex(session, segIdx) : -1;
+    const pos = seg ? H.positionOf(session, segIdx) : null;
     const draft = screen.rowDraft = screen.rowDraft || {
       minutes: String(Math.max(1, Math.round((stored.durationSec ?? plannedSec) / 60))),
       ...Object.fromEntries(ROW_FIELDS.map(([k]) => [k, stored[k] != null ? String(stored[k]).replace('.', ',') : ''])),
     };
-    const field = (k, label, unit, mode, ph) => html`<label class="field">
-        <span class="field__label">${label} <span class="muted">(${unit})</span></span>
-        <input class="input" type="text" inputmode="${mode}" autocomplete="off" data-row="${k}" value="${draft[k]}" placeholder="${ph}">
-        <span class="ses-err" data-err="${k}" hidden></span></label>`;
-    const cta0 = H.ctaState({ rowEntry: true, rowDone: done, hasNext: seg ? next >= 0 : true });
-    paint(root, html`
-      ${topBar(titleOf(session).title, segName, { xp: false })}
-      ${seg ? progressBar(segIdx, 'exercise') : ''}
-      ${seg ? html`<div class="row row--between"><div class="block-header block-header--cardio" style="margin:0"><span class="block-header__dot"></span>${main.finisher ? 'Finisher · Rudern' : 'Aufwärmen · Rudern'}</div>
-        <button type="button" class="btn btn--ghost btn--sm ses-ovw" data-act="overview">${raw(ICON.list)}Übersicht</button></div>` : ''}
-      <section class="card row-card ${seg ? 'mt-4' : ''}" data-slot="rowcard">
-        <p class="eyebrow">Ziel · ohne Timer – rudere nach dem Display</p>
-        <h1 class="row-card__title">${seg || briefs.length === 1 ? mainBrief.title : `${Math.round(plannedSec / 60)} Min. rudern`}</h1>
-        ${seg ? html`<ul class="row-card__detail">${mainBrief.detail.map((d) => html`<li>${d}</li>`)}</ul>`
-          : html`<ol class="row-card__detail">${briefs.map((x) => html`<li><strong>${x.ex.name}:</strong> ${x.b.title}${x.b.detail.length ? html`<br><span class="muted">${x.b.detail.join(' · ')}</span>` : ''}</li>`)}</ol>`}
-        <div class="chip-row">${mainBrief.spm ? html`<span class="chip chip--outline">${mainBrief.spm}</span>` : ''}${mainBrief.rpe ? html`<span class="chip chip--outline">${mainBrief.rpe}</span>` : ''}</div>
-        <button type="button" class="btn btn--outline row-done-toggle mt-4" data-act="row-tick" aria-pressed="${String(done)}"><span class="row-done-box" aria-hidden="true"></span><span>Erledigt</span></button>
-        <div class="field mt-3"><span class="field__label">Gerudert <span class="muted">(Minuten)</span></span>
-          <div class="row-min">
-            <button type="button" class="btn btn--outline" data-act="row-minus" aria-label="1 Minute weniger">−</button>
-            <input class="input" type="text" inputmode="numeric" autocomplete="off" data-row="minutes" value="${draft.minutes}" aria-label="Minuten gerudert">
-            <button type="button" class="btn btn--outline" data-act="row-plus" aria-label="1 Minute mehr">+</button>
-          </div>
-          <span class="ses-err" data-err="durationSec" hidden></span></div>
-        <details class="disclosure mt-3"><summary>Werte vom Display (optional)</summary>
-          <div class="row-form grid-2 mt-2">${ROW_FIELDS.map((f) => field(...f))}</div>
-          <p class="text-xs muted mb-0">Mit Kalorien vom Display wird die Schätzung genauer.</p>
-        </details>
-      </section>
-      <p class="row-stopline mt-4"><span aria-hidden="true">✋</span><span>Stopp bei Schmerz &gt; 5/10, stechendem Schmerz, Blockieren oder Wegknicken.</span></p>
-      <section class="card mt-4" data-slot="pain">
-        <pt-pain-scale label="Knieschmerz beim Rudern" data-f="painDuring" ${main.painDuring != null ? html`value="${main.painDuring}"` : ''}></pt-pain-scale>
-        <button type="button" class="btn btn--danger btn--block ses-sharp" data-act="sharp" aria-pressed="${String(!!main.sharpPain)}">⚡ Stechender Schmerz</button>
-      </section>
-      <div data-slot="painstop"></div>
-      <details class="disclosure">
-        <summary>Technik: Beine – Körper – Arme</summary>
-        <div class="stack stack--sm">
-          ${mainEx?.setup ? html`<p class="text-sm mb-0">📍 ${mainEx.setup}</p>` : ''}
-          <ol class="steps">${stepsFor(mainEx).map((x) => html`<li>${x}</li>`)}</ol>
-          ${mainEx?.kneeNote ? html`<p class="ses-consult mb-0">🦵 ${mainEx.kneeNote}</p>` : ''}
+    const isDone = () => entries.some((e) => H.doneCount(e) > 0);
+    const pending = isPainPending(mainIdx);
+    const how = mainBrief.title.replace(/^\d+(:\d+)? Min\. /, '').replace(/^./, (c) => c.toUpperCase());
+    const parts = seg || briefs.length === 1 ? (mainBrief.detail.length > 1 ? mainBrief.detail : []) : briefs.map((x) => `${x.ex.name}: ${x.b.title}`);
+    const segName = !seg ? 'Rudern' : main.finisher ? 'Rudern zum Schluss' : 'Rudern zum Aufwärmen';
+    const chosen = main.painChoice && !pending ? painCardHtml(session, mainIdx, settings(), content) : '';
+    paint(root, html`<div class="tr" data-mode="${pending ? 'stop' : 'row'}" data-section="cardio">
+      ${topBar(pos ? `Übung ${pos.pos} von ${pos.total}` : titleOf(session).title)}
+      <div class="tr-body">${pending ? html`<div class="tr-b tr-stop"><div data-slot="painstop">${painCardHtml(session, mainIdx, settings(), content)}</div>
+          <div class="tr-links"><button type="button" class="tr-link" data-act="pain-open">Vertippt? Wert ändern ${raw(TR_ICON.chev)}</button></div></div>`
+        : html`<div class="tr-a">
+          <h1 class="tr-name ${planMin > 9 ? 'is-mid' : 'is-mid'}">${segName}</h1>
+          <p class="tr-dose"><strong class="tr-blue">${planMin} Min</strong> · ${how}</p>
+          ${parts.length ? html`<ul class="tr-parts">${parts.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
         </div>
-      </details>
-      <button type="button" class="ses-link ses-skip" data-act="row-omit">${seg ? (main.finisher ? 'Finisher überspringen' : 'Heute nicht gerudert – überspringen') : 'Heute nicht gerudert'}</button>
-      <div class="sticky-cta"><div class="ses-cta">
-        ${seg ? html`<button type="button" class="btn btn--outline btn--prev" data-act="prev" aria-label="Vorherige Übung" ${H.prevIndex(session, segIdx) < 0 ? 'disabled' : ''}>${raw(ICON.prev)}</button>` : ''}
-        <button type="button" class="btn btn--accent ses-cta__main" data-act="cta" data-cta="${cta0.key}">${cta0.label}</button>
-      </div></div>
-    `);
-    setCta(true);
+        <div class="tr-fig"><pt-figure stage exercise-id="${mainEx.id}" level="${main.level ?? 0}" aria-label="${mainEx.name}"></pt-figure></div>
+        <div class="tr-b">
+          <div class="tr-min" data-slot="minutes"><span class="tr-min__label">Gerudert</span>
+            <button type="button" class="tr-min__btn" data-act="row-minus" aria-label="1 Minute weniger">${raw(ICON.minus)}</button>
+            <input class="tr-min__val" type="text" inputmode="numeric" autocomplete="off" data-row="minutes" value="${draft.minutes}" aria-label="Minuten gerudert"><span>Min</span>
+            <button type="button" class="tr-min__btn" data-act="row-plus" aria-label="1 Minute mehr">${raw(ICON.plus)}</button></div>
+          <span class="ses-err" data-err="durationSec" role="alert" hidden></span>
+          <div data-slot="painstop">${chosen}</div>
+          ${painQuestion({ value: main.painDuring, sharp: main.sharpPain, label: 'Wie ging es dem Knie?' })}
+          <div class="tr-links"><button type="button" class="tr-link" data-act="row-display">Werte vom Display ${raw(TR_ICON.chev)}</button>
+            <button type="button" class="tr-link tr-link--muted" data-act="row-omit">Auslassen</button></div>
+        </div>`}
+      </div>
+      <div class="tr-foot"><button type="button" class="btn btn--primary tr-cta" data-act="cta" data-cta=""></button></div>
+    </div>`);
+    setTraining(true);
+    armGuard();
     if (session.rowAnnounced !== (seg ? segIdx : 'all')) {
       session.rowAnnounced = seg ? segIdx : 'all';
-      say(`Rudern: ${(seg ? mainBrief.title : `${Math.round(plannedSec / 60)} Minuten`).replace(/Min\./g, 'Minuten').replace(/–/g, ' bis ')}. Tippe auf Erledigt, wenn du fertig bist.`, { priority: 'normal', interrupt: true });
+      say(`Rudern: ${(seg ? mainBrief.title : `${planMin} Minuten`).replace(/Min\./g, 'Minuten').replace(/–/g, ' bis ')}. Tippe unten, wenn du fertig bist.`, { priority: 'normal', interrupt: true });
     }
-
-    paintPainCard(mainIdx);
-    const isDone = () => entries.some((e) => H.doneCount(e) > 0);
-    const refresh = () => {
-      const d = isDone();
-      const t = root.querySelector('[data-act="row-tick"]');
-      if (t) t.setAttribute('aria-pressed', String(d)); // the box is drawn by CSS from aria-pressed
+    screen.idx = mainIdx;
+    screen.entry = main;
+    screen.ex = mainEx;
+    screen.refreshCta = () => {
       const held = isPainPending(mainIdx);
-      const st = H.ctaState({ rowEntry: true, rowDone: d, hasNext: seg ? next >= 0 : true, painPending: held });
+      const st = H.ctaState({ rowEntry: true, rowDone: isDone(), hasNext: seg ? next >= 0 : true, painPending: held });
       const b = root.querySelector('[data-act="cta"]');
-      if (b) { b.dataset.cta = st.key; b.textContent = st.label; b.classList.toggle('ses-pulse', d && !held); b.classList.toggle('is-held', held); }
+      if (b) { b.dataset.cta = st.key; paint(b, ctaInner(st)); b.classList.toggle('is-held', held); }
     };
-    screen.refreshCta = refresh;
-    refresh();
-    /** validate + store the minutes and display values; returns false (with a nudge) when something is missing */
-    const save = () => {
+    screen.refreshCta();
+    const redraw = () => { const keep = screen.rowDraft; screen = { rowDraft: keep }; renderRow(); };
+    screen.onPain = (p) => { if (p || root.querySelector('.tr')?.dataset.mode === 'stop' || root.querySelector('[data-pain-chosen]')) redraw(); else screen.refreshCta(); };
+
+    const parsed = () => {
       const minutes = Number(String(draft.minutes).replace(',', '.'));
-      const inp = { durationSec: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes * 60) : 'x', ...Object.fromEntries(ROW_FIELDS.map(([k]) => [k, draft[k]])) };
-      const res = validateRowing(inp);
-      root.querySelectorAll('[data-err]').forEach((x) => { x.hidden = true; });
+      return validateRowing({ durationSec: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes * 60) : 'x', ...Object.fromEntries(ROW_FIELDS.map(([k]) => [k, draft[k]])) });
+    };
+    /** validate + store the minutes and display values; returns false (with a hint) when something is missing */
+    const save = () => {
+      const res = parsed();
       if (!res.ok) {
-        let first = null;
-        for (const [k, msg] of Object.entries(res.errors)) {
-          const el = root.querySelector(`[data-err="${k}"]`);
-          if (el) { el.textContent = k === 'durationSec' ? 'Bitte die Minuten eintragen (mind. 1).' : msg; el.hidden = false; first = first || el; }
-          if (el && k !== 'durationSec') el.closest('details')?.setAttribute('open', '');
-        }
-        nudge(first?.closest('.field'), 'Bitte die markierten Werte prüfen.');
+        if (res.errors.durationSec) {
+          const el = root.querySelector('[data-err="durationSec"]');
+          if (el) { el.textContent = 'Bitte die Minuten eintragen (mindestens 1).'; el.hidden = false; }
+          nudge(root.querySelector('[data-slot="minutes"]'));
+        } else openDisplay();
         return false;
       }
       H.applyRowedDuration(session, idxs, res.value.durationSec, content);
@@ -1186,14 +1052,34 @@ export function render(root, ctx) {
       persist();
       return true;
     };
-    const painOk = () => {
-      if (main.painDuring != null) return true;
-      nudge(root.querySelector('[data-slot="pain"]'), 'Kurz eintragen: Knieschmerz beim Rudern.');
-      return false;
-    };
+    async function openDisplay() {
+      const before = { ...draft };
+      const field = ([k, label, unit, mode, ph]) => html`<label class="field"><span class="field__label">${label} <span class="muted">(${unit})</span></span>
+        <input class="input" type="text" inputmode="${mode}" autocomplete="off" data-row="${k}" value="${draft[k]}" placeholder="${ph}"><span class="ses-err" data-err="${k}" hidden></span></label>`;
+      const showErrors = (dlg) => {
+        const errs = parsed().errors || {};
+        let ok = true;
+        for (const [k] of ROW_FIELDS) {
+          const el = dlg.querySelector(`[data-err="${k}"]`);
+          el.textContent = errs[k] || '';
+          el.hidden = !errs[k];
+          if (errs[k]) ok = false;
+        }
+        return ok;
+      };
+      const v = await openSheet(html`<div class="sheet__handle"></div><h2 class="sheet__title">Werte vom Display</h2>
+        <p class="muted">Alles freiwillig. Mit den Kalorien vom Display wird die Schätzung genauer.</p>
+        <div class="row-form grid-2">${ROW_FIELDS.map(field)}</div>
+        <div class="sheet__actions"><button type="button" class="btn btn--primary btn--block btn--session" data-act="row-apply">Übernehmen</button>
+          <button type="button" class="btn btn--outline btn--block" data-value="cancel">Abbrechen</button></div>`, {
+        'row-apply': (_b, dlg) => { if (showErrors(dlg)) { dlg.returnValue = 'ok'; draft.applied = true; dlg.close(); } },
+      }, (e) => { const k = e.target.dataset?.row; if (k) draft[k] = e.target.value; });
+      if (!draft.applied && v !== 'ok') Object.assign(draft, before);
+      delete draft.applied;
+    }
     const leave = () => {
       screen.rowDraft = null;
-      if (seg) { go(next, segIdx); return; }
+      if (seg) { nameOpen = next >= 0; go(next, segIdx, { auto: true }); return; }
       session.cursor = { ...session.cursor, step: 'post' };
       persist();
       show();
@@ -1207,63 +1093,63 @@ export function render(root, ctx) {
         painChanged(mainIdx);
         return;
       }
-      const k = el.dataset?.row;
-      if (!k) return;
-      draft[k] = el.value;
-      const err = root.querySelector(`[data-err="${k === 'minutes' ? 'durationSec' : k}"]`);
+      if (el.dataset?.row !== 'minutes') return;
+      draft.minutes = el.value;
+      const err = root.querySelector('[data-err="durationSec"]');
       if (err) err.hidden = true;
     };
     const step = (d) => {
       const cur = Number(String(draft.minutes).replace(',', '.'));
-      draft.minutes = String(Math.max(1, Math.min(240, Math.round((Number.isFinite(cur) ? cur : plannedSec / 60) + d))));
+      draft.minutes = String(Math.max(1, Math.min(240, Math.round((Number.isFinite(cur) ? cur : planMin) + d))));
       const inp = root.querySelector('[data-row="minutes"]');
       if (inp) inp.value = draft.minutes;
     };
+    const openTechnique = () => openSheet(html`<div class="sheet__handle"></div><h2 class="sheet__title">Technik: Beine, Körper, Arme</h2>
+      <div class="tr-more">${mainEx.setup ? html`<p>${mainEx.setup}</p>` : ''}<ol class="tr-steps">${stepsFor(mainEx).map((x) => html`<li>${x}</li>`)}</ol>
+      ${mainBrief.rpe ? html`<p>Anstrengung: ${mainBrief.rpe}</p>` : ''}${mainEx.kneeNote ? html`<h3>Fürs Knie</h3><p>${mainEx.kneeNote}</p>` : ''}
+      <p>Stopp bei Schmerz über 5, stechendem Schmerz, Blockieren oder Wegknicken.</p></div>
+      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`);
     actions = {
       menu: openMenu,
-      overview: openOverview,
+      more: async () => {
+        const back = seg && H.prevIndex(session, segIdx) >= 0;
+        const v = await openSheet(html`<div class="sheet__handle"></div><h2 class="sheet__title">${segName}</h2>
+          <div class="tr-rows">${sheetRow('display', 'Werte vom Display', 'Distanz, Kalorien, Watt, Schlagzahl, Puls')}${sheetRow('tech', 'Technik und Knie')}
+            ${back ? sheetRow('prev', 'Vorherige Übung') : ''}${sheetRow('omit', 'Heute nicht gerudert', 'Auslassen')}${seg ? sheetRow('overview', 'Übersicht', 'Alle Übungen dieser Einheit') : ''}</div>
+          <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`);
+        if (v === 'display') openDisplay();
+        else if (v === 'tech') openTechnique();
+        else if (v === 'prev') actions.prev();
+        else if (v === 'omit') actions['row-omit']();
+        else if (v === 'overview') openOverview();
+      },
       prev: () => { const p = H.prevIndex(session, segIdx); if (p >= 0) { screen.rowDraft = null; go(p, segIdx); } },
       'row-minus': () => step(-1),
       'row-plus': () => step(1),
-      'row-tick': () => {
-        if (isDone()) {
-          for (const e of entries) { e.sets = []; e.skipped = false; }
-          delete session[key];
-          persist();
-        } else if (!save()) return;
-        refresh();
-      },
+      'row-display': openDisplay,
+      'pain-open': () => openPain(),
       sharp: (b) => {
         main.sharpPain = !main.sharpPain;
         b.setAttribute('aria-pressed', String(main.sharpPain));
         painChanged(mainIdx);
       },
       'pain-choose': (b) => {
-        const key = b.dataset.key;
+        const k = b.dataset.key;
         // a rowing session has no other exercises to leave out: „beenden“ only leads to the minutes + final check
-        if (session.kind === 'cardio') main.painChoice = { key, pain: main.painDuring ?? null, sharp: !!main.sharpPain, at: new Date().toISOString() };
-        else applyPainChoice(session, mainIdx, key, content);
+        if (session.kind === 'cardio') main.painChoice = { key: k, pain: main.painDuring ?? null, sharp: !!main.sharpPain, at: new Date().toISOString() };
+        else applyPainChoice(session, mainIdx, k, content);
         persist();
         voiceCancel();
-        const keep = screen.rowDraft;
-        screen = { rowDraft: keep };
-        renderRow();
-        if (key !== 'continue') { H.toast('Trag noch ein, wie viele Minuten du gerudert bist.', { icon: '💚', kind: 'success', ms: 3600 }); smooth(root.querySelector('.row-min')); }
+        redraw();
+        if (k !== 'continue') H.toast('Trag noch ein, wie viele Minuten du gerudert bist', { kind: '', ms: 3600 });
       },
-      'pain-undo': () => {
-        undoPainChoice(session, mainIdx);
-        persist();
-        const keep = screen.rowDraft;
-        screen = { rowDraft: keep };
-        renderRow();
-        toPainCard();
-      },
+      'pain-undo': () => { undoPainChoice(session, mainIdx); persist(); redraw(); },
       'row-omit': () => {
         if (isPainPending(mainIdx)) { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
         voiceCancel();
         for (const e of entries) { e.sets = []; if (e === main && entryPainLight(main, settings()) === 'red') e.stopped = 'pain'; else e.skipped = true; }
         delete session[key];
-        H.toast(seg ? (main.finisher ? 'Finisher übersprungen' : 'Rudern übersprungen') : 'Heute nicht gerudert', { icon: '↷', kind: '' });
+        H.toast(seg ? 'Rudern ausgelassen' : 'Heute nicht gerudert', { kind: '' });
         if (!seg) session.rowing = null;
         leave();
       },
@@ -1273,10 +1159,8 @@ export function render(root, ctx) {
         unlock();
         voiceUnlock();
         if (isPainPending(mainIdx)) { nudge(root.querySelector('[data-pain-stop]'), 'Bitte erst wählen, wie es weitergeht.'); return; }
-        if (!painOk()) return;
-        if (!save()) return;
-        refresh();
-        leave();
+        for (const e of entries) e.skipped = false;
+        if (save()) leave();
       },
     };
   }
@@ -1341,7 +1225,15 @@ export function render(root, ctx) {
     entry.override = o;
     if (isDone) Object.assign(entry.sets[setIdx], H.setValues(H.doseFor(entry, ex, settings())));
     persist();
-    H.toast('Angepasst', { icon: '✎', kind: '' });
+    H.toast('Geändert', { kind: '' });
+    if (screen.entry === entry && screen.mode === 'rest') { // keep the running pause, only the next set changes
+      screen.dose = H.doseFor(entry, ex, settings());
+      screen.plan = null;
+      const d = root.querySelector('[data-dose-label]');
+      if (d) d.textContent = doseView(entry, ex).text;
+      return;
+    }
+    voiceCancel();
     renderExercise();
   }
 
@@ -1375,37 +1267,52 @@ export function render(root, ctx) {
       pain: null, swelling: session.pre?.swelling ?? 0, rpe: null, note: '', mechanical: { locking: false, givingWay: false },
     }, postOp);
     const last = cardio ? 0 : H.prevIndex(session, session.exercises.length);
+    const asked = openQuestions(session).map((q) => ({ ...q, answered: false }));
     const tot = H.setTotals(session);
     const rowedMin = Math.round((session.rowing?.durationSec ?? H.rowedSecondsFromLog(session.rowTimer?.log)) / 60);
-    paint(root, html`
-      ${topBar(titleOf(session).title, 'Nach dem Training', { xp: !cardio })}
-      ${cardio ? '' : progressBar(-1, 'post')}
-      <h1 class="ses-big-q">${cardio ? 'Stark gerudert! 🚣' : 'Geschafft! 💪'}</h1>
-      <p class="muted">${cardio ? html`<span class="num">${rowedMin}</span> Minuten auf dem Rudergerät. Noch ein kurzer Knie-Check – dann gibt’s deine Zusammenfassung.` : html`<span class="num">${tot.done}</span> Sätze erledigt. Noch ein kurzer Check – dann gibt’s dein Trefferbild.`}</p>
-      ${postOp && phase?.redFlagNote ? html`<p class="ses-postop">🩺 ${phase.redFlagNote}</p>` : ''}
-      <section class="card stack">
-        <pt-pain-scale label="Schmerz jetzt" data-f="pain" ${draft.pain != null ? html`value="${draft.pain}"` : ''}></pt-pain-scale>
-        <div class="ses-field"><span class="field__label">Schwellung</span>${segmented('post-swelling', draft.swelling, 'Schwellung')}</div>
-      </section>
-      <section class="card">
-        <pt-pain-scale kind="rpe" label="Anstrengung gesamt (RPE)" data-f="rpe" ${draft.rpe != null ? html`value="${draft.rpe}"` : ''}></pt-pain-scale>
-      </section>
-      <section class="card ses-check">
-        <p class="field__label mb-2">Während des Trainings …</p>
-        ${checkRow('locking', 'Knie hat blockiert', draft.mechanical?.locking)}
-        ${checkRow('givingWay', 'Knie ist weggeknickt', draft.mechanical?.givingWay)}
-        ${postOp ? html`${checkRow('redness', 'Rötung oder Überwärmung am Knie', draft.redness)}${checkRow('fever', 'Fieber (über 38 °C)', draft.fever)}` : ''}
-      </section>
-      <section class="card">
-        <label class="field__label" for="ses-note">Notiz (optional)</label>
-        <textarea id="ses-note" class="textarea mt-2" data-f="note" rows="3" placeholder="z. B. Band gewechselt, Knie fühlte sich warm an …">${draft.note || ''}</textarea>
-      </section>
-      <div class="sticky-cta"><div class="ses-cta">
-        <button type="button" class="btn btn--outline btn--prev" data-act="prev" aria-label="${cardio ? 'Zurück zu den Display-Werten' : 'Zurück zur letzten Übung'}" ${last < 0 ? 'disabled' : ''}>${raw(ICON.prev)}</button>
-        <button type="button" class="btn btn--primary" data-act="finish">Training abschließen</button>
-      </div></div>
-    `);
-    setCta(true);
+    const askName = (q) => exById(q.exerciseId)?.name ?? 'Übung';
+    /** Questions that stayed open while training, one after the other; none of them blocks. */
+    const openHtml = () => {
+      const q = asked.find((x) => !x.answered);
+      if (!q) return asked.length ? html`<p class="tr-short" role="status">Alle offenen Fragen sind beantwortet.</p>` : '';
+      const n = asked.indexOf(q) + 1;
+      return html`<p class="tr-tags">Noch offen${asked.length > 1 ? ` · ${n} von ${asked.length}` : ''}</p>
+        <pt-pain-scale ${q.kind === 'effort' ? 'kind="rpe"' : ''} label="${q.kind === 'effort' ? 'Wie schwer war' : 'Knie bei'}: ${askName(q)}" data-f="open"></pt-pain-scale>
+        <div class="tr-links"><button type="button" class="tr-link tr-link--muted" data-act="open-later">Weiß ich nicht mehr</button></div>`;
+    };
+    const paintOpen = () => { const slot = root.querySelector('[data-slot="open"]'); if (slot) { paint(slot, html`${openHtml()}`); slot.hidden = !asked.length; } };
+    paint(root, html`<div class="tr tr--form" data-mode="post">
+      ${topBar(titleOf(session).title, { menu: false })}
+      <div class="tr-body">
+        <div class="tr-a">
+          <h1 class="tr-name is-mid">Geschafft</h1>
+          <p class="tr-dose">${cardio ? html`<span class="num">${rowedMin}</span> Min gerudert` : html`<span class="num">${tot.done}</span> Sätze erledigt`}</p>
+        </div>
+        ${postOp && phase?.redFlagNote ? html`<p class="tr-warn tr-warn--stop">${phase.redFlagNote}</p>` : ''}
+        <section class="tr-q">
+          <pt-pain-scale label="Wie weh tut das Knie jetzt?" data-f="pain" ${draft.pain != null ? html`value="${draft.pain}"` : ''}></pt-pain-scale>
+          <div class="ses-field"><span class="field__label">Schwellung</span>${segmented('post-swelling', draft.swelling, 'Schwellung')}</div>
+        </section>
+        <section class="tr-q tr-q--plain">
+          <pt-pain-scale kind="rpe" label="Wie schwer war es insgesamt?" data-f="rpe" ${draft.rpe != null ? html`value="${draft.rpe}"` : ''}></pt-pain-scale>
+        </section>
+        <section class="tr-q" data-slot="open" hidden></section>
+        <section class="tr-sec ses-check">
+          <h2>Während des Trainings</h2>
+          ${checkRow('locking', 'Knie hat blockiert', draft.mechanical?.locking)}
+          ${checkRow('givingWay', 'Knie ist weggeknickt', draft.mechanical?.givingWay)}
+          ${postOp ? html`${checkRow('redness', 'Rötung oder Überwärmung am Knie', draft.redness)}${checkRow('fever', 'Fieber (über 38 °C)', draft.fever)}` : ''}
+        </section>
+        <section class="tr-sec">
+          <label class="field__label" for="ses-note">Notiz (freiwillig)</label>
+          <textarea id="ses-note" class="textarea mt-2" data-f="note" rows="2" placeholder="z. B. Band gewechselt, Knie war warm">${draft.note || ''}</textarea>
+          ${last < 0 ? '' : html`<div class="tr-links"><button type="button" class="tr-link tr-link--muted" data-act="prev">${cardio ? 'Zurück zum Rudern' : 'Zurück zur letzten Übung'}</button></div>`}
+        </section>
+      </div>
+      <div class="tr-foot">${ctaButton({ key: 'finish', label: 'Training abschließen' }, 'finish')}</div>
+    </div>`);
+    setTraining(true);
+    paintOpen();
     let noteT = 0;
     onChange = (e) => {
       const t = /** @type {any} */ (e.target);
@@ -1417,6 +1324,15 @@ export function render(root, ctx) {
         return;
       }
       if (e.type === 'input') return;
+      if (t.dataset?.f === 'open') {
+        const q = asked.find((x) => !x.answered);
+        if (!q) return;
+        answerQuestion(session, q.index, q.kind, e.detail?.value ?? t.value, settings());
+        q.answered = true;
+        persist();
+        setTimeout(() => { if (!disposed) paintOpen(); }, 350); // the chosen value stays visible for a moment
+        return;
+      }
       if (t.tagName === 'PT-PAIN-SCALE') draft[t.dataset.f] = e.detail?.value ?? t.value;
       else if (t.name === 'post-swelling') draft.swelling = Number(t.value);
       else if (t.dataset?.f === 'locking' || t.dataset?.f === 'givingWay') draft.mechanical = { ...draft.mechanical, [t.dataset.f]: t.checked };
@@ -1432,8 +1348,9 @@ export function render(root, ctx) {
         if (cardio) { session.cursor = { ...session.cursor, step: 'rowlog' }; persist(); show(); scrollTop(); return; }
         if (last >= 0) go(last, last);
       },
+      'open-later': () => { const q = asked.find((x) => !x.answered); if (q) q.answered = true; paintOpen(); },
       finish: () => {
-        if (draft.pain == null) { nudge(root.querySelector('pt-pain-scale'), 'Bitte noch „Schmerz jetzt“ wählen.'); return; }
+        if (draft.pain == null) { nudge(root.querySelector('pt-pain-scale'), 'Bitte noch den Knieschmerz wählen'); return; }
         session.post = clone(draft);
         finish();
       },
@@ -1613,16 +1530,16 @@ export function render(root, ctx) {
   }
 
   // ------------------------------------------------------------------ screen awake during exercises
-  // Voice cues only work while Chrome keeps the page in the foreground → keep the screen on during the
-  // exercise screens (not only while a timer runs) when announcements are enabled.
+  // Voice cues and the automatic flow only work while Chrome keeps the page in the foreground → keep the screen on
+  // during all exercise screens (not only while a timer runs).
+  const AWAKE = new Set(['exercise', 'finisher', 'row', 'rowlog']);
   let exWake = null;
   async function holdScreenAwake() {
     try {
-      const st = settings();
       const wl = navigator.wakeLock;
-      if (!wl || exWake || st.sound === false || st.voiceEnabled === false || document.visibilityState !== 'visible') return;
+      if (!wl || exWake || document.visibilityState !== 'visible') return;
       const lock = await wl.request('screen');
-      if (disposed || session?.cursor?.step !== 'exercise') { lock.release().catch(() => {}); return; }
+      if (disposed || !AWAKE.has(session?.cursor?.step)) { lock.release().catch(() => {}); return; }
       exWake = lock;
       lock.addEventListener?.('release', () => { if (exWake === lock) exWake = null; });
     } catch { /* unsupported / not allowed */ }
@@ -1632,26 +1549,27 @@ export function render(root, ctx) {
     exWake = null;
     if (lock) lock.release().catch(() => {});
   }
-  const onWakeVis = () => { if (document.visibilityState === 'visible' && session?.cursor?.step === 'exercise') holdScreenAwake(); };
+  const onWakeVis = () => { if (document.visibilityState === 'visible' && AWAKE.has(session?.cursor?.step)) holdScreenAwake(); };
   document.addEventListener('visibilitychange', onWakeVis);
 
   // ------------------------------------------------------------------ dispatcher
   function leaveScreen() {
-    (screen.observers || []).forEach((o) => o.disconnect());
+    stopClocks();
   }
 
-  function show() {
+  function show({ auto = false } = {}) {
     leaveScreen();
     screen = {};
+    setTraining(false);
     const step = session.cursor?.step || 'pre';
     if (step === 'row') renderRow();
     else if (step === 'rowlog') renderRow(); // v5.3: no separate display-value step any more (old resumes)
     else if (step === 'finisher') renderFinisherOffer();
-    else if (step === 'exercise') { if (isRowEntry(session.exercises[session.cursor.index])) renderRow(); else renderExercise(); }
+    else if (step === 'exercise') { if (isRowEntry(session.exercises[session.cursor.index])) renderRow(); else renderExercise({ auto }); }
     else if (step === 'post') renderPost();
     else renderPre();
     armGuard();
-    if (step === 'exercise') holdScreenAwake(); else letScreenSleep();
+    if (AWAKE.has(step)) holdScreenAwake(); else letScreenSleep();
   }
 
   // ------------------------------------------------------------------ dead time: hide / kill / heartbeat (P1-2)
@@ -1694,6 +1612,7 @@ export function render(root, ctx) {
     root.removeEventListener('input', onChangeEvt);
     document.querySelectorAll('dialog.ses-dlg').forEach((d) => d.close());
     setCta(false);
+    setTraining(false);
     if (session && saved && !leaving && !session.pausedAt) {
       session.pausedAt = new Date().toISOString();
       persist();
@@ -1796,7 +1715,7 @@ export function render(root, ctx) {
     H.applyResume(session);
     persist();
     if (['exercise', 'post', 'row', 'rowlog', 'finisher'].includes(session.cursor?.step)) {
-      setTimeout(() => { if (!disposed && !leaving) H.toast('Willkommen zurück – weiter geht’s!', { icon: '▶', kind: 'success' }); }, 300);
+      setTimeout(() => { if (!disposed && !leaving) H.toast('Willkommen zurück, hier geht’s weiter', { kind: '' }); }, 300);
     }
     show();
   }

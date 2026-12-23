@@ -44,7 +44,7 @@ export function painCardHtml(session, index, settings, content) {
       : 'Hör jetzt kurz auf und wähle, wie es weitergeht. Aufhören kostet dich keine Punkte.'}</p>
     <div class="ses-choices">${opts.map((k, i) => {
       const t = painOptionText(k, { cardio: session.kind === 'cardio', rowing });
-      return html`<button type="button" class="btn ${i === 0 ? 'btn--primary' : k === 'continue' ? 'btn--ghost' : 'btn--outline'} btn--block" data-act="pain-choose" data-key="${k}"><span aria-hidden="true">${t.icon}</span><span>${t.label}<small>${t.hint}</small></span></button>`;
+      return html`<button type="button" class="btn ${i === 0 ? 'btn--primary' : k === 'continue' ? 'btn--ghost' : 'btn--outline'} btn--block" data-act="pain-choose" data-key="${k}"><span>${t.label}<small>${t.hint}</small></span></button>`;
     })}</div>
   </section>`;
 }

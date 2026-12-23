@@ -18,7 +18,7 @@
 // removing or changing app files (the version is a content hash, so any change triggers an update).
 
 // <precache-version>
-const CACHE_VERSION = '785ff108ab';
+const CACHE_VERSION = 'b2c85d57f0';
 // </precache-version>
 const CACHE_PREFIX = 'physio-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
@@ -28,6 +28,7 @@ const PRECACHE = [
   'css/base.css',
   'css/components.css',
   'css/tokens.css',
+  'css/training.css',
   'data/badges.json',
   'data/equipment.json',
   'data/exercises.json',
@@ -58,6 +59,7 @@ const PRECACHE = [
   'js/components/pt-timer.js',
   'js/components/shapes.js',
   'js/content.js',
+  'js/logic/auto-flow.js',
   'js/logic/cardio.js',
   'js/logic/cues.js',
   'js/logic/custom-workouts.js',
@@ -75,6 +77,7 @@ const PRECACHE = [
   'js/logic/schedule.js',
   'js/logic/shoulder.js',
   'js/logic/side.js',
+  'js/logic/stage-sync.js',
   'js/logic/stats.js',
   'js/logic/traffic-light.js',
   'js/render.js',
@@ -106,6 +109,7 @@ const PRECACHE = [
   'js/views/session.js',
   'js/views/settings.js',
   'js/views/today.js',
+  'js/views/training-ui.js',
   'js/views/ui.js',
   'js/views/v2-shared.js',
   'manifest.webmanifest',

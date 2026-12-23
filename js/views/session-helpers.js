@@ -606,18 +606,13 @@ export function rowPhaseSay(phase, content, session) {
  */
 export function ctaState(f = {}) {
   if (f.painPending) return { key: 'pain', label: 'Bitte erst wählen' };
-  if (f.rowEntry) {
-    if (!f.rowDone) return { key: 'row-done', label: 'Gerudert ✓' };
-    return f.hasNext ? { key: 'next', label: 'Weiter' } : { key: 'finish', label: 'Zum Abschluss' };
-  }
-  if (f.allDone) return f.hasNext ? { key: 'next', label: 'Nächste Übung' } : { key: 'finish', label: 'Zum Abschluss' };
-  if (f.resting) return { key: 'skip-rest', label: 'Pause überspringen' };
-  if (f.timerLed) {
-    if (f.timerState === 'running') return { key: 'pause', label: 'Anhalten' };
-    if (f.timerState === 'paused') return { key: 'resume', label: 'Weiter' };
-    return { key: 'start', label: 'Satz starten' };
-  }
-  return { key: 'set-done', label: 'Satz fertig' };
+  if (f.rowEntry && !f.rowDone) return { key: 'row-done', label: 'Fertig gerudert' };
+  if (f.rowEntry || f.allDone) return f.hasNext ? { key: 'next', label: 'Weiter' } : { key: 'finish', label: 'Zum Abschluss' };
+  if (f.resting) return { key: 'skip-rest', label: 'Weiter' };
+  if (f.counting) return { key: 'set-done', label: 'Satz fertig' };
+  if (f.timerLed && f.timerState === 'running') return { key: 'pause', label: 'Anhalten' };
+  if (f.timerLed && f.timerState === 'paused') return { key: 'resume', label: 'Weiter' };
+  return { key: 'start', label: 'Satz starten' };
 }
 
 /* ------------------------------------------------------------------ v5.4: Tempo-Coach default (pure) */
