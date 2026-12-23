@@ -27,6 +27,7 @@ import { entryPainLight } from '../logic/traffic-light.js';
 import { painCardHtml } from './pain-card.js';
 import { sidesFor, sideLabels } from '../logic/side.js';
 import * as H from './session-helpers.js';
+import { badgeTile, badgeFace } from './ui.js';
 import { TR_ICON, ctaInner, ctaButton, topBar, nameParts, prepMarkup, runMarkup, restMarkup, painQuestion, effortQuestion, noQuestion, runPainter, paintClock, countdown } from './training-ui.js';
 
 export const title = 'Training';
@@ -1399,7 +1400,7 @@ export function render(root, ctx) {
     const r = s.rowing || {};
     const rowParts = cardio ? [] : H.rowingPartsSummary(s); // v4: rowing warm-up / finisher inside the strength session
     const finisherNote = !cardio && s.finisherSkipped?.length ? s.finisherSkipped[0] : '';
-    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
+    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt' : light === 'yellow' ? 'Gut gerudert, Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
       : light === 'red' || light === 'stop' ? 'Gut, dass du auf deinen Körper hörst.' : sc.headline.replace(/!$/, '');
     const kindText = t.kind === 'strength' ? '' : t.kind === 'custom' ? 'Eigenes Workout' : t.kindLabel;
     paint(root, html`
@@ -1408,8 +1409,8 @@ export function render(root, ctx) {
       <div class="tr-body">
       ${unsaved ? html`<section class="tr-stopcard ses-savewarn" role="alert" data-slot="savewarn">
           <h2>Konnte nicht gespeichert werden – bitte Sicherung exportieren</h2>
-          <p class="mt-2">${saveReadonly() ? 'Die App ist im Nur-Lesen-Modus (Daten aus einer neueren Version). Exportiere eine Sicherung unter „Mehr“, damit dieses Training nicht verloren geht.' : 'Der Speicher des Browsers ist voll oder gesperrt. Lass diese Seite offen, versuch es erneut oder exportiere eine Sicherung unter „Mehr“.'}</p>
-          <div class="btn-row"><button type="button" class="btn btn--outline" data-act="save-retry">Erneut speichern</button><a class="btn btn--outline" href="#/mehr">Sicherung exportieren</a></div>
+          <p class="mt-2">${saveReadonly() ? 'Die App ist im Nur-Lesen-Modus (Daten aus einer neueren Version). Exportiere eine Sicherung unter „Einstellungen“, damit dieses Training nicht verloren geht.' : 'Der Speicher des Browsers ist voll oder gesperrt. Lass diese Seite offen, versuch es erneut oder exportiere eine Sicherung unter „Einstellungen“.'}</p>
+          <div class="btn-row"><button type="button" class="btn btn--outline" data-act="save-retry">Erneut speichern</button><a class="btn btn--outline" href="#/mehr/daten">Sicherung exportieren</a></div>
         </section>` : ''}
       ${doctor ? html`<section class="tr-stopcard ses-doctor" role="alert">
           <h2>Bitte Arzt kontaktieren</h2>
@@ -1432,10 +1433,10 @@ export function render(root, ctx) {
           <div class="stat" data-kcal><span class="stat__value">${energy.kcal}<span class="stat__unit">kcal</span></span><span class="stat__label">${energy.method === 'display' ? 'Kalorien · vom Display' : 'Kalorien · Schätzung'}</span></div>
         </div>
         ${r.avgSpm != null || r.avgWatt != null || r.avgHr != null ? html`<div class="tr-sec chip-row">
-          ${r.avgSpm != null ? html`<span class="chip chip--outline">Ø ${String(r.avgSpm).replace('.', ',')} SPM</span>` : ''}
-          ${r.avgWatt != null ? html`<span class="chip chip--outline">Ø ${Math.round(r.avgWatt)} W</span>` : ''}
-          ${r.avgHr != null ? html`<span class="chip chip--outline">Ø Puls ${r.avgHr}</span>` : ''}
-          ${r.maxHr != null ? html`<span class="chip chip--outline">Max. Puls ${r.maxHr}</span>` : ''}
+          ${r.avgSpm != null ? html`<span class="chip chip--outline">${String(r.avgSpm).replace('.', ',')} Schläge pro Minute</span>` : ''}
+          ${r.avgWatt != null ? html`<span class="chip chip--outline">${Math.round(r.avgWatt)} Watt</span>` : ''}
+          ${r.avgHr != null ? html`<span class="chip chip--outline">Puls ${r.avgHr}</span>` : ''}
+          ${r.maxHr != null ? html`<span class="chip chip--outline">Puls höchstens ${r.maxHr}</span>` : ''}
         </div>` : ''}
         <p class="tr-sec tr-tags">Rudern zählt nicht für die A/B/C-Rotation – dein nächstes Krafttraining bleibt unverändert.</p>`
       : html`
@@ -1461,9 +1462,9 @@ export function render(root, ctx) {
         ${lc.up ? html`<div class="ses-levelup"><span>Neue Stufe: ${lc.after.title}</span></div>` : ''}
       </section>
       ${recs.length || rowRecs.length ? html`<section class="tr-sec"><h2>Bestwerte</h2><div class="ses-records">
-        ${rowRecs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord'} · ${H.ROW_RECORD_LABELS[x.key]} ${H.rowRecordValue(x.key, x.value)}</span>`)}
-        ${recs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord'} · ${H.RECORD_LABELS[x.key]} ${H.recordValue(x.key, x.value, st)}</span>`)}</div></section>` : ''}
-      ${badges.length ? html`<section class="tr-sec"><h2>Neue Abzeichen</h2><ul class="ses-badges">${badges.map((b) => html`<li class="badge-tile is-unlocked is-new"><span class="badge-tile__icon">${b.icon}</span><span class="badge-tile__name">${b.name}</span><span class="badge-tile__hint">heute</span></li>`)}</ul></section>` : ''}
+        ${rowRecs.map((x) => html`<span class="chip chip--record">${x.first ? 'Erster Bestwert' : 'Neuer Rekord'}: ${H.ROW_RECORD_LABELS[x.key]} ${H.rowRecordValue(x.key, x.value)}</span>`)}
+        ${recs.map((x) => html`<span class="chip chip--record">${x.first ? 'Erster Bestwert' : 'Neuer Rekord'}: ${H.RECORD_LABELS[x.key]} ${H.recordValue(x.key, x.value, st)}</span>`)}</div></section>` : ''}
+      ${badges.length ? html`<section class="tr-sec"><h2>Neue Abzeichen</h2><ul class="ses-badges">${badges.map((b) => badgeTile(b, { hint: 'heute' }))}</ul></section>` : ''}
       <section class="tr-sec"><h2>Empfehlungen</h2>
         <div class="stack stack--sm" data-slot="recs">${H.recCardsHtml(s, content)}</div></section>
       <p class="tr-sec tr-short">Morgen: Folgetag-Check. Die Erinnerung steht auf „Heute“.</p>
@@ -1516,17 +1517,17 @@ export function render(root, ctx) {
     if (lc.up || badges.length) await new Promise((r) => setTimeout(r, 900));
     if (lc.up && !leaving && !disposed) {
       confetti({ origin: { x: 0.5, y: 0.3 } });
-      await H.openDialog(String(html`<div class="badge-reveal"><span class="badge-tile__icon">🏆</span>
-        <h2 class="modal__title">Neue Stufe!</h2><p class="strong mb-0">Lv ${lc.after.index + 1} · ${lc.after.title}</p>
-        <p class="muted">Routine schlägt Talent – weiter so.</p></div>
-        <div class="modal__actions"><button type="button" class="btn btn--gold btn--block btn--session" data-value="ok">Stark!</button></div>`), { className: 'modal modal--center ses-dlg' });
+      await H.openDialog(String(html`<div class="badge-reveal"><span class="pin"><span class="pin__num">${lc.after.index + 1}</span></span>
+        <h2 class="modal__title">Neue Stufe</h2><p class="strong mb-0">${lc.after.title}</p>
+        <p class="muted">Routine schlägt Talent.</p></div>
+        <div class="modal__actions"><button type="button" class="btn btn--primary btn--block btn--session" data-value="ok">Weiter</button></div>`), { className: 'modal modal--center ses-dlg' });
     }
     for (const b of badges) {
       if (leaving || disposed) break;
       confetti({ origin: { x: 0.5, y: 0.3 } });
-      await H.openDialog(String(html`<div class="badge-reveal"><span class="badge-tile__icon">${b.icon}</span>
-        <h2 class="modal__title">Neues Abzeichen!</h2><p class="strong mb-0">${b.name}</p><p class="muted">${b.description}</p></div>
-        <div class="modal__actions"><button type="button" class="btn btn--primary btn--block btn--session" data-value="ok">Weiter so</button></div>`), { className: 'modal modal--center ses-dlg' });
+      await H.openDialog(String(html`<div class="badge-reveal"><span class="pin">${badgeFace(b)}</span>
+        <h2 class="modal__title">Neues Abzeichen</h2><p class="strong mb-0">${b.name}</p><p class="muted">${b.description}</p></div>
+        <div class="modal__actions"><button type="button" class="btn btn--primary btn--block btn--session" data-value="ok">Weiter</button></div>`), { className: 'modal modal--center ses-dlg' });
     }
   }
 
@@ -1621,7 +1622,7 @@ export function render(root, ctx) {
   }
 
   // ------------------------------------------------------------------ boot
-  const paintWaiting = () => paint(root, html`<section class="card"><p class="muted mb-0">Training wird geladen …</p></section>`);
+  const paintWaiting = () => paint(root, html`<section><p class="muted mb-0">Training wird geladen …</p></section>`);
   const fmtWhen = (ms) => {
     try {
       return new Date(ms).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1673,9 +1674,9 @@ export function render(root, ctx) {
 
   /** P2-2: ?workout=<unknown id> */
   function renderNotFound(id) {
-    paint(root, html`<section class="card"><div class="empty"><div class="empty__art" aria-hidden="true" style="font-size:44px">🔎</div>
+    paint(root, html`<section><div class="empty">
       <h2 class="empty__title">Kein Training gefunden</h2>
-      <p class="empty__text">Das Workout „${id}“ gibt es nicht (mehr) – vielleicht wurde ein eigenes Workout gelöscht. Wähle im Plan ein anderes.</p>
+      <p class="empty__text">Das Workout „${id}“ gibt es nicht (mehr). Vielleicht wurde ein eigenes Workout gelöscht. Wähle im Plan ein anderes.</p>
       <a class="btn btn--primary" href="#/plan">Zum Plan</a> <a class="btn btn--outline" href="#/heute">Zu Heute</a></div></section>`);
     setCta(false);
   }
@@ -1716,7 +1717,7 @@ export function render(root, ctx) {
     H.applyResume(session);
     persist();
     if (['exercise', 'post', 'row', 'rowlog', 'finisher'].includes(session.cursor?.step)) {
-      setTimeout(() => { if (!disposed && !leaving) H.toast('Willkommen zurück, hier geht’s weiter', { kind: '' }); }, 300);
+      setTimeout(() => { if (!disposed && !leaving) H.toast('Hier geht’s weiter', { kind: '' }); }, 300);
     }
     show();
   }
@@ -1725,7 +1726,7 @@ export function render(root, ctx) {
   function startNew(workout) {
     const data = store.get();
     if (!workout) {
-      paint(root, html`<section class="card"><div class="empty"><h2 class="empty__title">Kein Training gefunden</h2><p class="empty__text">Für die aktuelle Phase ist kein Workout hinterlegt.</p><a class="btn btn--primary" href="#/plan">Zum Plan</a> <a class="btn btn--outline" href="#/heute">Zu Heute</a></div></section>`);
+      paint(root, html`<section><div class="empty"><h2 class="empty__title">Kein Training gefunden</h2><p class="empty__text">Für die aktuelle Phase ist kein Workout hinterlegt.</p><a class="btn btn--primary" href="#/plan">Zum Plan</a> <a class="btn btn--outline" href="#/heute">Zu Heute</a></div></section>`);
       return;
     }
     const kind = workoutKind(workout);
@@ -1740,7 +1741,7 @@ export function render(root, ctx) {
     if (!plan.exercises.length) {
       const rower = ownsRowingMachine(data.settings);
       const postop = (content.phases.find((p) => p.id === data.state.phaseId) ?? phaseOf(plan))?.kind === 'postop';
-      paint(root, html`<section class="card"><div class="empty"><div class="empty__art" aria-hidden="true" style="font-size:44px">${kind === 'cardio' ? '🚣' : '🩺'}</div>
+      paint(root, html`<section><div class="empty">
         <h2 class="empty__title">${kind === 'cardio' && postop ? 'Rudern ist gerade gesperrt' : kind === 'cardio' && !rower ? 'Rudergerät nicht abgehakt' : 'Keine Übungen verfügbar'}</h2>
         <p class="empty__text">${postop ? 'In der Entlastungsphase nach der OP sind diese Übungen nicht freigegeben. Bitte halte dich an das Protokoll deines Teams.' : kind === 'cardio' && !rower ? 'Rudergerät in Ausrüstung abhaken, dann kannst du diese Einheit starten.' : 'Alle Übungen dieses Workouts sind deaktiviert, für deine Phase noch nicht freigegeben oder brauchen Ausrüstung, die du nicht abgehakt hast.'}</p>
         ${kind === 'cardio' && !rower && !postop ? html`<a class="btn btn--accent" href="#/ausruestung">Zu Meine Ausrüstung</a> ` : ''}<a class="btn btn--primary" href="#/heute">Zu Heute</a></div></section>`);

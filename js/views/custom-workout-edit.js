@@ -8,7 +8,8 @@ import {
 } from '../logic/custom-workouts.js';
 import { ICON, applyFontScale, pageHeader, doseText, figureThumb, toast, openSheet, confirmDialog, safeData, fmtMinutes
 } from './ui.js';
-import { availability, availabilityChip, awardBadges, celebrateBadges, blockLabel, meter } from './v2-shared.js';
+import { shapeSvg } from '../components/shapes.js';
+import { availability, awardBadges, celebrateBadges, blockLabel } from './v2-shared.js';
 import { filterExercises } from './exercises.js';
 
 export const title = 'Eigenes Workout';
@@ -74,9 +75,7 @@ export function render(root, { store, content, params, navigate }) {
 
   if (!isNew && !existing) {
     paint(root, html`${pageHeader({ title: 'Workout nicht gefunden', back: '#/eigene' })}
-      <section class="card"><div class="empty"><h3 class="empty__title">Dieses Workout gibt es nicht (mehr).</h3>
-      <p class="empty__text">Vielleicht wurde es gelöscht.</p>
-      <a class="btn btn--primary" href="#/eigene">Zu deinen Workouts</a></div></section>`);
+      <p>Dieses Workout gibt es nicht (mehr). Vielleicht wurde es gelöscht.</p><a class="btn btn--strong" href="#/eigene">Zu deinen Workouts</a>`);
     return undefined;
   }
 
@@ -104,71 +103,46 @@ export function render(root, { store, content, params, navigate }) {
     const errors = [...(nameErr ? ['Bitte gib dem Workout einen Namen.'] : []), ...v.errors];
     const minutes = estimate();
     const count = totalItems(draft);
-    const ratio = minutes / MAX_SESSION_MIN;
-    const meterCls = minutes > MAX_SESSION_MIN ? 'is-over' : minutes > MAX_SESSION_MIN * 0.85 ? 'is-warn' : '';
-    let n = 0;
 
     paint(root, html`
-      ${pageHeader({ title: isNew ? 'Neues Workout' : 'Workout bearbeiten', eyebrow: 'Eigene Workouts', back: '#/eigene', backLabel: 'Zurück zur Liste' })}
-
-      <section class="card">
-        <div class="field mb-0">
-          <label class="field__label" for="cw-name">Name</label>
-          <input class="input ${showErrors && nameErr ? 'is-invalid' : ''}" id="cw-name" data-name maxlength="60" autocomplete="off" placeholder="z. B. Knie-Runde am Abend" value="${draft.name}">
-          <span class="field__hint">${draft.name.length}/60 Zeichen</span>
-        </div>
-      </section>
-
+      ${pageHeader({ title: isNew ? 'Neues Workout' : 'Workout bearbeiten', back: '#/eigene', backLabel: 'Zurück zur Liste' })}
+      <div class="field">
+        <label class="field__label" for="cw-name">Name</label>
+        <input class="input ${showErrors && nameErr ? 'is-invalid' : ''}" id="cw-name" data-name maxlength="60" autocomplete="off" placeholder="z. B. Knie-Runde am Abend" value="${draft.name}">
+        <span class="field__hint">${draft.name.length}/60 Zeichen</span>
+      </div>
+      <div class="cols">
       ${SECTIONS.map((sec) => {
         const items = sectionItems(draft, sec.id);
-        return html`<section class="v2-sec v2-sec--${sec.id}" aria-labelledby="sec-${sec.id}">
-          <div class="v2-sec__head"><span class="v2-sec__dot" aria-hidden="true"></span>
-            <h2 id="sec-${sec.id}">${sec.title} <span class="muted num">${items.length}</span></h2>
-            <button class="btn btn--soft btn--sm" data-add="${sec.id}" ${count >= MAX_CUSTOM_ITEMS ? 'disabled' : ''}>${raw(ICON.plus)} Übung</button>
-          </div>
-          ${items.length ? html`<ol class="v2-items">${items.map((it, i) => {
-            n += 1;
+        return html`<section class="sect cw-sec" aria-labelledby="sec-${sec.id}">
+          <div class="cw-sec__head"><h2 class="section-title" id="sec-${sec.id}">${sec.title}</h2>
+            <button type="button" class="btn btn--outline" data-add="${sec.id}" aria-label="Übung zu ${sec.title} hinzufügen" ${count >= MAX_CUSTOM_ITEMS ? 'disabled' : ''}>${raw(ICON.plus)} Übung</button></div>
+          ${items.length ? html`<ol class="rows cw-items">${items.map((it, i) => {
             const ex = exById.get(it.exerciseId);
             if (!ex) {
-              return html`<li class="v2-item"><span class="v2-item__num">${n}</span><span class="v2-item__body"><span class="v2-item__name">Unbekannte Übung</span><span class="v2-item__sub">${it.exerciseId}</span></span>
-                <span class="v2-item__btns"><button class="btn btn--danger btn--sm" data-rm="${sec.id}:${i}" aria-label="Entfernen">${raw(ICON.trash)}</button></span></li>`;
+              return html`<li><span class="grow"><span class="row-link__title">Unbekannte Übung</span><span class="row-link__sub">${it.exerciseId}</span></span>
+                <button type="button" class="btn btn--ghost btn--icon" data-rm="${sec.id}:${i}" aria-label="Entfernen">${raw(ICON.trash)}</button></li>`;
             }
             const lvl = ex.levels[levelOf(state, ex.id, ex)];
             const av = availability(ex, state, content.phases);
             const wrongBlock = (sec.id === 'knee' || sec.id === 'archery') && (ex.block === 'knee' || ex.block === 'archery') && ex.block !== sec.id;
-            return html`<li class="v2-item">
-              <span class="v2-item__num num">${n}</span>
-              <span class="v2-item__body">
-                <a class="v2-item__name" href="#/uebung/${encodeURIComponent(ex.id)}">${ex.name}</a>
-                <span class="v2-item__sub"><span class="num">${doseText(ex, lvl)}</span>${wrongBlock ? html`<span class="chip chip--sm v2-chip--warn">${blockLabel(ex.block)}-Übung</span>` : ''}${availabilityChip(av.kind === 'postop-later' ? null : av)}${ex.block === 'cardio' ? html`<span class="chip chip--sm v2-chip--stop">Rudern nicht erlaubt</span>` : ''}</span>
-              </span>
-              <span class="v2-item__btns">
-                <button class="btn btn--outline btn--sm" data-mv="${sec.id}:${i}:-1" aria-label="${ex.name} nach oben" ${i === 0 ? 'disabled' : ''}>${raw(ICON.up)}</button>
-                <button class="btn btn--outline btn--sm" data-mv="${sec.id}:${i}:1" aria-label="${ex.name} nach unten" ${i === items.length - 1 ? 'disabled' : ''}>${raw(ICON.down)}</button>
-                <button class="btn btn--danger btn--sm" data-rm="${sec.id}:${i}" aria-label="${ex.name} entfernen">${raw(ICON.trash)}</button>
-              </span>
-            </li>`;
-          })}</ol>` : html`<p class="v2-empty-sec">${sec.id === 'warmup' || sec.id === 'cooldown' ? 'Optional. ' : ''}Noch keine Übung – tippe auf „+ Übung“.</p>`}
+            const notes = [wrongBlock ? `${blockLabel(ex.block)}-Übung` : '', ['ok', 'postop-later'].includes(av.kind) ? '' : av.text, ex.block === 'cardio' ? 'Rudern geht nur als eigene Einheit' : ''].filter(Boolean);
+            return html`<li><a class="grow" href="#/uebung/${encodeURIComponent(ex.id)}"><span class="row-link__title">${ex.name}</span><span class="row-link__sub">${doseText(ex, lvl)}${notes.length ? `, ${notes.join(', ')}` : ''}</span></a>
+              <span class="cw-btns">
+                <button type="button" class="btn btn--ghost btn--icon" data-mv="${sec.id}:${i}:-1" aria-label="${ex.name} nach oben" ${i === 0 ? 'disabled' : ''}>${raw(ICON.up)}</button>
+                <button type="button" class="btn btn--ghost btn--icon" data-mv="${sec.id}:${i}:1" aria-label="${ex.name} nach unten" ${i === items.length - 1 ? 'disabled' : ''}>${raw(ICON.down)}</button>
+                <button type="button" class="btn btn--ghost btn--icon" data-rm="${sec.id}:${i}" aria-label="${ex.name} entfernen">${raw(ICON.trash)}</button>
+              </span></li>`;
+          })}</ol>` : html`<p class="muted">${sec.id === 'warmup' || sec.id === 'cooldown' ? 'Noch leer, freiwillig.' : 'Noch keine Übung.'}</p>`}
         </section>`;
-      })}
+      })}</div>
 
-      ${v.warnings.length ? html`<div class="pv-callout pv-callout--warn" role="status"><span class="pv-callout__icon" aria-hidden="true">⚠️</span>
-        <div><p class="strong">Hinweise</p><ul class="v2-warn-list">${v.warnings.map((w) => html`<li>${w}</li>`)}</ul></div></div>` : ''}
-      ${showErrors && errors.length ? html`<div class="pv-callout pv-callout--stop" role="alert"><span class="pv-callout__icon" aria-hidden="true">✋</span>
-        <div><p class="strong">Noch nicht speicherbar</p><ul class="v2-err-list">${errors.map((w) => html`<li>${w}</li>`)}</ul></div></div>` : ''}
+      ${v.warnings.length ? html`<div class="exnote is-warn mt-4" role="status"><span aria-hidden="true">${raw(shapeSvg('warn', 24))}</span><div><h3>Hinweise</h3>${v.warnings.map((w) => html`<p>${w}</p>`)}</div></div>` : ''}
+      ${showErrors && errors.length ? html`<div class="exnote is-stop mt-4" role="alert"><span aria-hidden="true">${raw(shapeSvg('stop', 24))}</span><div><h3>Noch nicht speicherbar</h3>${errors.map((w) => html`<p>${w}</p>`)}</div></div>` : ''}
 
-      <div class="v2-durbar" aria-live="polite">
-        <div class="v2-durbar__row">
-          <div class="grow">
-            <span class="eyebrow">Geschätzte Dauer</span>
-            <div class="v2-durbar__min">ca. ${fmtMinutes(minutes)}</div>
-            <div class="text-xs muted num">${count}/${MAX_CUSTOM_ITEMS} Übungen</div>
-          </div>
-          <button class="btn btn--primary" data-save>${raw(ICON.check)} Speichern</button>
-        </div>
-        ${meter(ratio, meterCls)}
-        ${minutes > MAX_SESSION_MIN ? html`<p class="text-xs mt-2 mb-0" style="color:var(--red-ink)">Über deinem 30-Minuten-Rahmen – beim Start werden Sätze automatisch gekürzt.</p>`
-          : minutes ? html`<p class="text-xs muted mt-2 mb-0">Passt in deinen 30-Minuten-Rahmen. 👍</p>` : ''}
+      <div class="savebar" aria-live="polite">
+        <p class="mb-0"><strong>etwa ${fmtMinutes(minutes)}</strong><span class="row-link__sub">${count} von ${MAX_CUSTOM_ITEMS} Übungen${minutes > MAX_SESSION_MIN ? '. Über 30 Minuten, beim Start werden Sätze gekürzt' : ''}</span></p>
+        <button type="button" class="btn btn--strong" data-save>Speichern</button>
       </div>
     `);
     if (focusAfter) {
@@ -185,16 +159,15 @@ export function render(root, { store, content, params, navigate }) {
     const pf = { q: '', block: section };
     const secTitle = SECTIONS.find((s) => s.id === section)?.title ?? '';
     const dlg = openSheet(html`
-      <p class="eyebrow">Hinzufügen zu: ${secTitle}</p>
-      <h2 class="sheet__title">Übung auswählen</h2>
-      <div class="v2-sheet-sticky">
+      <h2 class="sheet__title">Übung zu „${secTitle}“ hinzufügen</h2>
+      <div class="pick-head">
         <div class="search">${raw(ICON.search)}<input class="input" type="search" placeholder="Suchen, z. B. Brücke" aria-label="Übung suchen" data-pq></div>
         <div class="chip-row chip-row--scroll mt-2" role="group" aria-label="Filter">
-          ${PICK_FILTERS.map(([id, label]) => html`<button class="chip chip--filter chip--sm" data-pf="${id}" aria-pressed="${String(pf.block === id)}">${label}</button>`)}
+          ${PICK_FILTERS.map(([id, label]) => html`<button type="button" class="chip chip--filter" data-pf="${id}" aria-pressed="${String(pf.block === id)}">${label}</button>`)}
         </div>
       </div>
       <div data-plist></div>
-      <div class="sheet__actions"><button class="btn btn--primary btn--block" data-close>Fertig</button></div>
+      <div class="sheet__actions"><button type="button" class="btn btn--strong btn--block" data-close>Fertig</button></div>
     `, { label: 'Übung auswählen', onClose: () => { if (!alive) return; focusAfter = `[data-add="${section}"]`; draw(); } });
     const listEl = dlg.querySelector('[data-plist]');
     const drawList = () => {
@@ -203,20 +176,18 @@ export function render(root, { store, content, params, navigate }) {
       const list = filterExercises(content.exercises, { q: pf.q, block: pf.block || null });
       const full = totalItems(draft) >= MAX_CUSTOM_ITEMS;
       paint(listEl, html`
-        <p class="pv-count" aria-live="polite"><span class="num">${list.length}</span> ${list.length === 1 ? 'Übung' : 'Übungen'}${full ? ' · Maximum von 20 erreicht' : ''}</p>
-        ${pf.block === 'cardio' ? html`<div class="pv-callout"><span class="pv-callout__icon" aria-hidden="true">🚣</span><div><p class="text-sm">Rudern läuft als eigene Rudereinheit mit geführtem Timer – starte sie auf „Heute“. In eigene Workouts kann es nicht aufgenommen werden.</p></div></div>` : ''}
-        <ul class="v2-picker-list">${list.map((ex) => {
+        <p class="ex-count" aria-live="polite">${list.length} ${list.length === 1 ? 'Übung' : 'Übungen'}${full ? ', Maximum von 20 erreicht' : ''}</p>
+        ${pf.block === 'cardio' ? html`<p>Rudern läuft als eigene Einheit mit geführtem Timer. Starte sie auf „Heute“, in eigene Workouts kann es nicht aufgenommen werden.</p>` : ''}
+        <ul class="rows">${list.map((ex) => {
           const added = inSection.has(ex.id);
           const av = availability(ex, state, content.phases);
           const cardio = ex.block === 'cardio';
           const lvl = ex.levels[levelOf(state, ex.id, ex)];
-          return html`<li><button class="v2-pick ${added ? 'is-added' : ''}" data-pick="${ex.id}" ${cardio || (full && !added) ? 'disabled' : ''} aria-label="${ex.name}${added ? ' (bereits enthalten, nochmal hinzufügen)' : ' hinzufügen'}">
-            <span class="v2-pick__thumb">${figureThumb(ex)}</span>
-            <span class="v2-pick__body"><span class="v2-pick__name">${ex.name}</span>
-              <span class="v2-pick__sub"><span class="chip chip--sm ${ex.block === 'knee' ? 'chip--knee' : ex.block === 'archery' || cardio ? 'chip--archery' : ''}">${blockLabel(ex.block)}</span>
-              ${cardio ? html`<span class="chip chip--sm v2-chip--stop">nur als Rudereinheit</span>` : html`<span class="num">${doseText(ex, lvl)}</span>`}
-              ${cardio ? '' : availabilityChip(av)}</span></span>
-            ${cardio ? '' : html`<span class="v2-pick__add" aria-hidden="true">${raw(added ? ICON.check : ICON.plus)}</span>`}
+          return html`<li><button type="button" class="row-link ex-item" data-pick="${ex.id}" ${cardio || (full && !added) ? 'disabled' : ''} aria-label="${ex.name}${added ? ' (bereits enthalten, nochmal hinzufügen)' : ' hinzufügen'}">
+            <span class="ex-thumb">${figureThumb(ex)}</span>
+            <span class="grow"><span class="row-link__title">${ex.name}</span>
+              <span class="row-link__sub">${[blockLabel(ex.block), cardio ? 'nur als eigene Einheit' : doseText(ex, lvl), cardio || ['ok', 'postop-later'].includes(av.kind) ? '' : av.text].filter(Boolean).join(', ')}</span></span>
+            ${cardio ? '' : raw(added ? ICON.check : ICON.plus)}
           </button></li>`;
         })}</ul>`);
     };
@@ -260,7 +231,7 @@ export function render(root, { store, content, params, navigate }) {
       return;
     }
     dirty = false;
-    toast(isNew ? `„${result.workout.name}“ gespeichert – bereit zum Training!` : 'Änderungen gespeichert', { icon: isNew ? '🎉' : '✓' });
+    toast(isNew ? `„${result.workout.name}“ gespeichert` : 'Änderungen gespeichert');
     celebrateBadges(badges, content.badges);
     navigate('/eigene');
   };

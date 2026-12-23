@@ -81,12 +81,10 @@ export function availability(ex, state, phases) {
   return { kind: 'ok', text: '', tone: 'ok' };
 }
 
-/** Chip markup for availability (empty for 'ok'). */
+/** Short text for availability (empty for 'ok'). */
 export function availabilityChip(info) {
   if (!info || info.kind === 'ok') return '';
-  const cls = info.tone === 'stop' ? 'v2-chip--stop' : info.tone === 'warn' ? 'v2-chip--warn' : info.tone === 'ok' ? 'chip--green' : 'chip--outline';
-  const icon = info.tone === 'stop' ? '⛔ ' : info.tone === 'warn' ? '⏳ ' : info.tone === 'ok' ? '✓ ' : '🩼 ';
-  return html`<span class="chip chip--sm ${cls}">${icon}${info.text}</span>`;
+  return html`<span class="av is-${info.tone}">${info.text}</span>`;
 }
 
 /* ------------------------------------------------------------------ */

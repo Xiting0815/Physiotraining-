@@ -193,7 +193,7 @@ export function barChartSvg(data, opts = {}) {
     out += `<rect x="${f1(x0)}" y="${P.t}" width="${f1(barW)}" height="${f1(ih)}" rx="${f1(r)}" fill="var(--surface-2)" opacity="0.6"/>`;
     if (pathD) out += `<path class="bar${opts.animate !== false ? ' bar-anim' : ''}" style="--i:${i}" d="${pathD}" fill="${color}" opacity="${op}"><title>${esc(d.label)}: ${esc(fmt(v))}</title></path>`;
     if (d.goal != null) out += `<line class="goal-line" x1="${f1(x0 - 3)}" x2="${f1(x0 + barW + 3)}" y1="${f1(Y(d.goal))}" y2="${f1(Y(d.goal))}"/>`;
-    out += `<text class="label-value" x="${f1(cx)}" y="${f1(Math.min(y0, d.goal != null ? Y(d.goal) : y0) - 5)}" text-anchor="middle">${v > 0 ? esc(fmt(v)) : ''}${met ? ' ★' : ''}</text>`;
+    out += `<text class="label-value" x="${f1(cx)}" y="${f1(Math.min(y0, d.goal != null ? Y(d.goal) : y0) - 5)}" text-anchor="middle">${v > 0 ? esc(fmt(v)) : ''}</text>`;
     out += `<text x="${f1(cx)}" y="${H - 6}" text-anchor="middle"${last ? ' style="font-weight:700;fill:var(--text)"' : ''}>${esc(d.label)}</text>`;
   });
   return out + '</svg>';
@@ -371,9 +371,9 @@ export function xpBar(o) {
   const prog = Number.isFinite(Number(level.progress)) ? Math.max(0, Math.min(1, Number(level.progress))) : 0;
   const pct = Math.round(prog * 100);
   const de = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const left = level.next != null && Number.isFinite(Number(level.next)) ? `noch <strong>${de(Math.max(0, level.next - xp))}</strong> XP` : 'Höchste Stufe erreicht';
+  const left = level.next != null && Number.isFinite(Number(level.next)) ? `noch <strong>${de(Math.max(0, level.next - xp))}</strong> Punkte` : 'Höchste Stufe erreicht';
   return `<div class="xp" style="--p:${prog.toFixed(4)}">`
-    + `<div class="xp__head"><span class="xp__level">Lv ${level.index + 1}</span><span class="xp__title">${esc(level.title)}</span>${o.nextTitle ? `<span class="xp__next">→ ${esc(o.nextTitle)}</span>` : ''}</div>`
+    + `<div class="xp__head"><span class="xp__title">${esc(level.title)}</span>${o.nextTitle ? `<span class="xp__next">dann ${esc(o.nextTitle)}</span>` : ''}</div>`
     + `<div class="xp__bar" role="progressbar" aria-label="Fortschritt zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="xp__fill"></div></div>`
-    + `<div class="xp__meta"><span><strong>${de(xp)}</strong> XP</span><span>${left}</span></div></div>`;
+    + `<div class="xp__meta"><span><strong>${de(xp)}</strong> Punkte</span><span>${left}</span></div></div>`;
 }

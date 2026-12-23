@@ -12,7 +12,7 @@
       "maxMinutes": 32,
       "maxMinutesWithRow": 42,
       "rowWarmup": "row-warmup-10",
-      "description": "Quadrizeps anschalten, rechtes Bein für die Krückenzeit kräftigen, Rückenspannung und SPT.",
+      "description": "Quadrizeps anschalten, rechtes Bein für die Krückenzeit kräftigen, Rückenspannung und Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "patella-mobilization",
@@ -232,7 +232,7 @@
       "maxMinutes": 32,
       "maxMinutesWithRow": 42,
       "rowWarmup": "row-warmup-10",
-      "description": "Streckung sichern, Alltagskraft, Lat und Trizeps für die Krücken, SPT.",
+      "description": "Streckung sichern, Alltagskraft, Lat und Trizeps für die Krücken, Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "patella-mobilization",
@@ -339,7 +339,7 @@
       "maxMinutes": 32,
       "maxMinutesWithRow": 42,
       "rowWarmup": "row-warmup-10",
-      "description": "Step-ups und rechtes Bein, Zugkraft, Dips für den Krückenstütz, SPT.",
+      "description": "Step-ups und rechtes Bein, Zugkraft, Dips für den Krückenstütz, Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "patella-mobilization",
@@ -1002,7 +1002,7 @@
       "durationMin": 15,
       "maxSets": 1,
       "maxMinutes": 16,
-      "description": "Das Wichtigste in ca. 15 Minuten: Quadrizeps, Hüfte, Rücken und SPT.",
+      "description": "Das Wichtigste in ca. 15 Minuten: Quadrizeps, Hüfte, Rücken und Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "mobility-flow-short",
@@ -1067,7 +1067,7 @@
       "durationMin": 14,
       "maxSets": 1,
       "maxMinutes": 16,
-      "description": "Das Wichtigste in ca. 15 Minuten: Step-up, Hüfte, Stütz und SPT.",
+      "description": "Das Wichtigste in ca. 15 Minuten: Step-up, Hüfte, Stütz und Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "mobility-flow-short",
@@ -1132,7 +1132,7 @@
       "durationMin": 14,
       "maxSets": 1,
       "maxMinutes": 16,
-      "description": "Das Wichtigste in ca. 15 Minuten: Post-OP-Übungen, Stütz und SPT.",
+      "description": "Das Wichtigste in ca. 15 Minuten: Post-OP-Übungen, Stütz und Halten im Auszug.",
       "warmup": [
         {
           "exerciseId": "mobility-flow-short",
@@ -1196,7 +1196,7 @@
       "durationMin": 30,
       "maxSets": 2,
       "maxMinutes": 32,
-      "description": "Quadrizeps, Streckung und Kniescheibe aktiv halten, Oberkörper und SPT im Sitzen.",
+      "description": "Quadrizeps, Streckung und Kniescheibe aktiv halten, Oberkörper und Halten im Auszug, alles im Sitzen.",
       "warmup": [
         {
           "exerciseId": "ankle-pumps",
@@ -1513,7 +1513,7 @@
       "durationMin": 13,
       "maxSets": 1,
       "maxMinutes": 16,
-      "description": "Das Wichtigste in ca. 15 Minuten: Quadrizeps, Kniescheibe, Stütz und SPT im Sitzen.",
+      "description": "Das Wichtigste in ca. 15 Minuten: Quadrizeps, Kniescheibe, Stütz und Halten im Auszug, alles im Sitzen.",
       "warmup": [
         {
           "exerciseId": "mobility-flow-seated",

@@ -1,13 +1,12 @@
-// Übungen (library) – see docs/SPEC.md §3.5.
+// Exercise library (SPEC §23.8): search, area and equipment filters, compact rows.
 import { html, raw, render as paint } from '../render.js';
 import { levelOf, phasePlanExerciseIds } from '../logic/progression.js';
 import { usesEquipment, missingEquipment, EQUIPMENT_INFO } from '../logic/equipment.js';
 import { isDipExercise, shoulderOk, shoulderLimit } from '../logic/shoulder.js';
 import {
-  ICON, figureThumb, applyFontScale, pageHeader, doseText, bandChip, workoutItems,
-  safeData,
+  ICON, figureThumb, applyFontScale, pageHeader, doseText, safeData,
 } from './ui.js';
-import { availability, availabilityChip, blockLabel, equipLabel } from './v2-shared.js';
+import { availability, blockLabel, equipLabel } from './v2-shared.js';
 
 export const title = 'Übungen';
 
@@ -59,18 +58,19 @@ export function render(root, { store, content, query }) {
   const planIds = () => phasePlanExerciseIds(safeData(store.get()).state, content, safeData(store.get()).settings);
 
   paint(root, html`
-    ${pageHeader({ title: 'Übungen', eyebrow: `${content.exercises.length} Übungen · Knie, Bogen & Rudern` })}
-    <div class="pv-sticky-filter">
+    ${pageHeader({ title: 'Übungen', back: '#/plan', backLabel: 'Zurück zum Plan' })}
+    <div class="filter">
       <div class="search">${raw(ICON.search)}<input class="input" type="search" placeholder="Übung suchen, z. B. Brücke" aria-label="Übung suchen" value="${f.q}" data-q></div>
-      <div class="chip-row chip-row--scroll mt-2" role="group" aria-label="Block">
-        <button class="chip chip--filter" data-block="" aria-pressed="${String(!f.block && !f.plan)}">Alle</button>
-        <button class="chip chip--filter" data-plan aria-pressed="${String(!!f.plan)}">Im Plan</button>
-        ${BLOCKS.map((b) => html`<button class="chip chip--filter" data-block="${b}" aria-pressed="${String(f.block === b)}">${blockLabel(b)}</button>`)}
-      </div>
-      <div class="chip-row chip-row--scroll mt-2" role="group" aria-label="Ausrüstung">
-        ${usedEquip.map((id) => html`<button class="chip chip--filter chip--sm" data-eq="${id}" aria-pressed="${String(f.equipment.includes(id))}">${equipLabel(id)}</button>`)}
+      <div class="chip-row chip-row--scroll mt-2" role="group" aria-label="Bereich">
+        <button type="button" class="chip chip--filter" data-block="" aria-pressed="${String(!f.block && !f.plan)}">Alle</button>
+        <button type="button" class="chip chip--filter" data-plan aria-pressed="${String(!!f.plan)}">Im Plan</button>
+        ${BLOCKS.map((b) => html`<button type="button" class="chip chip--filter" data-block="${b}" aria-pressed="${String(f.block === b)}">${blockLabel(b)}</button>`)}
       </div>
     </div>
+    <details class="fold filter-eq" ${f.equipment.length ? 'open' : ''}><summary><span class="grow">Geräte</span><span class="muted" data-eq-label></span></summary>
+      <div class="chip-row" role="group" aria-label="Geräte">
+        ${usedEquip.map((id) => html`<button type="button" class="chip chip--filter" data-eq="${id}" aria-pressed="${String(f.equipment.includes(id))}">${equipLabel(id)}</button>`)}
+      </div></details>
     <div data-list></div>
   `);
   const listEl = root.querySelector('[data-list]');
@@ -79,40 +79,27 @@ export function render(root, { store, content, query }) {
     const state = safeData(store.get()).state;
     const settings = store.getSettings();
     const list = filterExercises(content.exercises, { q: f.q, block: f.block, equipment: f.equipment, planIds: f.plan ? planIds() : null });
-    let lastBlock = null;
+    const groups = [...new Set(list.map((e) => e.block))].map((b) => [b, list.filter((e) => e.block === b)]);
     paint(listEl, html`
-      <p class="pv-count" aria-live="polite"><span class="num">${list.length}</span> ${list.length === 1 ? 'Übung' : 'Übungen'}${f.q ? html` für „${f.q}“` : ''}</p>
-      ${list.length ? '' : html`<section class="card"><div class="empty">
-        <div class="empty__art"><svg viewBox="0 0 64 64"><circle cx="28" cy="28" r="16"/><path d="M40 40l12 12"/></svg></div>
-        <h3 class="empty__title">Nichts gefunden</h3><p class="empty__text">Versuch's mit einem anderen Begriff oder weniger Filtern.</p>
-        <button class="btn btn--soft" data-reset>Filter zurücksetzen</button></div></section>`}
-      ${list.map((ex) => {
+      <p class="ex-count" aria-live="polite">${list.length} ${list.length === 1 ? 'Übung' : 'Übungen'}${f.q ? html` für „${f.q}“` : ''}</p>
+      ${list.length ? '' : html`<p>Nichts gefunden. Versuch es mit einem anderen Begriff oder weniger Filtern.</p>
+        <button type="button" class="btn btn--strong" data-reset>Filter zurücksetzen</button>`}
+      ${groups.map(([block, items]) => html`${f.block ? '' : html`<h2 class="section-title${block === 'cardio' ? ' is-blue' : ''}">${blockLabel(block)}</h2>`}<ul class="rows ex-list">${items.map((ex) => {
         const li = levelOf(state, ex.id, ex);
         const lvl = ex.levels[li];
-        const header = !f.block && ex.block !== lastBlock ? html`<h2 class="section-title">${blockLabel(ex.block)}</h2>` : '';
-        lastBlock = ex.block;
-        const chipCls = ex.block === 'archery' || ex.block === 'cardio' ? 'chip--archery' : ex.block === 'knee' ? 'chip--knee' : '';
         const av = availability(ex, state, content.phases);
         const miss = missingEquipment(ex, settings);
-        return html`${header}<a class="exercise-card exercise-card--${ex.block === 'cardio' ? 'archery' : ex.block}${av.kind === 'blocked' || av.kind === 'off' ? ' is-muted' : ''}" href="#/uebung/${encodeURIComponent(ex.id)}">
-          <div class="exercise-card__thumb">${figureThumb(ex)}</div>
-          <div class="exercise-card__body">
-            <span class="exercise-card__title">${ex.name}</span>
-            <span class="exercise-card__meta">${cardDose(ex, lvl)}${(ex.equipment || []).filter((e) => e !== 'none').length ? ` · ${(ex.equipment || []).filter((e) => e !== 'none').map(equipLabel).join(', ')}` : ''}</span>
-            <span class="chip-row">
-              <span class="chip chip--sm ${chipCls}">Stufe <span class="num">${li + 1}/${ex.levels.length}</span></span>
-              ${lvl?.band ? bandChip(settings, lvl.band) : ''}
-              ${ex.side === 'left' ? html`<span class="chip chip--sm chip--outline">OP-Knie</span>` : ''}
-              ${availabilityChip(av)}
-              ${miss.length ? html`<span class="chip chip--sm chip--outline" title="Nicht in Meine Ausrüstung abgehakt">fehlt: ${miss.map((m) => EQUIPMENT_INFO[m]?.label ?? m).join(', ')}</span>` : ''}
-              ${!shoulderOk(ex, levelOf(state, ex.id, ex), settings) ? (isDipExercise(ex)
-                ? html`<span class="chip chip--sm chip--outline" data-shoulder-chip title="Schulter-Schutz: keine Dips">🛡️ Dip – mit Schulter-Schutz aus</span>`
-                : html`<span class="chip chip--sm chip--outline" data-shoulder-chip title="Schulter-Schutz: Armhebung über ${shoulderLimit(settings)}°">🛡️ über Schulter-Limit</span>`) : ''}
-            </span>
-          </div>
-          ${raw(ICON.chev)}
-        </a>`;
-      })}
+        const notes = [
+          av.kind === 'ok' || av.kind === 'postop-later' ? '' : av.text,
+          miss.length ? `fehlt: ${miss.map((m) => EQUIPMENT_INFO[m]?.label ?? m).join(', ')}` : '',
+          !shoulderOk(ex, li, settings) ? (isDipExercise(ex) ? 'mit Schulter-Schutz aus' : `über deinem Schulter-Limit von ${shoulderLimit(settings)}°`) : '',
+        ].filter(Boolean);
+        return html`<li><a class="row-link ex-item${av.kind === 'blocked' || av.kind === 'off' ? ' is-off' : ''}" href="#/uebung/${encodeURIComponent(ex.id)}">
+          <span class="ex-thumb">${figureThumb(ex)}</span>
+          <span class="grow"><span class="row-link__title">${ex.name}</span>
+            <span class="row-link__sub">${cardDose(ex, lvl)}${ex.levels.length > 1 ? `, Stufe ${li + 1} von ${ex.levels.length}` : ''}</span>
+            ${notes.length ? html`<span class="row-link__sub">${notes.join(', ')}</span>` : ''}</span>${raw(ICON.chev)}</a></li>`;
+      })}</ul>`)}
     `);
   };
 
@@ -128,6 +115,7 @@ export function render(root, { store, content, query }) {
   const syncChips = () => {
     for (const b of root.querySelectorAll('[data-block]')) b.setAttribute('aria-pressed', String((b.dataset.block || null) === f.block && !(b.dataset.block === '' && f.plan)));
     root.querySelector('[data-plan]').setAttribute('aria-pressed', String(f.plan));
+    root.querySelector('[data-eq-label]').textContent = f.equipment.length ? f.equipment.map(equipLabel).join(', ') : 'alle';
     for (const b of root.querySelectorAll('[data-eq]')) b.setAttribute('aria-pressed', String(f.equipment.includes(b.dataset.eq)));
   };
 
@@ -148,6 +136,7 @@ export function render(root, { store, content, query }) {
     syncUrl(); drawList();
   };
 
+  syncChips();
   drawList();
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);

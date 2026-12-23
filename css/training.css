@@ -2,7 +2,8 @@
    the figure gives up its height first, text is never cut. Two columns from 840 px or on a flat phone. */
 body.is-training .app-shell { max-width: none; padding: 0; }
 body.is-training .app-main > * { animation: none; }
-/* messages sit over the title line, never over the number, the question or the button */
+/* a message takes the place of the small line between the two buttons, so it never covers content */
+body.is-training:has(.toast-region > .toast) .tr-top__title { visibility: hidden; }
 body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto; left: 56px; right: 56px; width: auto; transform: none; }
 
 .tr {

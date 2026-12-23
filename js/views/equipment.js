@@ -12,7 +12,7 @@ import { equipmentPlanChanges } from '../logic/progression.js';
 export const title = 'Meine Ausrüstung';
 
 const PRIORITY_INFO = {
-  muss: { text: 'Lohnt sich sofort – macht die meisten Übungen erst richtig möglich.' },
+  muss: { text: 'Lohnt sich sofort und macht die meisten Übungen erst richtig möglich.' },
   sinnvoll: { text: 'Bringt spürbar mehr Abwechslung und Sicherheit.' },
   nice: { text: 'Schön zu haben, aber kein Muss.' },
 };
@@ -68,76 +68,42 @@ export function render(root, { content, store }) {
     const bandList = (kind) => settings.bands.filter((b) => b.kind === kind);
 
     paint(root, html`
-      ${pageHeader({ title: 'Meine Ausrüstung', eyebrow: 'Mehr', back: '#/mehr', backLabel: 'Zurück zu Mehr' })}
-
-      <section class="card card--accent">
-        <p class="hero__eyebrow">Dein Heim-Gym</p>
-        <h2 class="hero__title"><span class="num" data-owned-count>${owned.size}</span> von <span class="num">${OPTIONAL_EQUIPMENT.length}</span> Extras abgehakt</h2>
-        <p class="muted mb-0">Was du abhakst, verändert deinen Plan: bessere Varianten (z. B. mit dem Schlingentrainer), Rudern zum Aufwärmen und als eigene Einheit, Aufbau-Anleitungen mit Türanker und Griffen.</p>
-        ${missing.length ? html`<div class="pv-budget">
-          <div><span class="pv-budget__v">${euro(mussSum)}</span><span class="pv-budget__k">Muss (offen)</span></div>
-          <div><span class="pv-budget__v">${euro(openSum)}</span><span class="pv-budget__k">Einkaufsideen offen</span></div>
-        </div>` : ''}
-      </section>
-
-      ${lastChange ? html`<div class="pv-callout pv-callout--knee pv-eq-change" role="status" data-eq-change>
-        <span class="pv-callout__icon" aria-hidden="true">🎒</span>
-        <div><p class="strong mb-0">${lastChange.label}</p>
-        ${(lastChange.removedFirst ? ['removed', 'added'] : ['added', 'removed']).map((k) => lastChange[k].length
-          ? html`<p class="text-sm mb-0">${k === 'added' ? 'Neu in deinem Plan' : 'Entfernt'}: ${lastChange[k].join(', ')}</p>` : '')}
-        ${!lastChange.added.length && !lastChange.removed.length ? html`<p class="text-sm mb-0">An deinem aktuellen Plan ändert sich dadurch nichts.</p>` : ''}
-        <a class="text-sm" href="#/plan">Zum Plan</a></div>
+      ${pageHeader({ title: 'Meine Ausrüstung', back: '#/mehr/geraete', backLabel: 'Zurück zu Geräte und Bänder' })}
+      <p>Was du abhakst, verändert deinen Plan: bessere Varianten, Rudern zum Aufwärmen und als eigene Einheit, passende Aufbau-Anleitungen.</p>
+      ${lastChange ? html`<div class="tip" role="status" data-eq-change>
+        <strong>${lastChange.label}.</strong>
+        ${(lastChange.removedFirst ? ['removed', 'added'] : ['added', 'removed']).map((k) => lastChange[k].length ? html` ${k === 'added' ? 'Neu in deinem Plan' : 'Entfernt'}: ${lastChange[k].join(', ')}.` : '')}
+        ${!lastChange.added.length && !lastChange.removed.length ? 'An deinem aktuellen Plan ändert sich dadurch nichts.' : ''} <a href="#/plan">Zum Plan</a>
       </div>` : ''}
-
-      <h2 class="section-title">Das hast du</h2>
-      <section class="card pv-eq-toggles" aria-label="Ausrüstung abhaken">
-        ${OPTIONAL_EQUIPMENT.map((e) => {
-          const on = owned.has(e.id);
-          return html`<label class="pv-toggle-row${on ? '' : ' is-off'}">
-            <span class="pv-eq-icon" aria-hidden="true">${e.icon}</span>
-            <span class="pv-toggle-row__body"><span class="pv-toggle-row__name">${e.label}</span>
-            <span class="pv-toggle-row__meta">${e.hint}</span></span>
-            <input type="checkbox" class="switch" data-own-eq="${e.id}" ${on ? 'checked' : ''} aria-label="${e.label} vorhanden">
-          </label>`;
-        })}
-      </section>
-
+      <div class="cols"><div>
+      <h2 class="section-title"><span class="grow">Das hast du</span><span class="muted"><span data-owned-count>${owned.size}</span> von ${OPTIONAL_EQUIPMENT.length}</span></h2>
+      <div aria-label="Ausrüstung abhaken" role="group">
+        ${OPTIONAL_EQUIPMENT.map((e) => html`<label class="set-row"><span class="grow">${e.label}<span class="row-link__sub">${e.hint}</span></span>
+            <input type="checkbox" class="switch" data-own-eq="${e.id}" ${owned.has(e.id) ? 'checked' : ''} aria-label="${e.label} vorhanden"></label>`)}
+      </div>
       <h2 class="section-title">Immer dabei</h2>
-      <section class="card">
-        <div class="chip-row mb-4">${BASE_EQUIPMENT.filter((id) => id !== 'none' && id !== 'theraband' && id !== 'loop').map((id) => html`<span class="chip chip--sm">${EQUIPMENT_INFO[id].icon} ${EQUIPMENT_INFO[id].label}</span>`)}</div>
-        ${[['theraband', 'TheraBand'], ['loop', 'Loop-Bänder']].map(([k, t]) => bandList(k).length ? html`
-          <p class="field__label mb-2">${t} <span class="muted text-xs">leicht → schwer</span></p>
-          <div class="chip-row mb-4">${bandList(k).map((b) => html`<span class="chip chip--band" style="--band:${b.color}"><i class="chip__swatch"></i>${b.label}</span>`)}</div>` : '')}
-        <p class="text-sm muted mb-0">Damit läuft der ganze Grundplan.</p><a class="tap-link pv-tap-left" href="#/mehr">Reihenfolge der Bänder ${raw(ICON.right)}</a>
-      </section>
-
+      <p>${BASE_EQUIPMENT.filter((id) => id !== 'none' && id !== 'theraband' && id !== 'loop').map((id) => EQUIPMENT_INFO[id].label).join(', ')}. ${[['theraband', 'TheraBand'], ['loop', 'Loop-Bänder']].map(([k, t]) => (bandList(k).length ? `${t}: ${bandList(k).map((b) => b.label).join(', ')}. ` : '')).join('')}Damit läuft der ganze Grundplan.</p>
+      <a class="row-link" href="#/mehr/geraete"><span class="grow">Reihenfolge der Bänder</span>${raw(ICON.chev)}</a>
+      </div><div>
       ${missing.length ? html`
-        <h2 class="section-title">Einkaufsideen <span class="count">noch offen</span></h2>
+        <h2 class="section-title">Einkaufsideen</h2>
+        <p>Offen: ${euro(openSum)}, davon wichtig: ${euro(mussSum)}.</p>
         ${groups.map((g) => html`
-          <h3 class="section-title pv-eq-group">${PRIORITY_LABEL[g.priority]} <span class="num">${euro(budgetSum(g.items))}</span></h3>
-          <p class="text-sm muted" style="margin-top:calc(-1 * var(--s-2))">${PRIORITY_INFO[g.priority].text}</p>
+          <h3 class="mt-4">${PRIORITY_LABEL[g.priority]}, ${euro(budgetSum(g.items))}</h3><p class="muted">${PRIORITY_INFO[g.priority].text}</p>
           ${g.items.map((it) => {
             const range = parsePriceRange(it.priceEur);
             const extra = range && String(it.priceEur).replace(/\s/g, '') !== `${range[0]}–${range[1]}` && String(it.priceEur).trim() !== String(range[0]);
-            const ids = itemEquipment(it);
-            return html`<section class="card pv-eq">
-              <div class="pv-eq__head">
-                <span class="pv-eq-icon" aria-hidden="true">${EQUIPMENT_INFO[ids[0]]?.icon ?? '🛒'}</span>
-                <div class="grow"><h3 class="card__title">${it.name ?? it.label ?? it.id}</h3></div>
-                ${range ? html`<span class="pv-eq__price">${euro(range)}${extra ? html`<small>${it.priceEur} €</small>` : ''}</span>` : ''}
-              </div>
-              ${!open.has(it.id) ? html`${it.why || it.description ? html`<p class="pv-eq__why pv-eq__why--short">${it.why ?? it.description}</p>` : ''}
-                <button class="btn btn--ghost btn--sm" data-more="${it.id}">Mehr dazu</button>` : html`
-                ${it.why || it.description ? html`<p class="pv-eq__why">${it.why ?? it.description}</p>` : ''}
-                ${(it.enables || []).length ? html`<div><p class="eyebrow mb-2">Damit möglich</p><div class="chip-row">${it.enables.map((x) => html`<span class="chip chip--sm chip--accent">${x}</span>`)}</div></div>` : ''}
-                ${it.tips ? html`<details class="disclosure mt-2 mb-0"><summary>Kauftipps</summary><p class="text-sm">${it.tips}</p></details>` : ''}`}
-              ${ids.length ? html`<button class="btn btn--soft btn--sm mt-2" data-own-item="${it.id}">${raw(ICON.check)} Hab ich</button>` : ''}
-            </section>`;
-          })}`)}` : html`<div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">🎉</span><p class="text-sm">Alles aus der Einkaufsliste ist abgehakt.</p></div>`}
-
-      ${ownedItems.length ? html`<p class="text-sm muted">Abgehakt aus der Liste: ${ownedItems.map((it) => it.name ?? it.id).join(' · ')}</p>` : ''}
-      ${content.equipment?.note ? html`<details class="disclosure"><summary>Hinweise zur Einkaufsliste</summary><p class="text-sm muted">${content.equipment.note}</p></details>` : ''}
-      ${content.equipment?.updated ? html`<p class="pv-version">Preise Stand ${content.equipment.updated} · Richtwerte, keine Werbung</p>` : ''}
+            return html`<details class="fold" data-buy="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><span class="grow"><span class="unit__name">${it.name ?? it.label ?? it.id}</span>${range ? html`<span class="row-link__sub">${extra ? `${it.priceEur} €` : euro(range)}</span>` : ''}</span></summary>
+              ${it.why || it.description ? html`<p>${it.why ?? it.description}</p>` : ''}
+              ${(it.enables || []).length ? html`<p>Damit möglich: ${it.enables.join(', ')}.</p>` : ''}
+              ${it.tips ? html`<p class="muted">Kauftipp: ${it.tips}</p>` : ''}
+              ${itemEquipment(it).length ? html`<button type="button" class="btn btn--outline mb-4" data-own-item="${it.id}">Hab ich</button>` : ''}
+            </details>`;
+          })}`)}` : html`<p>Alles aus der Einkaufsliste ist abgehakt.</p>`}
+      ${ownedItems.length ? html`<p class="field__hint mt-4">Abgehakt aus der Liste: ${ownedItems.map((it) => it.name ?? it.id).join(', ')}</p>` : ''}
+      ${content.equipment?.note ? html`<p class="field__hint">${content.equipment.note}</p>` : ''}
+      ${content.equipment?.updated ? html`<p class="field__hint">Preise Stand ${content.equipment.updated}, Richtwerte, keine Werbung.</p>` : ''}
+      </div></div>
     `);
   };
 
@@ -164,8 +130,6 @@ export function render(root, { content, store }) {
   };
 
   const onClick = (e) => {
-    const more = e.target.closest('[data-more]');
-    if (more) { open.add(more.dataset.more); draw(); return; }
     const b = e.target.closest('[data-own-item]');
     if (!b) return;
     const it = items.find((x) => x.id === b.dataset.ownItem);
@@ -174,8 +138,10 @@ export function render(root, { content, store }) {
   };
 
   draw();
+  const onToggle = (e) => { const id = e.target.dataset?.buy; if (id) { if (e.target.open) open.add(id); else open.delete(id); } };
+  root.addEventListener('toggle', onToggle, true);
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   const unsub = store.subscribe(draw);
-  return () => { unsub(); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); };
+  return () => { unsub(); root.removeEventListener('toggle', onToggle, true); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); };
 }

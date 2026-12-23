@@ -43,55 +43,31 @@ export function render(root, { store, content, navigate }) {
     const templates = [...pw.rotation, ...(pw.short ? [pw.short] : [])];
 
     paint(root, html`
-      ${pageHeader({
-        title: 'Eigene Workouts', eyebrow: list.length ? `${list.length} ${list.length === 1 ? 'Workout' : 'Workouts'}` : 'Dein Training, deine Auswahl', back: '#/plan', backLabel: 'Zurück zum Plan',
-        actions: list.length ? html`<a class="btn btn--primary btn--sm" href="#/eigene/neu">${raw(ICON.plus)} Neu</a>` : '',
-      })}
-
-      ${list.length ? '' : html`<section class="card"><div class="empty">
-        <div class="empty__art"><svg viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="46" rx="6"/><path d="M22 24h20M22 34h20M22 44h12"/><circle cx="48" cy="48" r="10" fill="var(--surface)"/><path d="M48 43v10M43 48h10"/></svg></div>
-        <h3 class="empty__title">Noch kein eigenes Workout</h3>
-        <p class="empty__text">Stell dir deine Lieblingsübungen zusammen – z. B. eine Knie-Runde für zwischendurch. Die App schätzt die Dauer und achtet auf deinen 30-Minuten-Rahmen.</p>
-        <a class="btn btn--primary" href="#/eigene/neu">${raw(ICON.plus)} Erstes Workout bauen</a>
-      </div></section>`}
-
+      ${pageHeader({ title: 'Eigene Workouts', back: '#/plan', backLabel: 'Zurück zum Plan' })}
+      ${list.length ? '' : html`<p class="hd-why">Stell dir deine Lieblingsübungen zusammen, zum Beispiel eine Knie-Runde für zwischendurch. Die App schätzt die Dauer und achtet auf deinen 30-Minuten-Rahmen.</p>`}
+      <a class="btn btn--strong btn--block mt-4" href="#/eigene/neu">${raw(ICON.plus)} ${list.length ? 'Neues Workout' : 'Erstes Workout bauen'}</a>
+      <div class="cw-list">
       ${list.map((cw) => {
         const sum = customSummary(cw, content, state, settings);
         const used = usage(sessions, cw.id);
         const changed = isoDay(cw.updatedAt);
-        return html`<article class="card v2-cw-card" data-cw="${cw.id}">
-          <div class="card__header mb-0">
-            <div class="grow"><h2 class="card__title truncate">${cw.name}</h2>
-              <p class="card__sub">${changed ? `Geändert ${shortDate(changed)}` : ''}${used ? ` · ${used}× trainiert` : ' · noch nicht trainiert'}</p></div>
-          </div>
-          <div class="v2-cw-meta">
-            <span class="chip chip--sm">${raw(ICON.list)} <span class="num">${sum.count}</span> ${sum.count === 1 ? 'Übung' : 'Übungen'}</span>
-            <span class="chip chip--sm ${sum.over ? 'v2-chip--warn' : 'chip--green'}">${raw(ICON.clock)} ca. <span class="num">${fmtMinutes(sum.minutes)}</span></span>
-            ${sum.split.knee ? html`<span class="chip chip--sm chip--knee">Knie ${sum.split.knee}</span>` : ''}
-            ${sum.split.archery ? html`<span class="chip chip--sm chip--archery">Bogen ${sum.split.archery}</span>` : ''}
-          </div>
-          <div class="v2-split" aria-hidden="true">
-            ${['warmup', 'knee', 'archery', 'cooldown'].filter((k) => sum.split[k]).map((k) => html`<span class="${k === 'knee' ? 'is-knee' : k === 'archery' ? 'is-archery' : ''}" style="flex:${sum.split[k]}"></span>`)}
-          </div>
-          <a class="btn btn--primary btn--block mt-4" href="#/session?workout=${encodeURIComponent(cw.id)}">${raw(ICON.play)} Training starten</a>
-          <div class="v2-actions">
-            <a class="btn btn--soft btn--sm" href="#/eigene/${encodeURIComponent(cw.id)}" aria-label="${cw.name} bearbeiten">${raw(ICON2.edit)} Bearbeiten</a>
-            <button class="btn btn--outline btn--sm" data-dup="${cw.id}" aria-label="${cw.name} duplizieren">${raw(ICON2.copy)} Duplizieren</button>
-            <button class="btn btn--danger btn--sm btn--icon" data-del="${cw.id}" aria-label="${cw.name} löschen">${raw(ICON.trash)}</button>
+        const parts = [`${sum.count} ${sum.count === 1 ? 'Übung' : 'Übungen'}`, `etwa ${fmtMinutes(sum.minutes)}`, sum.split.knee ? `${sum.split.knee} Knie` : '', sum.split.archery ? `${sum.split.archery} Bogen` : ''].filter(Boolean).join(', ');
+        return html`<article class="cw" data-cw="${cw.id}">
+          <h2 class="cw__name">${cw.name}</h2>
+          <p class="mb-0">${parts}</p>
+          <p class="muted mb-0">${used ? `${used}-mal trainiert` : 'Noch nicht trainiert'}${changed ? `, geändert ${shortDate(changed)}` : ''}${sum.over ? '. Über 30 Minuten, beim Start werden Sätze gekürzt' : ''}</p>
+          <div class="btn-row cw__acts">
+            <a class="btn btn--strong" href="#/session?workout=${encodeURIComponent(cw.id)}">${raw(ICON.play)} Starten</a>
+            <a class="btn btn--outline" href="#/eigene/${encodeURIComponent(cw.id)}" aria-label="${cw.name} bearbeiten">Bearbeiten</a>
+            <button type="button" class="btn btn--outline btn--icon" data-dup="${cw.id}" aria-label="${cw.name} duplizieren">${raw(ICON2.copy)}</button>
+            <button type="button" class="btn btn--outline btn--icon" data-del="${cw.id}" aria-label="${cw.name} löschen">${raw(ICON.trash)}</button>
           </div>
         </article>`;
-      })}
-
-      ${list.length ? html`<a class="btn btn--outline btn--block mb-4" href="#/eigene/neu">${raw(ICON.plus)} Neues Workout</a>` : ''}
-
-      ${templates.length ? html`<h2 class="section-title">Aus Vorlage kopieren</h2>
-        <p class="text-sm muted mt-0">Starte mit einem Plan-Workout der aktuellen Phase und passe es an.</p>
-        <div class="v2-tpl mb-4">
-          ${templates.map((w) => html`<button data-tpl="${w.id}"><strong>${w.name}</strong><span>${workoutSplit(w).total} Übungen · ca. ${fmtMinutes(estimateWorkoutMinutes(w, content, state, settings))}</span></button>`)}
-        </div>` : ''}
-
-      <div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">🦵</span>
-        <div><p class="strong">Gut zu wissen</p><p class="text-sm">Auch eigene Workouts nutzen Ampel, Stufen und Pausen wie gewohnt. Rudern startest du als eigene Rudereinheit auf „Heute“.</p></div></div>
+      })}</div>
+      ${templates.length ? html`<h2 class="section-title">Aus dem Plan kopieren</h2>
+        <p>Nimm eine Einheit der aktuellen Phase und passe sie an.</p>
+        <ul class="rows">${templates.map((w) => html`<li><button type="button" class="row-link" data-tpl="${w.id}"><span class="grow"><span class="row-link__title">${w.name}</span><span class="row-link__sub">${workoutSplit(w).total} Übungen, etwa ${fmtMinutes(estimateWorkoutMinutes(w, content, state, settings))}</span></span>${raw(ICON2.copy)}</button></li>`)}</ul>` : ''}
+      <p class="field__hint mt-4">Auch eigene Workouts nutzen Ampel, Stufen und Pausen. Rudern startest du als eigene Einheit auf „Heute“.</p>
     `);
   };
 

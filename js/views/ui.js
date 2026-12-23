@@ -580,6 +580,7 @@ export function openSheet(content, { onClose, label = '' } = {}) {
     if (e.target === dlg || e.target.closest('[data-close]')) dlg.close();
   });
   showLayer(dlg, onClose);
+  dlg.scrollTop = 0; // the browser scrolls to the first button otherwise
   return dlg;
 }
 

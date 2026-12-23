@@ -4251,7 +4251,7 @@
     },
     {
       "id": "band-draw-hold",
-      "name": "Auszug & Halten mit Band (SPT)",
+      "name": "Auszug & Halten mit Band",
       "description": "Band wie den Bogen ausziehen und im Anker halten – spezifisches Haltetraining für den Compound-Schuss.",
       "short": "Band wie den Bogen ausziehen und im Anker halten – Haltetraining für den Compound-Schuss.",
       "setup": "Stell dich im Schießstand hin: hüftbreit, beide Beine gleich belastet, Knie weich. Die linke Hand (Bogenhand) hält das Band auf Schulterhöhe, die rechte greift wie mit dem Release. Nimm ein Band, dessen Zug im Anker etwa deinem Haltegewicht entspricht.",
@@ -4485,7 +4485,7 @@
       "side": "left",
       "instructions": [
         "Wie beim normalen Bandauszug, aber gespiegelt: rechte Hand hält, linke zieht.",
-        "Leichteres Band als beim SPT wählen – ca. 50–60 % des Umfangs.",
+        "Leichteres Band als beim Halten im Auszug wählen – ca. 50–60 % des Umfangs.",
         "In einen gespiegelten Anker ziehen, Rückenspannung links spüren, halten.",
         "Kontrolliert zurückführen, Band nie schnappen lassen."
       ],
@@ -5047,7 +5047,7 @@
       "type": "reps",
       "side": "right",
       "instructions": [
-        "Wie beim SPT in den Anker ziehen, Visier-Moment kurz halten (2 s).",
+        "Wie beim Halten im Auszug in den Anker ziehen, Visier-Moment kurz halten (2 s).",
         "Expansion: Zugschulterblatt langsam weiter zur Wirbelsäule, 3–5 s – Gefühl wie beim Durchziehen durch den Klicker/Release.",
         "Lösen nur andeuten: Zughand bleibt am Band, Ellbogen folgt 2–3 cm nach hinten (Nachhalten).",
         "Band kontrolliert zurückführen. Niemals loslassen oder schnappen lassen."
@@ -5259,7 +5259,7 @@
       "type": "hold",
       "side": "both",
       "instructions": [
-        "Band wie beim SPT wählen (Zug ≈ Haltegewicht). Eine Passe = 6 Pfeile.",
+        "Band wie beim Halten im Auszug wählen (Zug ≈ Haltegewicht). Eine Passe = 6 Pfeile.",
         "Pro Pfeil: ausziehen, ankern, 10 s zielen und halten, kontrolliert zurück.",
         "20 s Pause zwischen den Pfeilen, 2 min Pause zwischen den Passen.",
         "Jede Wiederholung wie einen echten Schuss mit voller Routine durchgehen."

@@ -975,22 +975,22 @@ export function recCardsHtml(session, content) {
   const list = visibleRecommendations(session);
   if (!list.length) {
     const holds = (session?.recommendations || []).filter((r) => r.action === 'hold').length;
-    return html`<section class="card card--tight"><p class="mb-0"><strong>Alles bleibt, wie es ist.</strong> <span class="muted">${holds ? `${holds} ${holds === 1 ? 'Übung' : 'Übungen'}: Stufe halten – Qualität sammeln.` : 'Keine Änderung nötig.'}</span></p></section>`;
+    return html`<section><p class="mb-0"><strong>Alles bleibt, wie es ist.</strong> <span class="muted">${holds ? `${holds} ${holds === 1 ? 'Übung' : 'Übungen'}: Stufe halten.` : 'Keine Änderung nötig.'}</span></p></section>`;
   }
   return html`${list.map(({ rec, index }) => {
     const t = recText(rec, content);
     const consult = rec.action === 'consult';
-    const cls = consult ? 'rec--consult stop-card' : t.icon === 'regress' ? 'rec--regress' : '';
+    const cls = consult ? 'rec--consult stop-card' : rec.action === 'regress' || rec.action === 'reduce' ? 'rec--regress' : '';
     const status = rec.status === 'pending'
       ? (consult
         ? html`<div class="btn-row"><button type="button" class="btn btn--primary" data-act="rec-accept" data-i="${index}">Verstanden</button></div>`
         : html`<div class="btn-row"><button type="button" class="btn btn--outline" data-act="rec-dismiss" data-i="${index}">Ablehnen</button><button type="button" class="btn btn--primary" data-act="rec-accept" data-i="${index}">Annehmen</button></div>`)
-      : html`<p class="ses-rec-status mb-0 ${rec.status === 'accepted' ? 'is-accepted' : ''}">${rec.status === 'accepted' ? (consult ? '✓ Zur Kenntnis genommen' : '✓ Übernommen') : 'Abgelehnt – Stufe bleibt'}</p>`;
+      : html`<p class="ses-rec-status mb-0 ${rec.status === 'accepted' ? 'is-accepted' : ''}">${rec.status === 'accepted' ? (consult ? 'Zur Kenntnis genommen' : 'Übernommen') : 'Abgelehnt, die Stufe bleibt'}</p>`;
     return html`<section class="card rec ${cls}" data-rec="${index}">
       <div class="rec__head"><span class="rec__arrow">${raw(consult ? CONSULT_ICON : ARROW)}</span>
         <div><div class="rec__title">${t.title}${t.levels ? html`: <span class="rec__levels">${t.levels}</span>` : ''}</div>
         <div class="rec__reason">${rec.reason}</div></div></div>
-      ${consult ? html`<p class="ses-consult mb-0">Bitte Knie-Training pausieren und ärztlich bzw. physiotherapeutisch abklären lassen. Oberkörper-Training ist weiterhin möglich – du entscheidest.</p>` : ''}
+      ${consult ? html`<p class="ses-consult mb-0">Bitte Knie-Training pausieren und ärztlich bzw. physiotherapeutisch abklären lassen. Oberkörper-Training ist weiterhin möglich, du entscheidest.</p>` : ''}
       ${status}
     </section>`;
   })}`;

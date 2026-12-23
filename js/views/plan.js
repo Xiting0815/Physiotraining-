@@ -168,7 +168,7 @@ export function render(root, { store, content, navigate }) {
       const secs = kind === 'cardio' ? ['warmup', 'cardio', 'cooldown'] : ['warmup', 'knee', 'archery', 'cooldown'];
       const groups = secs.map((sec) => ({ sec, items: items.filter((i) => i.section === sec) })).filter((g) => g.items.length);
       const blockTitle = (sec) => (['knee', 'archery', 'cardio'].includes(sec) ? w.blocks.find((x) => x.id === sec)?.title ?? BLOCK_LONG[sec] : BLOCK_LONG[sec]);
-      const lbl = kind === 'cardio' ? cardioMainLabel(w, content, state) : '';
+      const lbl = kind === 'cardio' ? String(cardioMainLabel(w, content, state) ?? '').replace(/\s*·\s*RPE .*$/, '') : '';
       const sub = kind === 'cardio' ? `${fmtMinutes(minutes(w))}${lbl ? `, ${lbl}` : ''}`
         : kind === 'relief' ? `${fmtMinutes(minutes(w))}, sanft und jederzeit`
           : kind === 'balance' ? `${fmtMinutes(minutes(w))}, ${split.knee} Balance-Übungen`

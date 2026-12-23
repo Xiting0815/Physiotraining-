@@ -42,7 +42,7 @@ export function newDeviceId() {
 export function parseRemote(json) {
   const { data, meta } = splitEnvelope(json);
   if (Number.isInteger(data.schemaVersion) && data.schemaVersion > SCHEMA_VERSION) {
-    throw new SyncError('Ein anderes Gerät nutzt eine neuere App-Version. Bitte die App aktualisieren (Mehr → neu laden).', 'newer');
+    throw new SyncError('Ein anderes Gerät nutzt eine neuere App-Version. Bitte die App schließen und neu öffnen, dann aktualisiert sie sich.', 'newer');
   }
   const v = validateBackup(data);
   if (!v.ok) throw new SyncError(`Die Sync-Datei in Google Drive ist beschädigt (${v.errors[0]}).`, 'format');

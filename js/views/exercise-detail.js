@@ -1,18 +1,19 @@
-// Übung (detail) – see docs/SPEC.md §3.5.
+// Exercise detail (SPEC §23.8).
 import { html, raw, render as paint } from '../render.js';
 import { levelOf } from '../logic/progression.js';
 import { equipmentNeeds, missingEquipment, upgradeRules, fallbackRules } from '../logic/equipment.js';
 import { dayOf } from '../logic/stats.js';
 import { shoulderProtect, isShoulderExercise, SHOULDER_NOTE, DRAW_NOTE } from '../logic/shoulder.js';
 import { shortFor, stepsFor, feelFor, setupFor } from '../logic/exercise-text.js';
+import { shapeSvg } from '../components/shapes.js';
 import { lineChart } from '../components/charts.js';
 import { rowingPhases, INTENSITY_LABELS } from '../logic/cardio.js';
 import {
-  ICON, SIDE_LABEL, applyFontScale, pageHeader, doseText, bandChip,
+  ICON, SIDE_LABEL, applyFontScale, pageHeader, doseText,
   bandInfo, workoutItems, shortDate, confirmDialog, toast,
   safeData, fmtDuration
 } from './ui.js';
-import { availability, availabilityChip, blockLabel, equipLabel, fmtClock } from './v2-shared.js';
+import { availability, blockLabel, equipLabel, fmtClock } from './v2-shared.js';
 
 /**
  * Rowing level preview: timer phases (from cardio.rowingPhases) + totals.
@@ -66,6 +67,7 @@ export function exerciseHistory(sessions, ex) {
   return out;
 }
 
+const plainLabel = (t) => String(t ?? '').replace(/^Stufe \d+\s*·\s*/, '').replace(/\s*·\s*RPE .*$/, '');
 const squash = (t) => String(t ?? '').replace(/\s+/g, '').toLowerCase();
 const sameText = (label, dose) => !!dose && squash(label).includes(squash(dose));
 
@@ -81,8 +83,7 @@ export function render(root, { store, content, params, query }) {
   const back = query.from === 'plan' ? '#/plan' : query.from === 'verlauf' ? '#/verlauf' : '#/uebungen';
   if (!ex) {
     paint(root, html`${pageHeader({ title: 'Übung nicht gefunden', back })}
-      <section class="card"><div class="empty"><h3 class="empty__title">Diese Übung gibt es nicht (mehr).</h3>
-      <a class="btn btn--primary" href="#/uebungen">Zur Übersicht</a></div></section>`);
+      <p>Diese Übung gibt es nicht (mehr).</p><a class="btn btn--strong" href="#/uebungen">Alle Übungen</a>`);
     return undefined;
   }
   document.title = `${ex.name} · Physio`;
@@ -90,7 +91,6 @@ export function render(root, { store, content, params, query }) {
   const baseIds = new Set([ex.id, ...[...upgradeRules(content.exercises)].filter(([, rules]) => rules.some((r) => r.exerciseId === ex.id)).map(([from]) => from)]);
   const usedIn = content.workouts.filter((w) => workoutItems(w).some((it) => baseIds.has(it.exerciseId)) && (ex.postOpAllowed !== false || content.phases.find((p) => p.id === w.phaseId)?.kind !== 'postop' || baseIds.size === 1));
   const exById = (id) => content.exercises.find((e) => e.id === id);
-  const blockCls = ex.block === 'archery' || ex.block === 'cardio' ? 'archery' : ex.block === 'knee' ? 'knee' : '';
   const cardio = ex.block === 'cardio';
 
   const draw = () => {
@@ -102,7 +102,7 @@ export function render(root, { store, content, params, query }) {
     const hist = exerciseHistory(data.sessions, ex).map((h) => (ex.block === 'cardio' ? { ...h, value: Math.round(h.seconds / 60) } : h));
     const best = hist.reduce((a, h) => Math.max(a, h.value), 0);
     const unit = ex.block === 'cardio' ? 'min' : ex.type === 'hold' ? 's' : ex.type === 'timed' ? 's' : 'Wdh.';
-    const metricName = ex.block === 'cardio' ? 'Minuten gerudert' : ex.type === 'hold' ? 'Längster Hold' : ex.type === 'timed' ? 'Sekunden gesamt' : 'Wiederholungen gesamt';
+    const metricName = ex.block === 'cardio' ? 'Minuten gerudert' : ex.type === 'hold' ? 'längstes Halten' : ex.type === 'timed' ? 'Sekunden insgesamt' : 'Wiederholungen insgesamt';
     const regress = ex.regressTo ? exById(ex.regressTo) : null;
     const progress = ex.progressTo ? exById(ex.progressTo) : null;
     const band = bandInfo(settings, lvl.band);
@@ -119,136 +119,77 @@ export function render(root, { store, content, params, query }) {
     const setupList = setupFor(ex, settings, { level: li });
     const variants = (upgradeRules(content.exercises).get(ex.id) || []).map((r) => ({ ex: exById(r.exerciseId), owned: missingEquipment(exById(r.exerciseId), settings).length === 0 })).filter((v) => v.ex);
 
+    const note = (title, text, kind = '') => html`<div class="exnote${kind ? ` is-${kind}` : ''}">${kind ? html`<span aria-hidden="true">${raw(shapeSvg(kind, 24))}</span>` : ''}<div><h3>${title}</h3><p>${text}</p></div></div>`;
+    const dose = cardio ? [[Math.round(rp.totalSec / 60), 'Minuten'], lvl.targetSpm && [`${lvl.targetSpm[0]}–${lvl.targetSpm[1]}`, 'Schläge pro Minute'], lvl.targetRpe && [`${lvl.targetRpe[0]}–${lvl.targetRpe[1]}`, 'Anstrengung von 10']]
+      : [[lvl.sets, lvl.sets === 1 ? 'Satz' : 'Sätze'], lvl.reps != null && [lvl.reps, `Wiederholungen${ex.side === 'perSide' ? ' pro Seite' : ''}`], lvl.hold && [`${lvl.hold} s`, 'halten'], lvl.seconds && [`${lvl.seconds} s`, 'Dauer'],
+        [`${Number.isFinite(settings.restDefault) && lvl.rest !== 0 ? settings.restDefault : (lvl.rest ?? 0)} s`, 'Pause']];
+    const levelSub = (l, i) => (cardio ? [fmtDuration(rowingLevelPreview(ex, i, content).totalSec), INTENSITY_LABELS[l.intensity], l.targetSpm && `${l.targetSpm[0]}–${l.targetSpm[1]} Schläge pro Minute`, l.targetRpe && `Anstrengung ${l.targetRpe[0]}–${l.targetRpe[1]}`]
+      : [sameText(l.label, doseText(ex, l)) ? '' : doseText(ex, l), l.tempo && `Tempo ${l.tempo}`, l.band && bandInfo(settings, l.band)?.label]).filter(Boolean).join(', ');
+    const tags = [blockLabel(ex.block), ex.side && ex.side !== 'both' ? SIDE_LABEL[ex.side] ?? ex.side : '', av.kind === 'ok' ? '' : av.text].filter(Boolean).join(', ');
+
     paint(root, html`
-      ${pageHeader({ title: ex.name, eyebrow: `${blockLabel(ex.block)} · ${ex.category ?? ''}`, back })}
+      ${pageHeader({ title: ex.name, sub: tags, back })}
+      <div class="cols"><div>
+      <div class="ex-stage"><pt-figure exercise-id="${ex.id}" level="${li}" ${lvl.tempo ? html`tempo="${lvl.tempo}"` : ''} aria-label="Animation: ${ex.name}"></pt-figure></div>
+      <dl class="exdose" aria-label="Deine Dosis">${dose.filter(Boolean).map(([v, l]) => html`<div><dt>${l}</dt><dd>${v}</dd></div>`)}</dl>
+      <p class="muted">Stufe ${li + 1} von ${ex.levels.length}${band ? html`, <i class="tr-swatch" style="--band:${band.color}"></i> ${band.label}` : ''}${lvl.tempo ? `, Tempo ${lvl.tempo}` : ''}</p>
+      ${cardio ? html`<p>${rowingLevelText(ex, lvl)}</p>${rowPhasesBar(rp)}` : ''}
 
-      <div class="pv-figure-stage">
-        <pt-figure exercise-id="${ex.id}" level="${li}" ${lvl.tempo ? html`tempo="${lvl.tempo}"` : ''} aria-label="Animation: ${ex.name}"></pt-figure>
-        <div class="chip-row">
-          <span class="chip chip--sm ${blockCls ? `chip--${blockCls}` : ''}">${blockLabel(ex.block)}</span>
-          ${ex.side && ex.side !== 'both' ? html`<span class="chip chip--sm">${SIDE_LABEL[ex.side] ?? ex.side}</span>` : ''}
-          ${availabilityChip(av)}
-        </div>
-      </div>
-
-      ${shortFor(ex, li) ? html`<p class="text-lg" data-short>${shortFor(ex, li)}</p>` : ''}
-
-      <section class="card" data-howto>
-        <h2 class="card__title mb-4">So geht's</h2>
-        ${setupList.length ? html`<p class="eyebrow mb-2">Ausgangsposition</p>
-        <ul class="pv-bullets text-sm mb-4" data-setup>${setupList.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
-        <p class="eyebrow mb-2">Ablauf</p>
+      ${shortFor(ex, li) ? html`<p class="ex-short" data-short>${shortFor(ex, li)}</p>` : ''}
+      <section class="sect" data-howto>
+        ${setupList.length ? html`<h2 class="section-title">Ausgangsposition</h2>
+        <ul class="bullets" data-setup>${setupList.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
+        <h2 class="section-title">Ablauf</h2>
         <ol class="steps" data-steps>${stepsFor(ex, li).map((x) => html`<li>${x}</li>`)}</ol>
-        ${feelFor(ex) ? html`<p class="mt-4 mb-0" data-feel>🎯 ${feelFor(ex)}</p>` : ''}
-        ${ex.description && ex.description !== shortFor(ex, li) ? html`<p class="text-sm muted mt-4 mb-0">${ex.description}</p>` : ''}
+        ${feelFor(ex) ? html`<p class="tip" data-feel>${feelFor(ex)}</p>` : ''}
+        ${ex.description && ex.description !== shortFor(ex, li) ? html`<p class="muted">${ex.description}</p>` : ''}
       </section>
+      ${(ex.cues || []).length ? html`<section class="sect"><h2 class="section-title">Darauf achten</h2><ul class="bullets">${ex.cues.map((c) => html`<li>${c}</li>`)}</ul></section>` : ''}
+      ${(ex.mistakes || []).length ? html`<section class="sect"><h2 class="section-title">Typische Fehler</h2><ul class="bullets">${ex.mistakes.map((c) => html`<li>${c}</li>`)}</ul></section>` : ''}
+      </div><div>
 
-      <section class="card">
-        <div class="card__header">
-          <div><p class="eyebrow">Deine aktuelle Dosis</p><h2 class="card__title">Stufe <span class="num">${li + 1}</span> von <span class="num">${ex.levels.length}</span></h2></div>
-          ${band ? bandChip(settings, lvl.band, { sm: false }) : ''}
-        </div>
-        ${cardio ? html`<div class="dose">
-          <div class="dose__item"><span class="dose__value">${Math.round(rp.totalSec / 60)}<small>min</small></span><span class="dose__label">Dauer</span></div>
-          ${lvl.targetSpm ? html`<div class="dose__item"><span class="dose__value">${lvl.targetSpm[0]}–${lvl.targetSpm[1]}</span><span class="dose__label">Schläge/Min</span></div>` : ''}
-          ${lvl.targetRpe ? html`<div class="dose__item"><span class="dose__value">${lvl.targetRpe[0]}–${lvl.targetRpe[1]}</span><span class="dose__label">RPE</span></div>` : ''}
-        </div>
-        <p class="text-sm mt-0">${rowingLevelText(ex, lvl)}</p>
-        ${rowPhasesBar(rp)}` : html`<div class="dose">
-          <div class="dose__item"><span class="dose__value">${lvl.sets}</span><span class="dose__label">Sätze</span></div>
-          ${lvl.reps != null ? html`<div class="dose__item"><span class="dose__value">${lvl.reps}</span><span class="dose__label">Wdh.${ex.side === 'perSide' ? ' / Seite' : ''}</span></div>` : ''}
-          ${lvl.hold ? html`<div class="dose__item"><span class="dose__value">${lvl.hold}<small>s</small></span><span class="dose__label">Halten</span></div>` : ''}
-          ${lvl.seconds ? html`<div class="dose__item"><span class="dose__value">${lvl.seconds}<small>s</small></span><span class="dose__label">Dauer</span></div>` : ''}
-          <div class="dose__item"><span class="dose__value">${Number.isFinite(settings.restDefault) && lvl.rest !== 0 ? settings.restDefault : (lvl.rest ?? 0)}<small>s</small></span><span class="dose__label">Pause</span></div>
-        </div>`}
-        <div class="chip-row">
-          ${lvl.tempo ? html`<span class="chip chip--outline chip--sm">Tempo ${lvl.tempo}</span>` : ''}
-          ${cardio && lvl.intensity ? html`<span class="chip chip--sm chip--archery">Intensität: ${INTENSITY_LABELS[lvl.intensity] ?? lvl.intensity}</span>` : ''}
-        </div>
-      </section>
+      ${ex.kneeNote ? note('Fürs Knie', ex.kneeNote) : ''}
+      ${shoulderProtect(settings) && (isShoulderExercise(ex) || ex.archeryDraw) ? html`<div data-shoulder-note>${note('Für die Schulter', ex.archeryDraw ? DRAW_NOTE : SHOULDER_NOTE)}</div>` : ''}
+      ${ex.postOpNote ? note('Nach der OP', ex.postOpNote, postop ? 'warn' : '') : ''}
+      ${ex.postOpAllowed === false ? note(av.kind === 'enabled' ? 'Nach der OP für dich freigegeben' : postop ? 'In der Entlastungsphase gesperrt' : 'Nach der OP pausiert',
+        cardio ? 'Rudern ist in den 6 Wochen ohne Belastung (Krücken) nicht vorgesehen. Bis zum OP-Tag darfst du rudern, die Ampel gilt.' : av.kind === 'enabled' ? 'Du hast die Übung freigegeben. Nur so, wie dein Team es erlaubt.' : 'In der Entlastungsphase nach der OP wird die Übung übersprungen, außer dein Arzt oder deine Physio erlaubt sie ausdrücklich.',
+        av.kind === 'enabled' ? 'warn' : postop ? 'stop' : '') : ''}
 
-      ${needs.length ? html`<section class="card card--tight pv-needs" aria-label="Benötigte Ausrüstung">
-        <p class="eyebrow mb-2">Benötigt</p>
-        <div class="chip-row">${needs.map((n) => html`<span class="chip chip--sm ${n.owned ? (n.optional ? 'chip--green' : '') : n.optional ? 'chip--outline' : 'chip--outline pv-need--missing'}" title="${n.owned ? 'vorhanden' : n.optional ? 'optional' : 'fehlt'}">${n.icon} ${n.label}${n.owned ? (n.base ? '' : ' ✓') : n.optional ? ' (optional)' : ' – fehlt'}</span>`)}</div>
-        ${missing.length ? html`<p class="text-sm mt-2 mb-0">${fallback ? html`Ohne ${missing.map(equipLabel).join(', ')} trainierst du im Plan stattdessen <a href="#/uebung/${encodeURIComponent(fallback.id)}">${fallback.name}</a>. ` : 'Ohne diese Ausrüstung wird die Übung im Plan übersprungen. '}<a href="#/ausruestung">In Meine Ausrüstung abhaken</a></p>` : ''}
-        ${variants.length ? html`<p class="text-sm mt-2 mb-0">Mit ${variants.map((v) => html`<a href="#/uebung/${encodeURIComponent(v.ex.id)}">${v.ex.name}</a>`)} gibt es eine ${variants.some((v) => v.owned) ? 'Variante, die dein Plan bereits nutzt' : html`Variante – <a href="#/ausruestung">Ausrüstung abhaken</a>`}.</p>` : ''}
+      ${needs.length ? html`<section class="sect" aria-label="Benötigte Ausrüstung"><h2 class="section-title">Du brauchst</h2>
+        <ul class="facts">${needs.map((n) => html`<li class="${!n.owned && !n.optional ? 'is-missing' : ''}"><span class="grow">${n.label}</span><span class="muted">${n.owned ? (n.optional ? 'vorhanden, optional' : 'vorhanden') : n.optional ? 'optional' : 'fehlt'}</span></li>`)}</ul>
+        ${missing.length ? html`<p>${fallback ? html`Ohne ${missing.map(equipLabel).join(', ')} trainierst du im Plan stattdessen <a href="#/uebung/${encodeURIComponent(fallback.id)}">${fallback.name}</a>. ` : 'Ohne diese Ausrüstung wird die Übung im Plan übersprungen. '}<a href="#/ausruestung">Ausrüstung abhaken</a></p>` : ''}
+        ${variants.length ? html`<p>Mit ${variants.map((v, i) => html`${i ? ', ' : ''}<a href="#/uebung/${encodeURIComponent(v.ex.id)}">${v.ex.name}</a>`)} gibt es eine Variante${variants.some((v) => v.owned) ? ', die dein Plan bereits nutzt.' : html`. <a href="#/ausruestung">Ausrüstung abhaken</a>`}</p>` : ''}
       </section>` : ''}
 
-      ${ex.kneeNote ? html`<div class="pv-callout pv-callout--knee"><span class="pv-callout__icon" aria-hidden="true">🦵</span>
-        <div><p class="strong">Hinweis fürs Knie</p><p>${ex.kneeNote}</p></div></div>` : ''}
-
-      ${shoulderProtect(settings) && (isShoulderExercise(ex) || ex.archeryDraw) ? html`<div class="pv-callout" data-shoulder-note><span class="pv-callout__icon" aria-hidden="true">🛡️</span>
-        <div><p class="strong">Hinweis für die Schulter</p><p>${ex.archeryDraw ? DRAW_NOTE : SHOULDER_NOTE}</p></div></div>` : ''}
-
-      ${ex.postOpNote ? html`<div class="pv-callout ${postop ? 'pv-callout--warn' : ''}"><span class="pv-callout__icon" aria-hidden="true">🩼</span>
-        <div><p class="strong">Nach der OP</p><p>${ex.postOpNote}</p></div></div>` : ''}
-      ${ex.postOpAllowed === false ? html`<div class="pv-callout ${postop && av.kind === 'blocked' ? 'pv-callout--stop' : 'pv-callout--warn'}"><span class="pv-callout__icon" aria-hidden="true">${av.kind === 'enabled' ? '✅' : '⛔'}</span>
-        <div><p class="strong">${av.kind === 'enabled' ? 'Nach der OP für dich freigegeben' : postop ? 'In der Entlastungsphase gesperrt' : 'Nach der OP pausiert'}</p>
-        <p class="text-sm">${cardio ? 'Rudern ist in den 6 Wochen ohne Belastung (Krücken) nicht vorgesehen. Bis zum OP-Tag darfst du rudern – die Ampel gilt.' : av.kind === 'enabled' ? 'Du hast die Übung freigegeben – nur so, wie dein Team es erlaubt.' : 'In der Entlastungsphase nach der OP wird die Übung übersprungen – außer dein Arzt/Physio erlaubt sie ausdrücklich.'}</p></div></div>` : ''}
-
-      ${(ex.cues || []).length || (ex.mistakes || []).length ? html`<div class="grid-2 mb-4">
-        ${(ex.cues || []).length ? html`<section class="card card--tight"><p class="eyebrow">Darauf achten</p>
-          <ul class="pv-bullets pv-bullets--ok text-sm">${ex.cues.map((c) => html`<li>${c}</li>`)}</ul></section>` : ''}
-        ${(ex.mistakes || []).length ? html`<section class="card card--tight"><p class="eyebrow">Typische Fehler</p>
-          <ul class="pv-bullets pv-bullets--no text-sm">${ex.mistakes.map((c) => html`<li>${c}</li>`)}</ul></section>` : ''}
-      </div>` : ''}
-
-      <section class="card">
-        <div class="card__header"><h2 class="card__title">Stufen</h2>
-          <span class="card__sub">Tippe eine Stufe, um zu wechseln</span></div>
-        ${cardio ? html`<ol class="v2-rowlevels">${ex.levels.map((l, i) => {
-          const pv = rowingLevelPreview(ex, i, content);
-          return html`<li><button class="v2-rowlevel ${i === li ? 'is-current' : ''}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-level="${i}" ${i === li ? 'aria-current="true"' : ''}>
-            <span class="v2-rowlevel__head"><strong>Stufe ${i + 1}: ${l.label}</strong>${i === li ? html`<span class="chip chip--accent chip--sm">aktuell</span>` : ''}</span>
-            ${rowPhasesBar(pv)}
-            <span class="v2-rowlevel__meta"><span>⏱ ${fmtDuration(pv.totalSec)}</span>${l.intensity ? html`<span>${INTENSITY_LABELS[l.intensity] ?? ''}</span>` : ''}${l.targetSpm ? html`<span>SPM ${l.targetSpm[0]}–${l.targetSpm[1]}</span>` : ''}${l.targetRpe ? html`<span>RPE ${l.targetRpe[0]}–${l.targetRpe[1]}</span>` : ''}</span>
-          </button></li>`;
-        })}</ol>` : html`<ol class="pv-ladder">
-          ${ex.levels.map((l, i) => html`<li>
-            <button class="pv-ladder__item ${i === li ? 'is-current' : i < li ? 'is-done' : ''}" style="width:100%;text-align:left" data-level="${i}" ${i === li ? 'aria-current="true"' : ''}>
-              <span class="pv-ladder__num">${i < li ? '✓' : i + 1}</span>
-              <span class="pv-ladder__body">
-                <span class="pv-ladder__label">${l.label}</span>
-                <span class="pv-ladder__dose">${sameText(l.label, doseText(ex, l)) ? '' : html`<span>${doseText(ex, l)}</span>`}${l.tempo ? html`<span>Tempo ${l.tempo}</span>` : ''}${l.band ? bandChip(settings, l.band) : ''}</span>
-              </span>
-              ${i === li ? html`<span class="chip chip--primary chip--sm">aktuell</span>` : ''}
-            </button></li>`)}
-        </ol>`}
+      <section class="sect"><h2 class="section-title">Stufen</h2>
+        <ol class="rows levels">${ex.levels.map((l, i) => html`<li><button type="button" class="row-link${i === li ? ' is-current' : ''}" data-level="${i}" ${i === li ? raw('aria-current="true"') : ''}>
+          <span class="levels__n">${i + 1}</span><span class="grow"><span class="row-link__title">${plainLabel(l.label)}</span><span class="row-link__sub">${levelSub(l, i)}</span>${cardio ? rowPhasesBar(rowingLevelPreview(ex, i, content)) : ''}</span>${i === li ? html`<span class="unit__next">Aktuell</span>` : ''}</button></li>`)}</ol>
         <div class="btn-row mt-4">
-          <button class="btn btn--outline btn--sm" data-step="-1" ${li === 0 ? 'disabled' : ''}>${raw(ICON.down)} Leichter</button>
-          <button class="btn btn--soft btn--sm" data-step="1" ${li >= ex.levels.length - 1 ? 'disabled' : ''}>${raw(ICON.up)} Schwerer</button>
+          <button type="button" class="btn btn--outline" data-step="-1" ${li === 0 ? 'disabled' : ''}>Leichter</button>
+          <button type="button" class="btn btn--outline" data-step="1" ${li >= ex.levels.length - 1 ? 'disabled' : ''}>Schwerer</button>
         </div>
       </section>
 
-      ${regress || progress ? html`<h2 class="section-title">Verwandte Übungen</h2>
-        <div class="pv-link-cards mb-4">
-          ${regress ? html`<a class="pv-link-card" ${progress ? '' : 'style="grid-column:1/-1"'} href="#/uebung/${regress.id}"><span class="pv-link-card__k">${raw(ICON.down)} Leichter</span><span class="pv-link-card__n">${regress.name}</span></a>` : ''}
-          ${progress ? html`<a class="pv-link-card" ${regress ? '' : 'style="grid-column:1/-1"'} href="#/uebung/${progress.id}"><span class="pv-link-card__k">${raw(ICON.up)} Nächster Schritt</span><span class="pv-link-card__n">${progress.name}</span></a>` : ''}
-        </div>` : ''}
+      ${regress || progress ? html`<section class="sect"><h2 class="section-title">Verwandte Übungen</h2><ul class="rows">
+          ${regress ? html`<li><a class="row-link" href="#/uebung/${encodeURIComponent(regress.id)}"><span class="grow"><span class="row-link__sub">Leichter</span><span class="row-link__title">${regress.name}</span></span>${raw(ICON.chev)}</a></li>` : ''}
+          ${progress ? html`<li><a class="row-link" href="#/uebung/${encodeURIComponent(progress.id)}"><span class="grow"><span class="row-link__sub">Nächster Schritt</span><span class="row-link__title">${progress.name}</span></span>${raw(ICON.chev)}</a></li>` : ''}
+        </ul></section>` : ''}
 
-      <section class="card">
-        <div class="card__header"><div><h2 class="card__title">Dein Verlauf</h2>
-          <p class="card__sub">${hist.length ? `${hist.length}× trainiert · ${metricName}: ${best} ${unit}` : 'Noch nicht trainiert'}</p></div>
-          ${hist.length ? html`<span class="chip chip--gold num">★ Rekord ${best} ${unit}</span>` : ''}</div>
-        ${hist.length >= 2 ? html`<div data-chart></div><div class="chart-legend"><span><i style="--c:var(--primary)"></i>${metricName}</span></div>` : ''}
-        ${hist.length ? html`<ul class="pv-ex-sum mt-2">
-          ${hist.slice(-5).reverse().map((h) => html`<li>
-            <span class="pv-ex-sum__name">${shortDate(h.date)} · Stufe ${h.level + 1}</span>
-            <span class="pv-ex-sum__val">${h.sets} Sätze${ex.type === 'hold' ? ` · ${h.hold} s` : ex.type === 'timed' ? ` · ${h.seconds} s` : ` · ${h.reps} Wdh.`}</span>
-            ${h.painDuring != null ? html`<span class="chip chip--sm ${h.painDuring <= 2 ? 'chip--green' : ''}">Schmerz ${h.painDuring}</span>` : h.rpe != null ? html`<span class="chip chip--sm">RPE ${h.rpe}</span>` : ''}
-          </li>`)}
-        </ul>` : html`<p class="pv-empty-sm">Sobald du die Übung im Training machst, siehst du hier deine Entwicklung. 📈</p>`}
+      <section class="sect"><h2 class="section-title">Dein Verlauf</h2>
+        <p>${hist.length ? `${hist.length}-mal trainiert. Rekord: ${best} ${unit} (${metricName})` : 'Noch nicht trainiert. Nach dem ersten Mal siehst du hier deine Entwicklung.'}</p>
+        ${hist.length >= 2 ? html`<div data-chart></div>` : ''}
+        ${hist.length ? html`<dl class="kvs">${hist.slice(-5).reverse().map((h) => html`<div class="kv"><dt>${shortDate(h.date)}<span class="row-link__sub">Stufe ${h.level + 1}</span></dt>
+            <dd>${h.sets} ${h.sets === 1 ? 'Satz' : 'Sätze'}, ${ex.type === 'hold' ? `${h.hold} s` : ex.type === 'timed' ? fmtDuration(h.seconds) : `${h.reps} Wdh.`}${h.painDuring != null ? `, Schmerz ${h.painDuring}` : h.rpe != null ? `, Anstrengung ${h.rpe}` : ''}</dd></div>`)}</dl>` : ''}
       </section>
 
-      <section class="card">
-        <h2 class="card__title">Für mich</h2>
-        <label class="switch-row"><span>In meinen Trainings verwenden<span class="pv-setting-row__hint" style="display:block;font-size:var(--fs-xs);color:var(--muted)">${toggle === false ? 'Deaktiviert – wird in allen Phasen übersprungen.' : 'Aktiv – erscheint, wenn sie im Plan vorkommt.'}</span></span>
+      <section class="sect"><h2 class="section-title">Für mich</h2>
+        <label class="set-row"><span class="grow">In meinen Trainings verwenden<span class="row-link__sub">${toggle === false ? 'Aus: wird in allen Phasen übersprungen.' : 'An: erscheint, wenn sie im Plan vorkommt.'}</span></span>
           <input type="checkbox" class="switch" data-toggle="active" ${toggle === false ? '' : 'checked'}></label>
-        ${ex.postOpAllowed === false && !cardio ? html`<label class="switch-row"><span>Nach der OP freigegeben<span style="display:block;font-size:var(--fs-xs);color:var(--muted)">Nur wenn dein Arzt/Physio es ausdrücklich erlaubt.</span></span>
+        ${ex.postOpAllowed === false && !cardio ? html`<label class="set-row"><span class="grow">Nach der OP freigegeben<span class="row-link__sub">Nur, wenn dein Arzt oder deine Physio es ausdrücklich erlaubt.</span></span>
           <input type="checkbox" class="switch" data-toggle="postop" ${toggle === true ? 'checked' : ''} ${toggle === false ? 'disabled' : ''}></label>` : ''}
+        ${usedIn.length ? html`<p class="field__hint mt-4">Enthalten in: ${usedIn.map((w) => content.phases.find((p) => p.id === w.phaseId)?.name.split('–')[0].trim() + ' ' + w.name.split('–')[0].trim()).join(', ')}</p>` : ''}
       </section>
-
-      ${usedIn.length ? html`<p class="text-sm muted">Enthalten in: ${usedIn.map((w) => content.phases.find((p) => p.id === w.phaseId)?.name.split('–')[0].trim() + ' ' + w.name.split('–')[0].trim()).join(' · ')}</p>` : ''}
+      </div></div>
     `);
 
     const chartEl = root.querySelector('[data-chart]');
@@ -263,7 +204,7 @@ export function render(root, { store, content, params, query }) {
     const harder = to > cur;
     const ok = await confirmDialog({
       title: `${harder ? 'Steigern' : 'Zurückgehen'} auf Stufe ${to + 1}?`,
-      text: `${ex.levels[to].label}. ${harder ? 'Nur steigern, wenn die aktuelle Stufe sicher grün war.' : 'Ein Schritt zurück ist klug, wenn das Knie gereizt ist.'} Du kannst jederzeit wechseln.`,
+      text: `${plainLabel(ex.levels[to].label)}. ${harder ? 'Nur steigern, wenn die aktuelle Stufe sicher grün war.' : 'Ein Schritt zurück ist klug, wenn das Knie gereizt ist.'} Du kannst jederzeit wechseln.`,
       confirm: harder ? 'Steigern' : 'Zurückgehen',
     });
     if (!ok) return;
@@ -312,5 +253,5 @@ export function render(root, { store, content, params, query }) {
 
 function rowPhasesBar(pv) {
   if (!pv?.phases?.length) return '';
-  return html`<span class="v2-phases" role="img" aria-label="Ablauf: ${pv.phases.map((p) => `${p.label} ${fmtClock(p.seconds)}`).join(', ')}">${pv.phases.map((p) => html`<span class="is-${p.intensity}" style="flex:${p.seconds}" title="${p.label} · ${fmtClock(p.seconds)}">${pv.phases.length <= 8 && p.seconds >= 60 ? fmtClock(p.seconds) : ''}</span>`)}</span>`;
+  return html`<span class="phasebar" role="img" aria-label="Ablauf: ${pv.phases.map((p) => `${p.label} ${fmtClock(p.seconds)}`).join(', ')}">${pv.phases.map((p) => html`<span class="is-${p.intensity}" style="flex:${p.seconds}" title="${p.label} · ${fmtClock(p.seconds)}">${pv.phases.length <= 8 && p.seconds >= 60 ? fmtClock(p.seconds) : ''}</span>`)}</span>`;
 }

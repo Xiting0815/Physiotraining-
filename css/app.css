@@ -234,6 +234,29 @@ ul.bullets { list-style: disc; margin: 8px 0; padding-left: 20px; } .bullets li 
 .set-page .field__hint, nav > .field__hint, .kvs + .field__hint, .rows + .field__hint, .row-link + .field__hint { margin-top: 10px; }
 .hd-warn .shape--warn { color: var(--text); }
 
+/* ---------- exercises, builder ---------- */
+.filter { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--pad)); padding: 8px var(--pad) 10px; background: var(--bg); }
+.filter-eq { border-bottom: 1px solid var(--border); } .filter-eq .chip-row { padding-bottom: 16px; } .filter-eq [data-eq-label] { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-count { margin: 14px 0 6px; color: var(--muted); }
+.ex-thumb { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 4px; background: var(--surface); overflow: hidden; }
+.ex-thumb pt-figure { width: 60px; height: 60px; } .ex-thumb svg { width: 100%; height: 100%; }
+.ex-item { min-height: 80px; } .ex-item.is-off .row-link__title { color: var(--muted); } .ex-item:disabled { opacity: .6; }
+.ex-list { margin: 0; padding: 0; list-style: none; } .ex-list > li { content-visibility: auto; contain-intrinsic-size: auto 81px; }
+@media (min-width: 840px) { .ex-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; } }
+.ex-stage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface); overflow: hidden; } .ex-stage pt-figure { width: 100%; height: 100%; }
+.exdose { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0 6px; } .exdose div { display: flex; flex-direction: column-reverse; } .exdose dt { color: var(--muted); } .exdose dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 2.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ex-short { margin: 16px 0; font-size: 1.25rem; line-height: 1.4; }
+.exnote { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); } .exnote h3 { margin: 0 0 4px; font-size: 1.25rem; } .exnote p { margin: 0; } .exnote .shape { --shape-cut: var(--bg); } .exnote.is-stop .shape { color: var(--stop); }
+.is-missing { font-weight: 600; }
+.levels { list-style: none; margin: 0; padding: 0; } .levels__n { flex: none; width: 24px; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; text-align: center; color: var(--muted); } .levels .is-current .levels__n { color: var(--text); }
+.phasebar { display: flex; gap: 2px; margin: 8px 0; height: 24px; } .phasebar span { min-width: 2px; display: grid; place-items: center; overflow: hidden; border-radius: 3px; background: var(--track); color: var(--text); font-size: .8125rem; font-variant-numeric: tabular-nums; } .phasebar .is-moderate { background: color-mix(in srgb, var(--blue) 45%, var(--bg)); } .phasebar .is-vigorous { background: var(--blue); color: var(--on-blue); }
+.cw { padding: 18px 0; border-bottom: 1px solid var(--border); } .cw__name { font-size: 1.625rem; margin: 0 0 4px; overflow-wrap: anywhere; } .cw__acts { margin-top: 14px; } .cw__acts .btn:not(.btn--icon) { flex: 1 1 auto; } .cw__acts .btn--icon { flex: none; }
+@media (min-width: 840px) { .cw-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; } }
+.cw-sec__head { display: flex; align-items: center; justify-content: space-between; } .cw-sec__head .section-title { margin: 0; }
+.cw-items { list-style: none; margin: 10px 0 0; padding: 0; } .cw-items li { display: flex; align-items: center; min-height: 64px; } .cw-items a { color: var(--text); text-decoration: none; padding: 8px 0; } .cw-btns { display: flex; flex: none; }
+.savebar { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 32px calc(-1 * var(--pad)) 0; padding: 12px var(--pad); border-top: 1px solid var(--border); background: var(--bg); } .savebar strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; } .savebar .btn { flex: none; }
+.pick-head { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 4px 0 10px; }
+
 /* OLD */
 /* Screens. */
 .pv-title-sm { font-size: var(--fs-2xl); }

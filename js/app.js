@@ -79,9 +79,9 @@ async function exportBackup() {
 // ---- notices -----------------------------------------------------------------------------------
 
 const TONES = {
-  error: 'border:2px solid var(--red,#D9443B);background:var(--surface,#fff)',
-  warn: 'border:2px solid var(--yellow,#D4A72C);background:var(--surface,#fff)',
-  info: 'border:2px solid var(--primary,#0E7C86);background:var(--surface,#fff)',
+  error: 'border:2px solid var(--stop,#8A1A14);background:var(--surface,#fff)',
+  warn: 'border:1px solid var(--border,#D5DADD);background:var(--surface,#fff)',
+  info: 'border:1px solid var(--border,#D5DADD);background:var(--surface,#fff)',
 };
 
 function noticeHost() {
@@ -112,12 +112,12 @@ function showNotice(id, { tone = 'warn', title = '', text, actions = [], onClose
   el.className = 'card pt-notice';
   el.dataset.notice = id;
   el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
-  el.style.cssText = `${TONES[tone] || TONES.warn};color:var(--text,#14181F);border-radius:var(--radius,16px);padding:16px;margin:0;box-shadow:var(--shadow-1,none)`;
+  el.style.cssText = `${TONES[tone] || TONES.warn};color:var(--text,#16181A);border-radius:var(--radius,6px);padding:16px;margin:0;box-shadow:var(--shadow-1,none)`;
   const btns = actions.map((a, i) => (a.href
     ? `<a class="btn${a.primary ? ' btn--primary' : ''}" href="${esc(a.href)}" data-i="${i}" style="min-height:48px">${esc(a.label)}</a>`
     : `<button type="button" class="btn${a.primary ? ' btn--primary' : ''}" data-i="${i}" style="min-height:48px">${esc(a.label)}</button>`)).join('');
   el.innerHTML = `${title ? `<h2 style="margin:0 0 6px;font-size:1.125rem;line-height:1.3">${esc(title)}</h2>` : ''}`
-    + `<p style="margin:0 0 12px;font-size:1rem;line-height:1.45;font-weight:600">${esc(text)}</p>`
+    + `<p style="margin:0 0 12px;font-size:1rem;line-height:1.45">${esc(text)}</p>`
     + `<div style="display:flex;flex-wrap:wrap;gap:8px">${btns}${closeLabel ? `<button type="button" class="btn" data-close style="min-height:48px;background:transparent">${esc(closeLabel)}</button>` : ''}</div>`;
   const close = () => { el.remove(); try { onClose?.(); } catch (e) { console.error(e); } };
   el.addEventListener('click', (e) => {
@@ -137,9 +137,9 @@ const removeNotice = (id) => document.querySelector(`#pt-notices [data-notice="$
 
 // ---- fatal / crash fallback ----------------------------------------------------------------------
 
-const fatalCardHtml = (msg) => `<div class="card" role="alert" data-fatal style="margin:16px;padding:20px;border-radius:16px;border:2px solid var(--red,#D9443B);background:var(--surface,#fff);color:var(--text,#14181F);font-family:system-ui,sans-serif">
+const fatalCardHtml = (msg) => `<div class="card" role="alert" data-fatal style="margin:16px;padding:20px;border-radius:6px;border:2px solid var(--stop,#8A1A14);background:var(--surface,#fff);color:var(--text,#16181A);font-family:system-ui,sans-serif">
   <h2 style="margin:0 0 8px;font-size:1.375rem">Da ist etwas schiefgelaufen</h2>
-  <p style="margin:0 0 12px;font-size:1rem;line-height:1.45">Die App konnte nicht richtig starten. Deine Daten sind noch im Browser gespeichert. Lade die App neu – hilft das nicht, sichere zuerst deine Daten.</p>
+  <p style="margin:0 0 12px;font-size:1rem;line-height:1.45">Die App konnte nicht richtig starten. Deine Daten sind noch im Browser gespeichert. Lade die App neu. Hilft das nicht, sichere zuerst deine Daten.</p>
   ${msg ? `<p style="margin:0 0 12px;font-size:.875rem;color:var(--muted,#5B6573);overflow-wrap:anywhere">Fehler: ${esc(msg)}</p>` : ''}
   <div style="display:flex;flex-wrap:wrap;gap:8px">
     <button type="button" class="btn btn--primary" data-fatal-reload style="min-height:48px;padding:0 16px">Neu laden</button>
@@ -181,7 +181,7 @@ function onRuntimeError(reason) {
   showNotice('runtime-error', {
     tone: 'error',
     title: 'Da ist etwas schiefgelaufen',
-    text: 'Ein unerwarteter Fehler ist aufgetreten. Lade die App neu – hilft das nicht, sichere deine Daten.',
+    text: 'Ein unerwarteter Fehler ist aufgetreten. Lade die App neu. Hilft das nicht, sichere deine Daten.',
     actions: [
       { label: 'Neu laden', primary: true, onClick: () => location.reload() },
       { label: 'Daten sichern', onClick: () => downloadRawData() },
@@ -227,10 +227,10 @@ function wireStoreNotices(store) {
     if (Date.now() - saveDismissedAt < SAVE_NOTICE_MIN_GAP_MS) return;
     showNotice('save-error', {
       tone: 'error',
-      text: 'Speichern fehlgeschlagen – Speicher voll oder gesperrt. Bitte jetzt eine Sicherung exportieren.',
+      text: 'Speichern fehlgeschlagen. Der Speicher ist voll oder gesperrt. Bitte jetzt eine Sicherung exportieren.',
       actions: [
         { label: 'Sicherung exportieren', primary: true, onClick: () => exportBackup() },
-        { label: 'Mehr', href: '#/mehr' },
+        { label: 'Einstellungen', href: '#/mehr/daten' },
       ],
       onClose: () => { saveDismissedAt = Date.now(); },
     });
@@ -247,7 +247,7 @@ function wireStoreNotices(store) {
       tone: 'error',
       text: issues.corrupt.preserved
         ? 'Deine gespeicherten Daten waren beschädigt. Eine Kopie wurde aufbewahrt.'
-        : 'Deine gespeicherten Daten waren beschädigt. Es konnte keine Kopie angelegt werden – Speichern ist gesperrt, damit nichts verloren geht.',
+        : 'Deine gespeicherten Daten waren beschädigt. Es konnte keine Kopie angelegt werden. Speichern ist gesperrt, damit nichts verloren geht.',
       actions: [{
         label: 'Kopie herunterladen',
         primary: true,
@@ -314,6 +314,21 @@ function startSync(store, content) {
   }).catch((e) => console.warn('Synchronisierung nicht geladen', e));
 }
 
+// ---- „Neu in dieser Version“ (SPEC §23.9): once after the update, only on Heute and never over a training ---------
+function announceVersion(store) {
+  import('./views/whats-new.js').then((m) => {
+    const tryShow = () => {
+      if (!m.whatsNewDue(store.get())) return true;
+      if (document.body.dataset.view !== 'today' || document.querySelector('dialog[open]')) return false;
+      m.openWhatsNew(() => store.update((d) => { d.state.whatsNew = m.WHATS_NEW; }));
+      return true;
+    };
+    if (tryShow()) return;
+    const later = () => setTimeout(() => { if (tryShow()) window.removeEventListener('hashchange', later); }, 400);
+    window.addEventListener('hashchange', later);
+  }).catch((e) => console.warn(e));
+}
+
 // ---- boot ------------------------------------------------------------------------------------------
 
 async function main() {
@@ -360,6 +375,7 @@ async function main() {
     routerMod.startRouter({ root, ctx: { store, content } });
     booted = true;
     startSync(store, content);
+    announceVersion(store);
   } catch (err) {
     showFatal(err);
   }
@@ -409,13 +425,13 @@ function registerServiceWorker() {
     const toast = document.createElement('div');
     toast.className = 'toast toast--update';
     toast.setAttribute('role', 'status');
-    toast.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);'
+    toast.style.cssText = 'position:fixed;left:calc(50% + var(--rail-w,0px) / 2);transform:translateX(-50%);'
       + 'bottom:calc(var(--tabbar-h,64px) + var(--safe-bottom,env(safe-area-inset-bottom,0px)) + 12px);'
       + 'z-index:1000;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);'
-      + 'padding:10px 10px 10px 16px;border-radius:var(--radius,16px);background:var(--text,#14181F);'
+      + 'padding:10px 10px 10px 16px;border-radius:var(--radius,6px);background:var(--text,#16181A);'
       + 'color:var(--bg,#fff);box-shadow:var(--shadow-2,0 8px 24px rgba(0,0,0,.2))';
-    toast.innerHTML = '<span style="white-space:nowrap">Update verfügbar –</span>'
-      + '<button type="button" class="btn btn--primary" data-sw-reload>neu laden</button>';
+    toast.innerHTML = '<span style="white-space:nowrap">Update verfügbar</span>'
+      + '<button type="button" class="btn" data-sw-reload style="background:var(--bg,#fff);color:var(--text,#16181A)">Neu laden</button>';
     toast.querySelector('[data-sw-reload]').addEventListener('click', () => {
       userAccepted = true;
       // still waiting → activate it (controllerchange reloads); already active (another tab accepted) → reload now
