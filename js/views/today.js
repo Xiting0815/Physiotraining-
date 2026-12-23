@@ -351,8 +351,8 @@ export function render(root, { store, content }) {
           ${split.cooldown ? html`<span style="flex:${split.cooldown}"></span>` : ''}
         </div>
         <div class="pv-split-legend">
-          <span><i style="background:#7FE0E6"></i>Knie <span class="num">${split.knee}</span></span>
-          <span><i style="background:#FFB46B"></i>Bogen <span class="num">${split.archery}</span></span>
+          <span><i style="background:var(--ring-gold)"></i>Knie <span class="num">${split.knee}</span></span>
+          <span><i style="background:#A9B3BA"></i>Bogen <span class="num">${split.archery}</span></span>
           <span><i style="background:rgba(255,255,255,.35)"></i>Auf-/Abwärmen <span class="num">${split.warmup + split.cooldown}</span></span>
         </div>` : '';
     /** The single resume entry while a session is active (P1-3). */

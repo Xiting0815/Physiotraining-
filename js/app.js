@@ -200,7 +200,7 @@ function installCrashHandlers() {
 
 // ---- theme (P2-6) ------------------------------------------------------------------------------
 
-const THEME_COLORS = { light: '#0E7C86', dark: '#0F1216' };
+const THEME_COLORS = { light: '#F3F5F6', dark: '#121416' };
 
 function applyTheme(theme) {
   const root = document.documentElement;

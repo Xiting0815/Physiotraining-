@@ -24,7 +24,7 @@ const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: re
 /* Confetti                                                            */
 /* ------------------------------------------------------------------ */
 
-const CONFETTI_COLORS = ['#D4A72C', '#E9C55A', '#0E7C86', '#3FC1C9', '#E07A1F', '#F2A04E'];
+const CONFETTI_COLORS = ['#F4BE1A', '#FFE08A', '#6CABEB', '#1C5FA6', '#CB4037', '#D5D9DB'];
 
 /**
  * Lightweight canvas confetti burst (~1.5 s). No-op under prefers-reduced-motion.
@@ -163,7 +163,7 @@ export function targetFaceSvg(results, opts = {}) {
   list.forEach((res, i) => {
     const { x, y } = hitPosition(res.score, i, opts.seed);
     const sc = Math.round(res.score);
-    const fletch = sc >= 9 ? '#0E7C86' : '#E07A1F';
+    const fletch = sc >= 9 ? '#F4BE1A' : '#D5D9DB';
     const dx = 13, dy = -18;
     const ex = x + dx, ey = y + dy;
     const t = (res.label ? `${res.label}: ` : `Pfeil ${i + 1}: `) + `${sc} ${sc === 1 ? 'Punkt' : 'Punkte'}`;

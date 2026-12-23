@@ -18,7 +18,7 @@
 // removing or changing app files (the version is a content hash, so any change triggers an update).
 
 // <precache-version>
-const CACHE_VERSION = 'bf4befc674';
+const CACHE_VERSION = '6fe715faef';
 // </precache-version>
 const CACHE_PREFIX = 'physio-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
@@ -36,6 +36,12 @@ const PRECACHE = [
   'data/poses.json',
   'data/quotes.json',
   'data/workouts.json',
+  'fonts/barlow-condensed-latin-600-normal.woff2',
+  'fonts/barlow-latin-400-normal.woff2',
+  'fonts/barlow-latin-500-normal.woff2',
+  'fonts/barlow-latin-600-normal.woff2',
+  'fonts/LICENSE-Barlow.txt',
+  'fonts/LICENSE-BarlowCondensed.txt',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -50,11 +56,13 @@ const PRECACHE = [
   'js/components/pt-figure.js',
   'js/components/pt-pain-scale.js',
   'js/components/pt-timer.js',
+  'js/components/shapes.js',
   'js/content.js',
   'js/logic/cardio.js',
   'js/logic/cues.js',
   'js/logic/custom-workouts.js',
   'js/logic/duration.js',
+  'js/logic/effort.js',
   'js/logic/energy.js',
   'js/logic/equipment.js',
   'js/logic/exercise-text.js',

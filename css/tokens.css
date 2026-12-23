@@ -1,41 +1,51 @@
 /* Design tokens – see docs/SPEC.md §9. Complete set; other CSS must only use these variables. */
+/* Barlow / Barlow Condensed (SIL OFL 1.1, fonts/LICENSE-*.txt), latin subset incl. German. */
+@font-face { font-family: "Barlow"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+
 :root {
   color-scheme: light;
 
   /* Colors – light */
-  --bg: #F6F7F9;
+  --bg: #F3F5F6;
   --surface: #FFFFFF;
-  --surface-2: #EEF1F4;
-  --text: #14181F;
-  --muted: #5B6573;
-  --border: #E1E5EA;
-  --primary: #0E7C86;
-  --primary-strong: #0A5C63;
-  --primary-soft: rgba(14, 124, 134, 0.12);
+  --surface-2: #E7EAEC;
+  --text: #16181A;
+  --muted: #565C61;
+  --border: rgba(22, 24, 26, 0.14);
+  --primary: #16181A;
+  --primary-strong: #000000;
+  --primary-soft: rgba(22, 24, 26, 0.08);
   --on-primary: #FFFFFF;
-  --accent: #E07A1F;
-  --accent-strong: #A84E0A;
-  --set-archery: #A84E0A; /* ticked set circle (white check ≥ 4.5:1) */
-  --accent-soft: rgba(224, 122, 31, 0.14);
+  --accent: #59636A;
+  --accent-strong: #3F474D;
+  --set-archery: #3F474D; /* ticked set circle (white check ≥ 4.5:1) */
+  --accent-soft: rgba(89, 99, 106, 0.14);
   --on-accent: #FFFFFF;
-  --green: #1F8A4C;
-  --green-soft: rgba(31, 138, 76, 0.12);
-  --yellow: #B7791F;
-  --yellow-soft: rgba(183, 121, 31, 0.14);
-  --red: #C0392B;
-  --red-soft: rgba(192, 57, 43, 0.12);
+  --green: #2F6B50;
+  --green-soft: rgba(47, 107, 80, 0.12);
+  --yellow: #9A4F22;
+  --yellow-soft: rgba(154, 79, 34, 0.12);
+  --red: #B3322B;
+  --red-soft: rgba(179, 50, 43, 0.12);
   --stop: #7A1F16;
-  --gold: #D4A72C;
-  --gold-soft: rgba(212, 167, 44, 0.16);
-  --gold-ink: #7A5C0A;
-  --on-gold: #14181F;
+  --gold: #F4BE1A;
+  --gold-soft: rgba(244, 190, 26, 0.24);
+  --gold-ink: #6B4F00;
+  --on-gold: #17130A;
+  --blue: #1C5FA6; /* rowing */
+  --blue-soft: rgba(28, 95, 166, 0.12);
+  --on-blue: #FFFFFF;
+  --track: #C9CED1; /* empty part of a progress bar */
 
   /* Text-safe "ink" variants (≥ 4.5:1 on surface and on their -soft background) */
-  --primary-ink: #0A5C63;
-  --accent-ink: #9A4A08;
-  --green-ink: #17703D;
-  --yellow-ink: #8A5A0F;
-  --red-ink: #A8301F;
+  --primary-ink: #16181A;
+  --accent-ink: #3F474D;
+  --green-ink: #24573F;
+  --yellow-ink: #83400F;
+  --red-ink: #98261C;
   --stop-ink: #7A1F16;
   --stop-soft: rgba(122, 31, 22, 0.12);
 
@@ -47,53 +57,54 @@
 
   /* Hero text on gradients */
   --on-hero: #FFFFFF;
-  --on-hero-muted: rgba(255, 255, 255, 0.92);
-  --hero-glass: rgba(255, 255, 255, 0.14);
-  --hero-glass-strong: rgba(255, 255, 255, 0.22);
+  --on-hero-muted: rgba(255, 255, 255, 0.80);
+  --hero-glass: rgba(255, 255, 255, 0.10);
+  --hero-glass-strong: rgba(255, 255, 255, 0.18);
 
   /* Charts */
-  --chart-grid: rgba(20, 24, 31, 0.08);
-  --chart-axis: #5B6573;
-  --chart-band-green: rgba(31, 138, 76, 0.08);
-  --chart-band-yellow: rgba(183, 121, 31, 0.10);
-  --chart-band-red: rgba(192, 57, 43, 0.08);
-  --chart-1: #0E7C86;
-  --chart-2: #E07A1F;
-  --chart-3: #6B5BD2;
+  --chart-grid: rgba(22, 24, 26, 0.10);
+  --chart-axis: #565C61;
+  --chart-band-green: rgba(22, 24, 26, 0.03);
+  --chart-band-yellow: rgba(154, 79, 34, 0.08);
+  --chart-band-red: rgba(179, 50, 43, 0.10);
+  --chart-1: #16181A;
+  --chart-2: #1C5FA6;
+  --chart-3: #8A6500;
 
   /* Section colors */
-  --block-knee: var(--primary);
+  --block-knee: var(--gold);
   --block-archery: var(--accent);
   --block-neutral: var(--muted);
 
   /* Target face rings (World Archery colours) */
-  --ring-gold: #D4A72C;
-  --ring-red: #D9443B;
-  --ring-blue: #2F7FD6;
-  --ring-black: #1E2228;
-  --ring-white: #F4F4F2;
+  --ring-gold: #F4BE1A;
+  --ring-red: #CB4037;
+  --ring-blue: #3B8FCB;
+  --ring-black: #2A2E32;
+  --ring-white: #D5D9DB;
   --ring-line: rgba(0, 0, 0, 0.25);
 
   /* Gradients */
-  --grad-hero: linear-gradient(160deg, #0C7079 0%, #0A5E68 55%, #0B4F5B 100%);
-  --grad-accent: linear-gradient(160deg, #A84E0A 0%, #964508 55%, #843C08 100%);
-  --grad-primary-btn: linear-gradient(180deg, #0E838D 0%, #0D7680 100%);
-  --grad-accent-btn: linear-gradient(180deg, #AD520B 0%, #9C4709 100%);
-  --grad-xp: linear-gradient(90deg, #0B6A73 0%, #0E7C86 100%);
-  --grad-gold: linear-gradient(135deg, #E9C55A 0%, #D4A72C 100%);
-  --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
+  --grad-hero: linear-gradient(#1D2023, #1D2023);
+  --grad-accent: linear-gradient(#2B3136, #2B3136);
+  --grad-primary-btn: none;
+  --grad-accent-btn: none;
+  --grad-xp: linear-gradient(#F4BE1A, #F4BE1A);
+  --grad-gold: linear-gradient(#F4BE1A, #F4BE1A);
+  --grad-surface: none;
 
   /* Shape & elevation */
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(20, 24, 31, 0.06), 0 2px 8px rgba(20, 24, 31, 0.06);
-  --shadow-2: 0 4px 12px rgba(20, 24, 31, 0.08), 0 12px 32px rgba(20, 24, 31, 0.10);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 6px; /* chips, small controls */
+  --radius-full: 999px; /* only the one main button and switches */
+  --shadow-1: none;
+  --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.18);
   /* Neutral depth only – no coloured glows (v5.6 polish) */
-  --shadow-hero: 0 1px 2px rgba(20, 24, 31, 0.08), 0 8px 24px -10px rgba(20, 24, 31, 0.28);
-  --shadow-accent: 0 1px 2px rgba(20, 24, 31, 0.08), 0 8px 24px -10px rgba(20, 24, 31, 0.28);
-  --shadow-cta: 0 1px 2px rgba(20, 24, 31, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-hero: none;
+  --shadow-accent: none;
+  --shadow-cta: none;
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
   --focus-outline: 3px solid var(--primary);
 
@@ -108,8 +119,9 @@
   --s-8: 48px;
 
   /* Typography */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", var(--font); /* headings, numbers, main button */
   --fs-xs: 0.75rem;
   --fs-label: 0.875rem; /* sentence-case labels (eyebrows, stat labels) */
   --fs-sm: 0.875rem;
@@ -124,8 +136,8 @@
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
-  --fw-bold: 700;
-  --fw-black: 700;
+  --fw-bold: 600;
+  --fw-black: 600;
 
   /* Sizing */
   --tap: 48px;
@@ -148,61 +160,65 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0F1216;
-    --surface: #1A1F26;
-    --surface-2: #232A33;
-    --text: #E8ECF1;
-    --muted: #9AA4B2;
-    --border: #2C343E;
-    --primary: #3FC1C9;
-    --primary-strong: #6FD6DC;
-    --primary-soft: rgba(63, 193, 201, 0.16);
-    --on-primary: #0F1216;
-    --accent: #F2A04E;
-    --accent-strong: #F7BC80;
-    --set-archery: #F2A04E;
-    --accent-soft: rgba(242, 160, 78, 0.16);
-    --on-accent: #0F1216;
-    --green: #4CC38A;
-    --green-soft: rgba(76, 195, 138, 0.16);
-    --yellow: #F2C94C;
-    --yellow-soft: rgba(242, 201, 76, 0.16);
-    --red: #FF6B5E;
-    --red-soft: rgba(255, 107, 94, 0.16);
+    --bg: #121416;
+    --surface: #1D2023;
+    --surface-2: #272B2F;
+    --text: #F1F3F4;
+    --muted: #A3AAB0;
+    --border: rgba(241, 243, 244, 0.14);
+    --primary: #F1F3F4;
+    --primary-strong: #FFFFFF;
+    --primary-soft: rgba(241, 243, 244, 0.10);
+    --on-primary: #121416;
+    --accent: #A9B3BA;
+    --accent-strong: #C3CBD0;
+    --set-archery: #A9B3BA;
+    --accent-soft: rgba(169, 179, 186, 0.16);
+    --on-accent: #121416;
+    --green: #A9CDBA;
+    --green-soft: rgba(169, 205, 186, 0.14);
+    --yellow: #EBA583;
+    --yellow-soft: rgba(235, 165, 131, 0.16);
+    --red: #FF7D70;
+    --red-soft: rgba(255, 125, 112, 0.18);
     --stop: #FF9A90;
     --ring-line: rgba(255, 255, 255, 0.25);
-    --grad-hero: linear-gradient(160deg, #0F5961 0%, #0D4650 55%, #0F3038 100%);
-    --grad-accent: linear-gradient(160deg, #8E4A12 0%, #73390E 55%, #5A2D0B 100%);
-    --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 100%);
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-    --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
-    --gold-soft: rgba(212, 167, 44, 0.18);
-    --gold-ink: #E9C55A;
-    --primary-ink: #6FD6DC;
-    --accent-ink: #F7BC80;
-    --green-ink: #4CC38A;
-    --yellow-ink: #F2C94C;
-    --red-ink: #FF8A80;
+    --grad-hero: linear-gradient(#1D2023, #1D2023);
+    --grad-accent: linear-gradient(#272B2F, #272B2F);
+    --grad-surface: none;
+    --shadow-1: none;
+    --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --gold-soft: rgba(244, 190, 26, 0.16);
+    --gold-ink: #F4BE1A;
+    --blue: #6CABEB;
+    --blue-soft: rgba(108, 171, 235, 0.16);
+    --on-blue: #0E1A26;
+    --track: #33383D;
+    --primary-ink: #F1F3F4;
+    --accent-ink: #C3CBD0;
+    --green-ink: #BBDACA;
+    --yellow-ink: #F0B497;
+    --red-ink: #FF9C91;
     --stop-ink: #FFB0A8;
     --stop-soft: rgba(255, 107, 94, 0.2);
     --pain-0: #2F9E5E; --pain-1: #3E9F55; --pain-2: #5BA346;
     --pain-3: #8E9C2A; --pain-4: #A88C1A; --pain-5: #B57A22;
     --pain-6: #C2641F; --pain-7: #C65222; --pain-8: #C43E30; --pain-9: #AE3229; --pain-10: #952820;
-    --on-hero-muted: rgba(255, 255, 255, 0.82);
-    --chart-grid: rgba(255, 255, 255, 0.08);
-    --chart-axis: #9AA4B2;
-    --chart-band-green: rgba(76, 195, 138, 0.09);
-    --chart-band-yellow: rgba(242, 201, 76, 0.08);
-    --chart-band-red: rgba(255, 107, 94, 0.08);
-    --chart-1: #3FC1C9;
-    --chart-2: #F2A04E;
-    --chart-3: #A99CF2;
-    --grad-primary-btn: linear-gradient(180deg, #5ED0D7 0%, #3FC1C9 100%);
-    --grad-accent-btn: linear-gradient(180deg, #F6B26B 0%, #F2A04E 100%);
-    --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 100%);
-    --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-    --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-    --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --on-hero-muted: rgba(255, 255, 255, 0.72);
+    --chart-grid: rgba(241, 243, 244, 0.10);
+    --chart-axis: #A3AAB0;
+    --chart-band-green: rgba(241, 243, 244, 0.03);
+    --chart-band-yellow: rgba(235, 165, 131, 0.08);
+    --chart-band-red: rgba(255, 125, 112, 0.10);
+    --chart-1: #F4BE1A;
+    --chart-2: #6CABEB;
+    --chart-3: #C3CBD0;
+    --grad-primary-btn: none;
+    --grad-accent-btn: none;
+    --grad-xp: linear-gradient(#F4BE1A, #F4BE1A);
+    --shadow-hero: none;
+    --shadow-accent: none;
+    --shadow-cta: none;
     --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
     --focus-outline: 3px solid var(--primary);
   }
@@ -210,61 +226,65 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0F1216;
-  --surface: #1A1F26;
-  --surface-2: #232A33;
-  --text: #E8ECF1;
-  --muted: #9AA4B2;
-  --border: #2C343E;
-  --primary: #3FC1C9;
-  --primary-strong: #6FD6DC;
-  --primary-soft: rgba(63, 193, 201, 0.16);
-  --on-primary: #0F1216;
-  --accent: #F2A04E;
-  --accent-strong: #F7BC80;
-  --set-archery: #F2A04E;
-  --accent-soft: rgba(242, 160, 78, 0.16);
-  --on-accent: #0F1216;
-  --green: #4CC38A;
-  --green-soft: rgba(76, 195, 138, 0.16);
-  --yellow: #F2C94C;
-  --yellow-soft: rgba(242, 201, 76, 0.16);
-  --red: #FF6B5E;
-  --red-soft: rgba(255, 107, 94, 0.16);
+  --bg: #121416;
+  --surface: #1D2023;
+  --surface-2: #272B2F;
+  --text: #F1F3F4;
+  --muted: #A3AAB0;
+  --border: rgba(241, 243, 244, 0.14);
+  --primary: #F1F3F4;
+  --primary-strong: #FFFFFF;
+  --primary-soft: rgba(241, 243, 244, 0.10);
+  --on-primary: #121416;
+  --accent: #A9B3BA;
+  --accent-strong: #C3CBD0;
+  --set-archery: #A9B3BA;
+  --accent-soft: rgba(169, 179, 186, 0.16);
+  --on-accent: #121416;
+  --green: #A9CDBA;
+  --green-soft: rgba(169, 205, 186, 0.14);
+  --yellow: #EBA583;
+  --yellow-soft: rgba(235, 165, 131, 0.16);
+  --red: #FF7D70;
+  --red-soft: rgba(255, 125, 112, 0.18);
   --stop: #FF9A90;
   --ring-line: rgba(255, 255, 255, 0.25);
-  --grad-hero: linear-gradient(160deg, #0F5961 0%, #0D4650 55%, #0F3038 100%);
-  --grad-accent: linear-gradient(160deg, #8E4A12 0%, #73390E 55%, #5A2D0B 100%);
-  --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 100%);
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --gold-soft: rgba(212, 167, 44, 0.18);
-  --gold-ink: #E9C55A;
-  --primary-ink: #6FD6DC;
-  --accent-ink: #F7BC80;
-  --green-ink: #4CC38A;
-  --yellow-ink: #F2C94C;
-  --red-ink: #FF8A80;
+  --grad-hero: linear-gradient(#1D2023, #1D2023);
+  --grad-accent: linear-gradient(#272B2F, #272B2F);
+  --grad-surface: none;
+  --shadow-1: none;
+  --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --gold-soft: rgba(244, 190, 26, 0.16);
+  --gold-ink: #F4BE1A;
+  --blue: #6CABEB;
+  --blue-soft: rgba(108, 171, 235, 0.16);
+  --on-blue: #0E1A26;
+  --track: #33383D;
+  --primary-ink: #F1F3F4;
+  --accent-ink: #C3CBD0;
+  --green-ink: #BBDACA;
+  --yellow-ink: #F0B497;
+  --red-ink: #FF9C91;
   --stop-ink: #FFB0A8;
   --stop-soft: rgba(255, 107, 94, 0.2);
   --pain-0: #2F9E5E; --pain-1: #3E9F55; --pain-2: #5BA346;
   --pain-3: #8E9C2A; --pain-4: #A88C1A; --pain-5: #B57A22;
   --pain-6: #C2641F; --pain-7: #C65222; --pain-8: #C43E30; --pain-9: #AE3229; --pain-10: #952820;
-  --on-hero-muted: rgba(255, 255, 255, 0.82);
-  --chart-grid: rgba(255, 255, 255, 0.08);
-  --chart-axis: #9AA4B2;
-  --chart-band-green: rgba(76, 195, 138, 0.09);
-  --chart-band-yellow: rgba(242, 201, 76, 0.08);
-  --chart-band-red: rgba(255, 107, 94, 0.08);
-  --chart-1: #3FC1C9;
-  --chart-2: #F2A04E;
-  --chart-3: #A99CF2;
-  --grad-primary-btn: linear-gradient(180deg, #5ED0D7 0%, #3FC1C9 100%);
-  --grad-accent-btn: linear-gradient(180deg, #F6B26B 0%, #F2A04E 100%);
-  --grad-xp: linear-gradient(90deg, #2BA3AB 0%, #3FC1C9 100%);
-  --shadow-hero: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --on-hero-muted: rgba(255, 255, 255, 0.72);
+  --chart-grid: rgba(241, 243, 244, 0.10);
+  --chart-axis: #A3AAB0;
+  --chart-band-green: rgba(241, 243, 244, 0.03);
+  --chart-band-yellow: rgba(235, 165, 131, 0.08);
+  --chart-band-red: rgba(255, 125, 112, 0.10);
+  --chart-1: #F4BE1A;
+  --chart-2: #6CABEB;
+  --chart-3: #C3CBD0;
+  --grad-primary-btn: none;
+  --grad-accent-btn: none;
+  --grad-xp: linear-gradient(#F4BE1A, #F4BE1A);
+  --shadow-hero: none;
+  --shadow-accent: none;
+  --shadow-cta: none;
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
   --focus-outline: 3px solid var(--primary);
 }

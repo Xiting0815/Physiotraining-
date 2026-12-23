@@ -3,7 +3,7 @@
 //   node tools/gen-precache.mjs          rewrite PRECACHE + CACHE_VERSION in sw.js
 //   node tools/gen-precache.mjs --check  exit 1 if sw.js is out of date (for CI / QA)
 //
-// Scans index.html, manifest.webmanifest, css/**, js/**, data/*.json and icons/* and writes the
+// Scans index.html, manifest.webmanifest, css/**, js/**, data/*.json, fonts/* and icons/* and writes the
 // sorted, relative list between the `// <precache>` markers in sw.js. CACHE_VERSION becomes a
 // short content hash of all listed files, so every content change installs a new SW version
 // (→ "Update verfügbar" toast) and old caches are cleaned up.
@@ -20,6 +20,7 @@ const DIRS = [
   { dir: 'css', ext: /\.css$/ },
   { dir: 'js', ext: /\.(m?js)$/ },
   { dir: 'data', ext: /\.json$/ },
+  { dir: 'fonts', ext: /\.(woff2|txt)$/ },
   { dir: 'icons', ext: /\.(png|svg|ico|webp)$/ },
 ];
 

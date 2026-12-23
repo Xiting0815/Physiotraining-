@@ -1,7 +1,11 @@
 // <pt-pain-scale value label min max kind="pain|rpe" green-max yellow-max> – event change {value}.
-// See docs/SPEC.md §7.5. Accessible radiogroup (roving tabindex, arrows/Home/End), 6 + 5 grid,
-// green → red ramp (pain) or neutral petrol (rpe), word anchors under the scale.
+// See docs/SPEC.md §7.5 and §22.4. Accessible radiogroup (roving tabindex, arrows/Home/End).
+// pain: three rows Gut / Vorsicht / Zu viel, each with shape + word (never colour alone).
+// rpe: three answers locker / fordernd / zu schwer, stored as 5 / 7 / 9 so that the level logic (≤ 6, 7–8, ≥ 9) and old
+// data stay valid; a stored 1–10 value shows as the answer whose band it falls into.
 import { escape } from '../render.js';
+import { shapeSvg } from './shapes.js';
+import { EFFORTS, effortOf } from '../logic/effort.js';
 
 const Base = globalThis.HTMLElement ?? class {};
 
@@ -19,17 +23,6 @@ export function painWord(v) {
   if (v <= 5) return 'mäßig';
   if (v <= 7) return 'stark';
   return 'sehr stark';
-}
-
-/** German word for an RPE value 1–10. */
-export function rpeWord(v) {
-  if (v == null) return '';
-  if (v <= 2) return 'sehr leicht';
-  if (v <= 4) return 'leicht';
-  if (v <= 6) return 'mittel';
-  if (v <= 8) return 'schwer';
-  if (v <= 9) return 'sehr schwer';
-  return 'maximal';
 }
 
 let uid = 0;
@@ -59,13 +52,14 @@ export class PtPainScale extends Base {
       const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
       if (!keys.includes(e.key)) return;
       e.preventDefault();
-      const { min, max } = this._range();
       let v = this.value;
-      if (e.key === 'Home') v = min;
-      else if (e.key === 'End') v = max;
+      if (e.key === 'Home') v = this._values()[0];
+      else if (e.key === 'End') v = this._values().at(-1);
       else {
         const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-        v = v == null ? (d > 0 ? min : max) : Math.max(min, Math.min(max, v + d));
+        const vals = this._values();
+        const i = vals.indexOf(this._shown(v));
+        v = v == null ? vals.at(d > 0 ? 0 : -1) : vals[Math.max(0, Math.min(vals.length - 1, i + d))];
       }
       this._select(v, true);
     });
@@ -86,7 +80,16 @@ export class PtPainScale extends Base {
     return { min, max, kind, greenMax, yellowMax };
   }
 
-  _word(v) { return this._range().kind === 'rpe' ? rpeWord(v) : painWord(v); }
+  /** Selectable values in order. */
+  _values() {
+    const { min, max, kind } = this._range();
+    return kind === 'rpe' ? EFFORTS.map((e) => e.value) : Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  }
+
+  /** The button value that stands for a stored value (rpe: its band). */
+  _shown(v) { return v != null && this._range().kind === 'rpe' ? effortOf(v).value : v; }
+
+  _word(v) { return this._range().kind === 'rpe' ? effortOf(v).label : painWord(v); }
 
   _select(v, focus = false) {
     const changed = v !== this.value;
@@ -97,38 +100,31 @@ export class PtPainScale extends Base {
   }
 
   _sync() {
-    const { min, greenMax, yellowMax, kind } = this._range();
-    const cur = this.value;
+    const cur = this._shown(this.value);
+    const first = this._values()[0];
     for (const b of this.querySelectorAll('button[data-v]')) {
       const v = Number(/** @type {HTMLElement} */ (b).dataset.v);
       const sel = v === cur;
       b.setAttribute('aria-checked', String(sel));
-      b.setAttribute('tabindex', sel || (cur == null && v === min) ? '0' : '-1');
-    }
-    const out = this.querySelector('.pain-scale__current');
-    if (out) {
-      out.textContent = cur == null ? 'bitte wählen' : `${cur} · ${this._word(cur)}`;
-      out.className = 'pain-scale__current ' + (kind === 'pain' && cur != null ? painClass(cur, greenMax, yellowMax) : '');
+      b.setAttribute('tabindex', sel || (cur == null && v === first) ? '0' : '-1');
     }
   }
 
   _render() {
     const { min, max, kind, greenMax, yellowMax } = this._range();
-    const label = this.getAttribute('label') || (kind === 'rpe' ? 'Anstrengung (RPE)' : 'Schmerz');
+    const label = this.getAttribute('label') || (kind === 'rpe' ? 'Wie anstrengend war es?' : 'Schmerz');
     const id = this._id || (this._id = `pps-${++uid}`);
-    let btns = '';
-    for (let v = min; v <= max; v++) {
-      const cls = kind === 'pain' ? painClass(v, greenMax, yellowMax) + (v > greenMax && v <= yellowMax ? ' is-mid' : '') : '';
-      btns += `<button type="button" role="radio" class="pain-scale__btn ${cls}" data-v="${v}" aria-checked="false" tabindex="-1" aria-label="${v} – ${escape(this._word(v))}">${v}</button>`;
+    const btn = (v, text, cls = '') => `<button type="button" role="radio" class="pain-scale__btn ${cls}" data-v="${v}" aria-checked="false" tabindex="-1" aria-label="${kind === 'rpe' ? escape(text) : `${v}, ${escape(this._word(v))}`}">${escape(text)}</button>`;
+    let body;
+    if (kind === 'rpe') body = EFFORTS.map((e) => btn(e.value, e.label)).join('');
+    else {
+      const rows = [['ok', 'Gut', min, greenMax], ['warn', 'Vorsicht', greenMax + 1, yellowMax], ['stop', 'Zu viel', yellowMax + 1, max]];
+      body = rows.filter(([, , a, b]) => b >= a).map(([shape, word, a, b]) => `<div class="pain-scale__row pain-scale__row--${shape}" role="presentation"><span class="pain-scale__word">${shapeSvg(shape)}${word}</span>${
+        Array.from({ length: b - a + 1 }, (_, i) => btn(a + i, String(a + i), painClass(a + i, greenMax, yellowMax))).join('')}</div>`).join('');
     }
-    const anchors = kind === 'rpe'
-      ? ['sehr leicht', 'mittel', 'maximal']
-      : ['kein Schmerz', 'mäßig', 'stärkster'];
     this.innerHTML = `<div class="pain-scale pain-scale--${kind}">
-  <div class="pain-scale__head"><span class="pain-scale__label" id="${id}-l">${escape(label)}</span><span class="pain-scale__current" aria-hidden="true"></span></div>
-  <div class="pain-scale__buttons" role="radiogroup" aria-labelledby="${id}-l">${btns}</div>
-  <div class="pain-scale__bar" aria-hidden="true"></div>
-  <div class="pain-scale__anchors" aria-hidden="true" style="font-size:max(14px,var(--fs-sm,0.875rem))"><span>${min} ${anchors[0]}</span><span>${anchors[1]}</span><span>${anchors[2]} ${max}</span></div>
+  <div class="pain-scale__label" id="${id}-l">${escape(label)}</div>
+  <div class="pain-scale__buttons" role="radiogroup" aria-labelledby="${id}-l">${body}</div>
 </div>`;
     this._built = true;
     this._sync();
