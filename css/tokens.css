@@ -15,6 +15,7 @@
   --on-primary: #FFFFFF;
   --accent: #E07A1F;
   --accent-strong: #A84E0A;
+  --set-archery: #A84E0A; /* ticked set circle (white check ≥ 4.5:1) */
   --accent-soft: rgba(224, 122, 31, 0.14);
   --on-accent: #FFFFFF;
   --green: #1F8A4C;
@@ -159,6 +160,7 @@
     --on-primary: #0F1216;
     --accent: #F2A04E;
     --accent-strong: #F7BC80;
+    --set-archery: #F2A04E;
     --accent-soft: rgba(242, 160, 78, 0.16);
     --on-accent: #0F1216;
     --green: #4CC38A;
@@ -220,6 +222,7 @@
   --on-primary: #0F1216;
   --accent: #F2A04E;
   --accent-strong: #F7BC80;
+  --set-archery: #F2A04E;
   --accent-soft: rgba(242, 160, 78, 0.16);
   --on-accent: #0F1216;
   --green: #4CC38A;

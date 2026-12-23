@@ -96,7 +96,6 @@ a.card:active, .card--interactive:active { transform: scale(0.985); }
 .btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .btn--primary { background: var(--grad-primary-btn); background-color: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-cta); }
 .btn--accent { background: var(--grad-accent-btn); background-color: var(--accent-strong); color: var(--on-accent); box-shadow: var(--shadow-accent); }
-:root:not([data-theme="dark"]) .btn--accent { color: #FFFFFF; }
 .btn--gold { background: var(--grad-gold); color: var(--on-gold); }
 .btn--outline { background: transparent; border-color: var(--border); color: var(--text); }
 .btn--ghost { background: transparent; color: var(--primary-ink); padding: 0 var(--s-3); }
@@ -391,9 +390,8 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
   opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 320ms 80ms var(--ease), opacity 1ms;
 }
 .set-check__num { transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
-.set-check--archery { --c: var(--accent); }
+.set-check--archery { --c: var(--set-archery); }
 .set-check--archery .set-check__icon { stroke: var(--on-accent); }
-:root:not([data-theme="dark"]) .set-check--archery { --c: var(--accent-strong); }
 .set-check.is-current { border-style: solid; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent); }
 .set-check.is-skipped { border-style: solid; border-color: var(--border); color: var(--muted); background: var(--surface-2); text-decoration: line-through; }
 @keyframes check-pop { 0% { transform: scale(0.92); } 100% { transform: scale(1); } }

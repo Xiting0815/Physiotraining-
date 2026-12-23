@@ -650,7 +650,7 @@ a.card.pv-badge-row, .pv-badge-row { display: flex; align-items: center; gap: va
 .pv-crit__box { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); display: grid; place-items: center; color: transparent; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
 .pv-crit__box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .pv-crit.is-ticked .pv-crit__box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.pv-crit.is-auto .pv-crit__box { background: var(--green); border-color: var(--green); color: #fff; }
+.pv-crit.is-auto .pv-crit__box { background: var(--green); border-color: var(--green); color: var(--on-primary); }
 .pv-crit input:focus-visible + .pv-crit__box { box-shadow: var(--focus-ring); }
 .pv-crit__text { flex: 1; min-width: 0; line-height: 1.35; }
 .pv-crit__hint { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: 2px; }
@@ -750,7 +750,7 @@ a.card.pv-badge-row, .pv-badge-row { display: flex; align-items: center; gap: va
 .pv-eq__head { display: flex; gap: var(--s-3); align-items: flex-start; }
 .pv-eq__check { flex: none; width: 32px; height: 32px; border-radius: 10px; border: 2px solid var(--border); display: grid; place-items: center; color: transparent; background: var(--surface); margin-top: 2px; }
 .pv-eq__check svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.pv-eq.is-owned .pv-eq__check { background: var(--green); border-color: var(--green); color: #fff; }
+.pv-eq.is-owned .pv-eq__check { background: var(--green); border-color: var(--green); color: var(--on-primary); }
 .pv-eq.is-owned .card__title { color: var(--muted); }
 .pv-eq__price { flex: none; font-weight: var(--fw-black); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pv-eq__price small { display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); text-align: right; white-space: normal; max-width: 14ch; }

@@ -1131,7 +1131,7 @@ pt-timer[data-ses-onerep] .pt-timer__meta{display:none}
 .ses-done{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--radius);background:var(--green-soft);color:var(--green-ink);font-weight:var(--fw-bold);font-size:var(--fs-lg);animation:view-in .25s var(--ease) both}
 .ses-done__icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--green);color:var(--on-primary);font-size:20px;flex:none}
 .ses-sharp{margin-top:var(--s-3);min-height:56px}
-.ses-sharp[aria-pressed="true"]{background:var(--red);color:#fff}
+.ses-sharp[aria-pressed="true"]{background:var(--red);color:var(--on-primary)}
 .ses-shake{animation:ses-shake .45s ease-in-out}
 @keyframes ses-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 /* ready for the next step: a steady ring instead of a looping pulse */
