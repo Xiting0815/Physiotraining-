@@ -178,7 +178,7 @@
       "short": "Schultern kreisen und Arme heben – macht Schultergelenk und Schulterblätter warm.",
       "setup": "Stell dich aufrecht hin, Füße hüftbreit, Knie locker. Ist das Knie gereizt, setz dich auf den Stuhl. Mit Schulterschutz ersetzt die App diese Übung durch „Schulterblätter setzen“.",
       "steps": [
-        "Kreise die Schultern langsam nach hinten, etwa 30 s.",
+        "Kreise die Schultern langsam nach hinten, die halbe Zeit.",
         "Heb dann die gestreckten Arme langsam nach vorn hoch.",
         "Senk die Arme langsam wieder ab.",
         "Bleib fließend, ohne Schwung."
@@ -612,7 +612,7 @@
       "name": "Gestrecktes Beinheben",
       "description": "Gestrecktes Bein anheben, ohne dass das Knie einknickt – kräftigt den Quadrizeps ohne Beugung.",
       "short": "Gestrecktes Bein anheben – kräftigt den vorderen Oberschenkel ohne Kniebeugung.",
-      "setup": "Leg dich auf den Rücken auf die Matte. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang. Ab Stufe 4 kommt ein Loop um beide Fußgelenke.",
+      "setup": "Leg dich auf den Rücken auf die Matte. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang.",
       "steps": [
         "Leg dich hin, ein Bein aufgestellt, das andere lang.",
         "Spann das lange Bein fest an, Zehen zu dir.",
@@ -676,7 +676,16 @@
           "reps": 10,
           "tempo": "2-1-3",
           "band": "loop-orange",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Leg dich auf den Rücken auf die Matte, Loop um beide Fußgelenke. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang.",
+            "steps": [
+              "Leg dich hin, Loop um die Fußgelenke, ein Bein aufgestellt.",
+              "Spann das lange Bein fest an, Zehen zu dir.",
+              "Heb es gestreckt bis auf Kniehöhe des anderen Beins.",
+              "Langsam ablegen. Erst links, dann Beine tauschen."
+            ]
+          }
         },
         {
           "label": "Stufe 5 · Loop blau um die Fußgelenke",
@@ -684,7 +693,16 @@
           "reps": 10,
           "tempo": "2-1-3",
           "band": "loop-blue",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Leg dich auf den Rücken auf die Matte, Loop um beide Fußgelenke. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang.",
+            "steps": [
+              "Leg dich hin, Loop um die Fußgelenke, ein Bein aufgestellt.",
+              "Spann das lange Bein fest an, Zehen zu dir.",
+              "Heb es gestreckt bis auf Kniehöhe des anderen Beins.",
+              "Langsam ablegen. Erst links, dann Beine tauschen."
+            ]
+          }
         }
       ],
       "regressTo": "quad-set",
@@ -723,7 +741,7 @@
       "steps": [
         "Band auf Kniehöhe in der Tür, Schlaufe hinter das linke Knie.",
         "Gesicht zur Tür, Knie leicht beugen, Ferse bleibt unten.",
-        "Knie gegen das Band ganz strecken, 2 s fest anspannen.",
+        "Knie gegen das Band ganz strecken und oben fest anspannen.",
         "Langsam zurück. Danach Schlaufe ans rechte Knie."
       ],
       "feel": "Du spürst den vorderen Oberschenkel direkt über dem Knie fest werden.",
@@ -822,10 +840,10 @@
     },
     {
       "id": "wall-sit",
-      "name": "Wandsitz isometrisch (30–45°)",
+      "name": "Wandsitz (isometrisch)",
       "description": "Mit dem Rücken an der Wand in leichter Kniebeugung halten – Kraft ohne Bewegung im Gelenk.",
       "short": "Mit dem Rücken an der Wand in leichter Kniebeuge halten – Kraft ohne Bewegung im Gelenk.",
-      "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: Stufe 1–2 ca. 30°, ab Stufe 3 bis 45° – nie tiefer.",
+      "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 30° bis höchstens 45° – nie tiefer.",
       "steps": [
         "Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.",
         "Rutsch an der Wand runter, bis die Knie leicht gebeugt sind.",
@@ -865,7 +883,16 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 30° – nicht tiefer.",
+            "steps": [
+              "Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.",
+              "Rutsch an der Wand runter, bis die Knie ca. 30° gebeugt sind.",
+              "Halten – Gewicht auf beiden Fersen, Knie über den Füßen.",
+              "Schieb dich an der Wand wieder hoch."
+            ]
+          }
         },
         {
           "label": "30° · 4 × 30 s",
@@ -874,7 +901,16 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 30° – nicht tiefer.",
+            "steps": [
+              "Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.",
+              "Rutsch an der Wand runter, bis die Knie ca. 30° gebeugt sind.",
+              "Halten – Gewicht auf beiden Fersen, Knie über den Füßen.",
+              "Schieb dich an der Wand wieder hoch."
+            ]
+          }
         },
         {
           "label": "45° · 5 × 30 s",
@@ -883,7 +919,16 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 45° – nicht tiefer.",
+            "steps": [
+              "Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.",
+              "Rutsch an der Wand runter, bis die Knie ca. 45° gebeugt sind.",
+              "Halten – Gewicht auf beiden Fersen, Knie über den Füßen.",
+              "Schieb dich an der Wand wieder hoch."
+            ]
+          }
         },
         {
           "label": "45° · 5 × 45 s",
@@ -892,7 +937,16 @@
           "hold": 45,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 45° – nicht tiefer.",
+            "steps": [
+              "Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.",
+              "Rutsch an der Wand runter, bis die Knie ca. 45° gebeugt sind.",
+              "Halten – Gewicht auf beiden Fersen, Knie über den Füßen.",
+              "Schieb dich an der Wand wieder hoch."
+            ]
+          }
         }
       ],
       "regressTo": "tke",
@@ -926,7 +980,7 @@
       "name": "Aufstehen vom Stuhl",
       "description": "Kontrolliert aufstehen und hinsetzen – die wichtigste Alltagsbewegung, Schritt für Schritt kräftiger.",
       "short": "Kontrolliert aufstehen und hinsetzen – die wichtigste Alltagsbewegung, Schritt für Schritt kräftiger.",
-      "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Am Anfang ein Kissen auf die Sitzfläche (höherer Sitz). Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt. Ab Stufe 4 (versetzt): linker Fuß eine halbe Fußlänge weiter hinten.",
+      "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt.",
       "steps": [
         "Setz dich vorn auf den festen Stuhl, Arme vor der Brust.",
         "Neig den Oberkörper vor, Nase über die Zehen.",
@@ -965,7 +1019,16 @@
           "reps": 8,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Leg ein Kissen auf die Sitzfläche (höherer Sitz). Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt.",
+            "steps": [
+              "Setz dich vorn aufs Kissen, Arme vor der Brust.",
+              "Neig den Oberkörper vor, Nase über die Zehen.",
+              "Steh über beide Beine gleichmäßig auf.",
+              "Setz dich langsam (3 s) wieder hin, ohne zu plumpsen."
+            ]
+          }
         },
         {
           "label": "Hoher Sitz · 3 × 10",
@@ -973,7 +1036,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Leg ein Kissen auf die Sitzfläche (höherer Sitz). Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt.",
+            "steps": [
+              "Setz dich vorn aufs Kissen, Arme vor der Brust.",
+              "Neig den Oberkörper vor, Nase über die Zehen.",
+              "Steh über beide Beine gleichmäßig auf.",
+              "Setz dich langsam (3 s) wieder hin, ohne zu plumpsen."
+            ]
+          }
         },
         {
           "label": "Normale Stuhlhöhe · 3 × 12",
@@ -981,7 +1053,10 @@
           "reps": 12,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Diesmal ohne Kissen. Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt."
+          }
         },
         {
           "label": "Versetzt (links hinten) · 3 × 10",
@@ -989,7 +1064,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Setz dich vorn auf die Kante, Arme vor der Brust gekreuzt. Der linke Fuß steht eine halbe Fußlänge weiter hinten als der rechte.",
+            "steps": [
+              "Vorn auf den Stuhl, linker Fuß etwas weiter hinten.",
+              "Neig den Oberkörper vor, Nase über die Zehen.",
+              "Steh auf – das linke Bein arbeitet dabei etwas mehr.",
+              "Setz dich langsam (3 s) wieder hin, ohne zu plumpsen."
+            ]
+          }
         },
         {
           "label": "Versetzt (links hinten) · 3 × 12",
@@ -997,7 +1081,16 @@
           "reps": 12,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Setz dich vorn auf die Kante, Arme vor der Brust gekreuzt. Der linke Fuß steht eine halbe Fußlänge weiter hinten als der rechte.",
+            "steps": [
+              "Vorn auf den Stuhl, linker Fuß etwas weiter hinten.",
+              "Neig den Oberkörper vor, Nase über die Zehen.",
+              "Steh auf – das linke Bein arbeitet dabei etwas mehr.",
+              "Setz dich langsam (3 s) wieder hin, ohne zu plumpsen."
+            ]
+          }
         }
       ],
       "regressTo": "wall-sit",
@@ -1036,14 +1129,14 @@
     },
     {
       "id": "mini-squat",
-      "name": "Mini-Kniebeuge mit Loop (0–60°)",
-      "description": "Kleine Kniebeuge mit Loop über den Knien – Beinachse stabil halten, Tiefe streng begrenzt.",
-      "short": "Kleine Kniebeuge mit Loop – Beinachse stabil halten, Tiefe streng begrenzt.",
-      "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit, Loop knapp oberhalb der Knie. Tiefe je Stufe: 30°, 45°, höchstens 60°.",
+      "name": "Mini-Kniebeuge",
+      "description": "Kleine Kniebeuge – Beinachse stabil halten, Tiefe streng begrenzt. In den höheren Stufen mit Loop über den Knien.",
+      "short": "Kleine Kniebeuge – Beinachse stabil halten, Tiefe streng begrenzt.",
+      "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit. Tiefe: höchstens so weit, wie es angegeben ist.",
       "steps": [
-        "Gesicht zur Wand, eine Armlänge Abstand, Loop über den Knien.",
+        "Gesicht zur Wand, eine Armlänge Abstand, Füße hüftbreit.",
         "Schieb das Gesäß nach hinten wie zum Hinsetzen.",
-        "Beug nur bis zur Stufen-Tiefe, Knie drücken leicht nach außen.",
+        "Beug nur so tief wie angegeben, die Knie bleiben über den Füßen.",
         "Über die Fersen aufrichten, oben Gesäß anspannen."
       ],
       "feel": "Du spürst Oberschenkel und seitliches Gesäß – das Knie bleibt schmerzarm.",
@@ -1079,7 +1172,16 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit. Tiefe: höchstens 30°.",
+            "steps": [
+              "Gesicht zur Wand, eine Armlänge Abstand, Füße hüftbreit.",
+              "Schieb das Gesäß nach hinten wie zum Hinsetzen.",
+              "Beug höchstens 30°, die Knie bleiben über den Füßen.",
+              "Über die Fersen aufrichten, oben Gesäß anspannen."
+            ]
+          }
         },
         {
           "label": "0–45° Loop orange · 3 × 10",
@@ -1087,7 +1189,17 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": "loop-orange",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Kleine Kniebeuge mit Loop – Beinachse stabil halten, Tiefe streng begrenzt.",
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit, Loop knapp oberhalb der Knie. Tiefe: höchstens 45°.",
+            "steps": [
+              "Gesicht zur Wand, eine Armlänge Abstand, Loop über den Knien.",
+              "Schieb das Gesäß nach hinten wie zum Hinsetzen.",
+              "Beug höchstens 45°, Knie drücken leicht gegen den Loop.",
+              "Über die Fersen aufrichten, oben Gesäß anspannen."
+            ]
+          }
         },
         {
           "label": "0–60° Loop orange · 3 × 12",
@@ -1095,7 +1207,17 @@
           "reps": 12,
           "tempo": "3-1-2",
           "band": "loop-orange",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Kleine Kniebeuge mit Loop – Beinachse stabil halten, Tiefe streng begrenzt.",
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit, Loop knapp oberhalb der Knie. Tiefe: höchstens 60°.",
+            "steps": [
+              "Gesicht zur Wand, eine Armlänge Abstand, Loop über den Knien.",
+              "Schieb das Gesäß nach hinten wie zum Hinsetzen.",
+              "Beug höchstens 60°, Knie drücken leicht gegen den Loop.",
+              "Über die Fersen aufrichten, oben Gesäß anspannen."
+            ]
+          }
         },
         {
           "label": "0–60° Loop blau · 3 × 12",
@@ -1103,7 +1225,17 @@
           "reps": 12,
           "tempo": "3-1-2",
           "band": "loop-blue",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Kleine Kniebeuge mit Loop – Beinachse stabil halten, Tiefe streng begrenzt.",
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit, Loop knapp oberhalb der Knie. Tiefe: höchstens 60°.",
+            "steps": [
+              "Gesicht zur Wand, eine Armlänge Abstand, Loop über den Knien.",
+              "Schieb das Gesäß nach hinten wie zum Hinsetzen.",
+              "Beug höchstens 60°, Knie drücken leicht gegen den Loop.",
+              "Über die Fersen aufrichten, oben Gesäß anspannen."
+            ]
+          }
         }
       ],
       "regressTo": "sit-to-stand",
@@ -1456,13 +1588,13 @@
     },
     {
       "id": "glute-bridge",
-      "name": "Gesäßbrücke mit Loop",
-      "description": "Becken heben, Knie gegen den Loop nach außen – kräftigt Gesäß und Beinrückseite ohne Kniebelastung.",
-      "short": "Becken heben, Knie gegen den Loop – kräftigt Gesäß und Beinrückseite, schont das Knie.",
-      "setup": "Leg dich auf den Rücken auf die Matte. Loop knapp über den Knien, Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt). Arme neben dem Körper. Stufe 4: oben abwechselnd einen Fuß kurz anheben (Marschieren). Stufe 5: nur das linke Bein drückt, das rechte ist gestreckt in der Luft.",
+      "name": "Gesäßbrücke",
+      "description": "Becken heben – kräftigt Gesäß und Beinrückseite ohne Kniebelastung. In den mittleren Stufen mit Loop über den Knien.",
+      "short": "Becken heben – kräftigt Gesäß und Beinrückseite, schont das Knie.",
+      "setup": "Leg dich auf den Rücken auf die Matte. Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt). Arme neben dem Körper.",
       "steps": [
-        "Rückenlage, Loop über den Knien, Füße eher weit weg.",
-        "Drück die Knie leicht nach außen gegen den Loop.",
+        "Rückenlage, Füße hüftbreit und eher weit weg.",
+        "Die Knie bleiben hüftbreit, die Fersen drücken in den Boden.",
         "Gesäß anspannen und Becken heben bis zur geraden Linie.",
         "Kurz halten, langsam Wirbel für Wirbel ablegen."
       ],
@@ -1507,7 +1639,17 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": "loop-orange",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "short": "Becken heben, Knie gegen den Loop – kräftigt Gesäß und Beinrückseite, schont das Knie.",
+            "setup": "Leg dich auf den Rücken auf die Matte. Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt), Arme neben dem Körper. Loop knapp über den Knien.",
+            "steps": [
+              "Rückenlage, Loop über den Knien, Füße eher weit weg.",
+              "Drück die Knie leicht nach außen gegen den Loop.",
+              "Gesäß anspannen und Becken heben bis zur geraden Linie.",
+              "Kurz halten, langsam Wirbel für Wirbel ablegen."
+            ]
+          }
         },
         {
           "label": "Loop blau · 3 × 12, oben 2 s",
@@ -1515,7 +1657,17 @@
           "reps": 12,
           "tempo": "2-2-2",
           "band": "loop-blue",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "short": "Becken heben, Knie gegen den Loop – kräftigt Gesäß und Beinrückseite, schont das Knie.",
+            "setup": "Leg dich auf den Rücken auf die Matte. Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt), Arme neben dem Körper. Loop knapp über den Knien.",
+            "steps": [
+              "Rückenlage, Loop über den Knien, Füße eher weit weg.",
+              "Drück die Knie leicht nach außen gegen den Loop.",
+              "Gesäß anspannen und Becken heben bis zur geraden Linie.",
+              "Kurz halten, langsam Wirbel für Wirbel ablegen."
+            ]
+          }
         },
         {
           "label": "Marschieren mit Loop orange · 3 × 8 je Seite",
@@ -1523,7 +1675,17 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": "loop-orange",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Becken oben halten und mit Loop abwechselnd die Füße anheben – Gesäß und Rumpf arbeiten zusammen.",
+            "setup": "Leg dich auf den Rücken auf die Matte. Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt), Arme neben dem Körper. Loop knapp über den Knien.",
+            "steps": [
+              "Rückenlage, Loop über den Knien, Füße eher weit weg.",
+              "Drück die Knie leicht nach außen gegen den Loop.",
+              "Becken heben, dann abwechselnd einen Fuß kurz anheben.",
+              "Das Becken bleibt oben und waagerecht. Danach langsam ablegen."
+            ]
+          }
         },
         {
           "label": "Einbeinig links · 3 × 8",
@@ -1531,7 +1693,17 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Becken mit dem linken Bein heben – kräftigt Gesäß und Beinrückseite gezielt links.",
+            "setup": "Leg dich auf den Rücken auf die Matte, Arme neben dem Körper. Linker Fuß aufgestellt und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt), das rechte Bein ist gestreckt in der Luft.",
+            "steps": [
+              "Rückenlage, linker Fuß aufgestellt, rechtes Bein gestreckt.",
+              "Drück die linke Ferse in den Boden, das Knie bleibt gerade.",
+              "Gesäß anspannen, Becken heben – es bleibt waagerecht.",
+              "Kurz halten, langsam Wirbel für Wirbel ablegen."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -1566,12 +1738,12 @@
     },
     {
       "id": "clamshell",
-      "name": "Muschel (Clamshell) mit Loop",
+      "name": "Muschel (Clamshell)",
       "description": "In Seitlage das obere Knie öffnen – kräftigt den Gesäßmuskel, der das Knie in der Achse hält.",
       "short": "In Seitlage das obere Knie öffnen – kräftigt den Gesäßmuskel, der das Knie in der Spur hält.",
-      "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen. Loop knapp über den Knien.",
+      "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen.",
       "steps": [
-        "Seitlage, Knie gebeugt, Fersen zusammen, Loop über den Knien.",
+        "Seitlage, Hüfte und Knie gebeugt, Fersen zusammen.",
         "Öffne das obere Knie wie eine Muschel.",
         "Das Becken bleibt still und rollt nicht nach hinten.",
         "Langsam schließen. Danach auf die andere Seite legen."
@@ -1616,7 +1788,16 @@
           "reps": 12,
           "tempo": "2-1-2",
           "band": "loop-orange",
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen. Loop knapp über den Knien.",
+            "steps": [
+              "Seitlage, Knie gebeugt, Fersen zusammen, Loop über den Knien.",
+              "Öffne das obere Knie wie eine Muschel.",
+              "Das Becken bleibt still und rollt nicht nach hinten.",
+              "Langsam schließen. Danach auf die andere Seite legen."
+            ]
+          }
         },
         {
           "label": "Loop orange · 3 × 15, oben 2 s",
@@ -1624,7 +1805,16 @@
           "reps": 15,
           "tempo": "2-2-2",
           "band": "loop-orange",
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen. Loop knapp über den Knien.",
+            "steps": [
+              "Seitlage, Knie gebeugt, Fersen zusammen, Loop über den Knien.",
+              "Öffne das obere Knie wie eine Muschel.",
+              "Das Becken bleibt still und rollt nicht nach hinten.",
+              "Langsam schließen. Danach auf die andere Seite legen."
+            ]
+          }
         },
         {
           "label": "Loop blau · 3 × 15",
@@ -1632,7 +1822,16 @@
           "reps": 15,
           "tempo": "2-1-2",
           "band": "loop-blue",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen. Loop knapp über den Knien.",
+            "steps": [
+              "Seitlage, Knie gebeugt, Fersen zusammen, Loop über den Knien.",
+              "Öffne das obere Knie wie eine Muschel.",
+              "Das Becken bleibt still und rollt nicht nach hinten.",
+              "Langsam schließen. Danach auf die andere Seite legen."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -1670,7 +1869,7 @@
       "name": "Seitliches Beinheben im Liegen",
       "description": "Gestrecktes oberes Bein in Seitlage anheben – stärkt den mittleren Gesäßmuskel.",
       "short": "Gestrecktes oberes Bein in Seitlage anheben – stärkt den mittleren Gesäßmuskel.",
-      "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers. Ab Stufe 3: Loop knapp über den Knien.",
+      "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers.",
       "steps": [
         "Seitlage, unteres Bein leicht gebeugt, oberes Bein lang.",
         "Die Fußspitze zeigt nach vorn, nicht zur Decke.",
@@ -1726,7 +1925,16 @@
           "reps": 12,
           "tempo": "2-1-2",
           "band": "loop-orange",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers. Loop knapp über den Knien.",
+            "steps": [
+              "Seitlage, Loop über den Knien, oberes Bein lang.",
+              "Die Fußspitze zeigt nach vorn, nicht zur Decke.",
+              "Heb das obere Bein ca. 30–40 cm an, kurz halten.",
+              "Langsam senken. Danach auf die andere Seite legen."
+            ]
+          }
         },
         {
           "label": "Loop blau · 3 × 15",
@@ -1734,7 +1942,16 @@
           "reps": 15,
           "tempo": "2-1-2",
           "band": "loop-blue",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers. Loop knapp über den Knien.",
+            "steps": [
+              "Seitlage, Loop über den Knien, oberes Bein lang.",
+              "Die Fußspitze zeigt nach vorn, nicht zur Decke.",
+              "Heb das obere Bein ca. 30–40 cm an, kurz halten.",
+              "Langsam senken. Danach auf die andere Seite legen."
+            ]
+          }
         }
       ],
       "regressTo": "clamshell",
@@ -1934,7 +2151,16 @@
           "reps": 15,
           "tempo": "2-1-2",
           "band": "green",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich seitlich zur Tür, die linke Schulter zeigt zur Tür, gut einen Schritt entfernt. Steh frei, die Hand bleibt nah am Türrahmen oder an der Wand. Schlaufe ums rechte Fußgelenk, links ist Standbein mit weichem Knie. Für die andere Seite umdrehen.",
+            "steps": [
+              "Band unten in der Tür, Schlaufe ums rechte Fußgelenk.",
+              "Linke Seite zur Tür, frei stehen, die Hand bleibt in Reichweite.",
+              "Rechtes Bein gestreckt 20–30° zur Seite führen, kurz halten.",
+              "Langsam zurück. Danach umdrehen: Schlaufe links, rechts Standbein."
+            ]
+          }
         }
       ],
       "regressTo": "side-lying-hip-abduction",
@@ -2255,7 +2481,17 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "short": "Linke Ferse auf dem Stuhl, Becken heben – Beinbeuger und Gesäß links, bei fast gestrecktem Knie.",
+            "setup": "Stell einen festen Stuhl ohne Rollen vor die Matte (Lehne an der Wand). Leg dich auf den Rücken, die linke Ferse auf die Sitzfläche, Knie nur leicht gebeugt (ca. 20–30°). Das rechte Bein ist gestreckt in der Luft, Arme neben dem Körper.",
+            "steps": [
+              "Rückenlage, linke Ferse auf den festen Stuhl.",
+              "Rechtes Bein in die Luft, linke Ferse in die Sitzfläche drücken.",
+              "Becken heben, bis Schultern, Hüfte und Ferse eine Linie bilden.",
+              "Kurz halten, langsam absenken."
+            ]
+          }
         }
       ],
       "regressTo": "seated-hamstring-curl",
@@ -2304,12 +2540,12 @@
       "name": "Wadenheben",
       "description": "Auf die Zehenspitzen und langsam zurück – kräftige Waden entlasten das Knie beim Gehen.",
       "short": "Auf die Zehenspitzen und langsam zurück – kräftige Waden entlasten das Knie beim Gehen.",
-      "setup": "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt, Füße hüftbreit. Leg die Hände auf Brusthöhe leicht an die Wand. Ab Stufe 3 nur auf dem linken Bein, danach rechts gleich viele.",
+      "setup": "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt, Füße hüftbreit. Leg die Hände auf Brusthöhe leicht an die Wand.",
       "steps": [
         "Gesicht zur Wand, ca. 30 cm Abstand, Hände an die Wand.",
         "Drück dich gleichmäßig auf die Zehenspitzen hoch.",
         "Oben kurz halten.",
-        "Langsam (3 s) absenken."
+        "Langsam absenken."
       ],
       "feel": "Du spürst die Waden fest werden.",
       "category": "kraft",
@@ -2359,7 +2595,16 @@
           "reps": 6,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt. Leg die Hände auf Brusthöhe leicht an die Wand. Stell dich aufs linke Bein, der rechte Fuß ist vom Boden gelöst. Rechts zum Ausgleich danach gleich viele.",
+            "steps": [
+              "Gesicht zur Wand, Hände an die Wand, aufs linke Bein stellen.",
+              "Drück dich links langsam auf die Zehenspitzen hoch.",
+              "Oben kurz halten.",
+              "Langsam absenken."
+            ]
+          }
         },
         {
           "label": "Einbeinig links · 3 × 8",
@@ -2367,7 +2612,16 @@
           "reps": 8,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt. Leg die Hände auf Brusthöhe leicht an die Wand. Stell dich aufs linke Bein, der rechte Fuß ist vom Boden gelöst. Rechts zum Ausgleich danach gleich viele.",
+            "steps": [
+              "Gesicht zur Wand, Hände an die Wand, aufs linke Bein stellen.",
+              "Drück dich links langsam auf die Zehenspitzen hoch.",
+              "Oben kurz halten.",
+              "Langsam absenken."
+            ]
+          }
         },
         {
           "label": "Einbeinig links · 3 × 10",
@@ -2375,7 +2629,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt. Leg die Hände auf Brusthöhe leicht an die Wand. Stell dich aufs linke Bein, der rechte Fuß ist vom Boden gelöst. Rechts zum Ausgleich danach gleich viele.",
+            "steps": [
+              "Gesicht zur Wand, Hände an die Wand, aufs linke Bein stellen.",
+              "Drück dich links langsam auf die Zehenspitzen hoch.",
+              "Oben kurz halten.",
+              "Langsam absenken."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -2409,7 +2672,7 @@
       "name": "Einbeinstand links",
       "description": "Auf dem linken Bein stehen und ruhig bleiben – schult die Gelenkwahrnehmung nach der Meniskusverletzung.",
       "short": "Auf dem linken Bein ruhig stehen – schult Gleichgewicht und Kniekontrolle.",
-      "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Stufe 3: auf einem Kissen oder der gefalteten Matte. Stufe 4: rechter Fuß tippt nach vorn, zur Seite und nach hinten. Stufe 5: Band vor dem Bauch auseinanderziehen.",
+      "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht.",
       "steps": [
         "Seitlich neben die Wand, Hand in Reichweite.",
         "Verlagere das Gewicht aufs linke Bein, Knie leicht gebeugt.",
@@ -2460,7 +2723,16 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Die Augen schließt du erst, wenn du ruhig stehst.",
+            "steps": [
+              "Seitlich neben die Wand, Hand in Reichweite.",
+              "Verlagere das Gewicht aufs linke Bein, Knie leicht gebeugt.",
+              "Rechten Fuß lösen, ruhig werden, dann die Augen schließen.",
+              "Halten. Bei Wackeln: Augen auf und an die Wand fassen."
+            ]
+          }
         },
         {
           "label": "Auf Kissen/gefalteter Matte · 3 × 30 s",
@@ -2469,7 +2741,16 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Leg ein Kissen oder die gefaltete Matte unter den linken Fuß.",
+            "steps": [
+              "Seitlich neben die Wand, Hand in Reichweite.",
+              "Linker Fuß mittig aufs Kissen, Knie leicht gebeugt.",
+              "Rechten Fuß lösen, Becken waagerecht, Blick auf einen Punkt.",
+              "Halten. Rechts gern auch kurz zum Ausgleich."
+            ]
+          }
         },
         {
           "label": "Stern-Tippen rechts (vorn/seitlich/hinten) · 3 × 30 s",
@@ -2478,7 +2759,16 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Stell dir einen halben Stern vor dem rechten Fuß vor.",
+            "steps": [
+              "Seitlich neben die Wand, Hand in Reichweite.",
+              "Verlagere das Gewicht aufs linke Bein, Knie leicht gebeugt.",
+              "Rechter Fuß tippt nach vorn, zur Seite und nach hinten.",
+              "Links ruhig stehen bleiben, ohne das Knie zu drehen."
+            ]
+          }
         },
         {
           "label": "Band-Störung: Band in den Händen ziehen · 3 × 30 s",
@@ -2487,7 +2777,16 @@
           "hold": 30,
           "tempo": null,
           "band": "red",
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Halte das Band vor dem Bauch in beiden Händen.",
+            "steps": [
+              "Seitlich neben die Wand, Band vor dem Bauch.",
+              "Verlagere das Gewicht aufs linke Bein, Knie leicht gebeugt.",
+              "Rechten Fuß lösen, Becken waagerecht, Blick auf einen Punkt.",
+              "Band ruhig auseinanderziehen und lösen, das Knie bleibt still."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -2837,7 +3136,16 @@
           "reps": 8,
           "tempo": "2-2-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Leg dich auf den Bauch auf die Matte, Kissen unter dem Becken, Stirn auf einem kleinen Handtuch. In jeder Hand eine 0,5-l-Flasche. Drückt die Bauchlage aufs linke Knie: gefaltetes Handtuch darunter.",
+            "steps": [
+              "Bauchlage, Stirn aufs Handtuch, in jeder Hand eine Flasche.",
+              "Y: Arme schräg vorn, Daumen hoch, leicht abheben.",
+              "T: Arme seitlich abheben. W: Ellbogen gebeugt zur Hüfte ziehen.",
+              "Jede Form kurz halten. Y + T + W = eine Wiederholung."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -2951,7 +3259,15 @@
           "reps": 12,
           "tempo": "2-2-2",
           "band": "loop-blue",
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Gesicht zur Wand, Unterarme an der Wand, Loop um die Handgelenke.",
+              "Drück die Handgelenke leicht nach außen gegen den Loop.",
+              "Lass die Unterarme hochgleiten und löse sie oben kurz.",
+              "Langsam zurück, der Loop bleibt gespannt."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -3399,7 +3715,16 @@
           "reps": 12,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die linke Seite (für den rechten Arm), Kopf gestützt, Kissen zwischen den Knien. Oberer Ellbogen 90° gebeugt am Körper, Handtuchrolle darunter, in der oberen Hand eine 0,5-l-Flasche.",
+            "steps": [
+              "Seitlage, oberer Ellbogen 90° am Körper, Handtuch darunter.",
+              "Dreh den Unterarm mit der 0,5-l-Flasche langsam nach oben.",
+              "Der Ellbogen bleibt am Handtuch.",
+              "Langsam zurück. Danach auf die andere Seite legen."
+            ]
+          }
         },
         {
           "label": "1-l-Flasche · 3 × 12",
@@ -3407,7 +3732,16 @@
           "reps": 12,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die linke Seite (für den rechten Arm), Kopf gestützt, Kissen zwischen den Knien. Oberer Ellbogen 90° gebeugt am Körper, Handtuchrolle darunter, in der oberen Hand eine 1-l-Flasche.",
+            "steps": [
+              "Seitlage, oberer Ellbogen 90° am Körper, Handtuch darunter.",
+              "Dreh den Unterarm mit der 1-l-Flasche langsam nach oben.",
+              "Der Ellbogen bleibt am Handtuch.",
+              "Langsam zurück. Danach auf die andere Seite legen."
+            ]
+          }
         },
         {
           "label": "1-l-Flasche · 3 × 15",
@@ -3415,7 +3749,16 @@
           "reps": 15,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg dich auf die linke Seite (für den rechten Arm), Kopf gestützt, Kissen zwischen den Knien. Oberer Ellbogen 90° gebeugt am Körper, Handtuchrolle darunter, in der oberen Hand eine 1-l-Flasche.",
+            "steps": [
+              "Seitlage, oberer Ellbogen 90° am Körper, Handtuch darunter.",
+              "Dreh den Unterarm mit der 1-l-Flasche langsam nach oben.",
+              "Der Ellbogen bleibt am Handtuch.",
+              "Langsam zurück. Danach auf die andere Seite legen."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -4384,7 +4727,16 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": "yellow",
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "short": "In Rückenlage die Arme gegen das Band halten – Rumpfkontrolle ohne Kniebelastung.",
+            "steps": [
+              "Band unten in der Tür, Rückenlage mit dem Kopf zur Tür.",
+              "Arme gestreckt zur Decke halten, Rücken flach am Boden.",
+              "Beide Füße bleiben am Boden. Ausatmen, Bauch anspannen.",
+              "Einatmen, etwas lockern – die Arme bleiben oben."
+            ]
+          }
         },
         {
           "label": "Rot · Ferse gleitet aus · 2 × 8 je Seite",
@@ -4408,7 +4760,17 @@
           "reps": 8,
           "tempo": "3-1-2",
           "band": "green",
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "short": "In Rückenlage die Arme gegen das Band halten und ein Bein aus der Tischposition senken.",
+            "setup": "Leg dich auf den Rücken auf die Matte, Kopf zur Tür, ca. 1 m vor der Tür. Bandenden greifen, Arme gestreckt Richtung Decke. Beide Beine in die Tischposition: Hüfte und Knie 90°, Unterschenkel waagerecht. Mit Schulterschutz ersetzt die App diese Übung.",
+            "steps": [
+              "Band unten in der Tür, Rückenlage mit dem Kopf zur Tür.",
+              "Arme zur Decke, Beine in Tischposition, Rücken flach.",
+              "Ein Bein langsam senken, bis die Ferse fast den Boden berührt.",
+              "Zurück, dann das andere Bein."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -4454,7 +4816,7 @@
       "name": "Seitstütz erhöht an der Wand",
       "description": "Seitstütz mit erhöhtem Unterarm und gestreckten Beinen – seitliche Rumpfkraft ohne Knien.",
       "short": "Seitstütz mit erhöhtem Unterarm – seitliche Rumpfkraft ganz ohne Knien.",
-      "setup": "Stell dich seitlich zur Wand. Leg den Unterarm auf Schulterhöhe an die Wand, Ellbogen unter der Schulter. Die Füße stehen ca. einen Schritt von der Wand weg, Beine gestreckt. Ab Stufe 3: Unterarm auf einer stabilen Tischkante – nie auf einem Stuhl mit Rollen.",
+      "setup": "Stell dich seitlich zur Wand. Leg den Unterarm auf Schulterhöhe an die Wand, Ellbogen unter der Schulter. Die Füße stehen ca. einen Schritt von der Wand weg, Beine gestreckt.",
       "steps": [
         "Seitlich zur Wand, Unterarm an der Wand, Füße einen Schritt weg.",
         "Beine gestreckt, der Körper bildet eine gerade Linie.",
@@ -4512,7 +4874,17 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "short": "Seitstütz an der Tischkante – seitliche Rumpfkraft ganz ohne Knien.",
+            "setup": "Stell dich seitlich neben einen stabilen Tisch, der an der Wand steht. Leg den Unterarm auf die Tischkante, Ellbogen unter der Schulter. Die Füße stehen ca. zwei Schritte vom Tisch weg, Beine gestreckt. Nie auf einem Stuhl mit Rollen.",
+            "steps": [
+              "Seitlich zum Tisch, Unterarm auf die Kante, Füße weiter weg.",
+              "Beine gestreckt, der Körper bildet eine gerade Linie.",
+              "Becken nach vorn schieben und halten.",
+              "Lösen, umdrehen, andere Seite."
+            ]
+          }
         },
         {
           "label": "Tischkante · 3 × 30 s je Seite",
@@ -4521,7 +4893,17 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "short": "Seitstütz an der Tischkante – seitliche Rumpfkraft ganz ohne Knien.",
+            "setup": "Stell dich seitlich neben einen stabilen Tisch, der an der Wand steht. Leg den Unterarm auf die Tischkante, Ellbogen unter der Schulter. Die Füße stehen ca. zwei Schritte vom Tisch weg, Beine gestreckt. Nie auf einem Stuhl mit Rollen.",
+            "steps": [
+              "Seitlich zum Tisch, Unterarm auf die Kante, Füße weiter weg.",
+              "Beine gestreckt, der Körper bildet eine gerade Linie.",
+              "Becken nach vorn schieben und halten.",
+              "Lösen, umdrehen, andere Seite."
+            ]
+          }
         }
       ],
       "regressTo": "pallof-press",
@@ -5972,7 +6354,15 @@
           "reps": 10,
           "tempo": "3-0-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Hände neben dem Gesäß an die Stuhlkante, Finger nach vorn.",
+              "Gesäß vor den Stuhl schieben, die Beine helfen nur wenig.",
+              "Beug die Ellbogen nach hinten, nur ein kleines Stück absenken.",
+              "Über die Handballen hochdrücken, Schultern bleiben tief."
+            ]
+          }
         },
         {
           "label": "Linkes Bein entlastet · 3 × 10",
@@ -5980,7 +6370,15 @@
           "reps": 10,
           "tempo": "3-0-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Hände neben dem Gesäß an die Stuhlkante, Finger nach vorn.",
+              "Gesäß vor den Stuhl schieben, linkes Bein nur leicht aufsetzen.",
+              "Beug die Ellbogen nach hinten, nur ein kleines Stück absenken.",
+              "Über die Handballen hochdrücken, Schultern bleiben tief."
+            ]
+          }
         }
       ],
       "regressTo": "band-triceps-extension",
@@ -6185,7 +6583,15 @@
           "hold": 5,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "steps": [
+              "Hände auf die Armlehnen, Ellbogen leicht gebeugt.",
+              "Schultern aktiv nach unten drücken.",
+              "Arme strecken, die Beine helfen mit – Gesäß hebt ab, halten.",
+              "Langsam wieder absetzen."
+            ]
+          }
         },
         {
           "label": "Beine helfen mit · 2 × 5 × 10 s",
@@ -6194,7 +6600,15 @@
           "hold": 10,
           "tempo": null,
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "steps": [
+              "Hände auf die Armlehnen, Ellbogen leicht gebeugt.",
+              "Schultern aktiv nach unten drücken.",
+              "Arme strecken, die Beine helfen mit – Gesäß hebt ab, halten.",
+              "Langsam wieder absetzen."
+            ]
+          }
         },
         {
           "label": "Links entlastet · 3 × 5 × 10 s",
@@ -6203,7 +6617,15 @@
           "hold": 10,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Hände auf die Armlehnen, Ellbogen leicht gebeugt.",
+              "Schultern aktiv nach unten drücken.",
+              "Arme strecken, links nur leicht aufsetzen – oben halten.",
+              "Langsam wieder absetzen."
+            ]
+          }
         },
         {
           "label": "Nur rechts Bodenkontakt · 3 × 5 × 15 s",
@@ -6212,7 +6634,15 @@
           "hold": 15,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Hände auf die Armlehnen, Ellbogen leicht gebeugt.",
+              "Schultern aktiv nach unten drücken.",
+              "Arme strecken, nur der rechte Fuß bleibt am Boden – halten.",
+              "Langsam wieder absetzen."
+            ]
+          }
         }
       ],
       "regressTo": null,
@@ -6290,7 +6720,10 @@
           "reps": 8,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Setz dich auf einen festen Stuhl ohne Rollen (Lehne an der Wand), ein Kissen auf der Sitzfläche macht ihn höher. Rechter Fuß unter dem Knie, linker Fuß eine halbe Fußlänge weiter vorn. Arme vor der Brust gekreuzt."
+          }
         },
         {
           "label": "Normale Höhe · 2 × 10",
@@ -6314,7 +6747,15 @@
           "reps": 8,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 75
+          "rest": 75,
+          "text": {
+            "steps": [
+              "Rechter Fuß unter dem Knie, linker Fuß etwas vorn.",
+              "Oberkörper vor, Gewicht deutlich aufs rechte Bein.",
+              "Über das rechte Bein aufstehen, links berühren nur die Zehen.",
+              "Langsam (3 s) wieder hinsetzen."
+            ]
+          }
         }
       ],
       "regressTo": "sit-to-stand",
@@ -6395,7 +6836,15 @@
           "hold": 10,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, die nahe Hand mit Fingerkontakt.",
+              "Knie leicht gebeugt, nicht durchgedrückt.",
+              "Rechten Arm langsam nach vorn, zur Seite und hoch reichen.",
+              "Halten, dann den Arm wechseln."
+            ]
+          }
         },
         {
           "label": "Freihändig · 2 × 3 × 10 s",
@@ -6404,7 +6853,15 @@
           "hold": 10,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, freihändig aufs linke Bein stellen.",
+              "Knie leicht gebeugt, nicht durchgedrückt.",
+              "Rechten Arm langsam nach vorn, zur Seite und hoch reichen.",
+              "Halten, dann den Arm wechseln."
+            ]
+          }
         },
         {
           "label": "Freihändig · 3 × 3 × 15 s",
@@ -6413,7 +6870,15 @@
           "hold": 15,
           "tempo": null,
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, freihändig aufs linke Bein stellen.",
+              "Knie leicht gebeugt, nicht durchgedrückt.",
+              "Rechten Arm langsam nach vorn, zur Seite und hoch reichen.",
+              "Halten, dann den Arm wechseln."
+            ]
+          }
         },
         {
           "label": "Auf Kissen · 3 × 3 × 15 s",
@@ -6422,7 +6887,16 @@
           "hold": 15,
           "tempo": null,
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, die Hand in Reichweite. Stell dich mit dem linken Bein auf ein Kissen, Knie ganz leicht gebeugt. Mit Schulterschutz nimmt die App den einfachen Einbeinstand.",
+            "steps": [
+              "Seitlich an die Wand, mit dem linken Bein aufs Kissen.",
+              "Knie leicht gebeugt, nicht durchgedrückt.",
+              "Rechten Arm langsam nach vorn, zur Seite und hoch reichen.",
+              "Halten, dann den Arm wechseln."
+            ]
+          }
         }
       ],
       "regressTo": "single-leg-stance",
@@ -8775,7 +9249,10 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, Füße hüftbreit ca. zwei Schritte vor der Tür – du stehst fast aufrecht. Griffe fassen, die Hände bleiben unter Schulterhöhe."
+          }
         },
         {
           "label": "Steil · 3 × 10",
@@ -8783,7 +9260,10 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, Füße hüftbreit ca. zwei Schritte vor der Tür – du stehst fast aufrecht. Griffe fassen, die Hände bleiben unter Schulterhöhe."
+          }
         },
         {
           "label": "Mittel (½ Schritt näher) · 3 × 10",
@@ -8791,7 +9271,10 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, Füße hüftbreit ca. anderthalb Schritte vor der Tür, also etwas näher. Griffe fassen, die Hände bleiben unter Schulterhöhe."
+          }
         },
         {
           "label": "Flach (Füße fast unter dem Anker) · 3 × 10, 2 s halten",
@@ -8799,7 +9282,10 @@
           "reps": 10,
           "tempo": "2-2-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, Füße hüftbreit dicht an der Tür, fast unter dem Anker – du hängst flacher. Griffe fassen, die Hände bleiben unter Schulterhöhe."
+          }
         }
       ],
       "regressTo": "seated-row",
@@ -8840,7 +9326,7 @@
       "short": "Griffe zur Stirn ziehen und nach außen drehen – hintere Schulter und Rotatoren.",
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor. Griffe mit den Daumen nach hinten fassen. Mit Schulterschutz nimmt die App die tiefe Variante.",
       "steps": [
-        "Gesicht zur Tür, leicht zurücklehnen, Arme schräg nach oben.",
+        "Gesicht zur Tür, zurücklehnen, Arme schräg nach oben.",
         "Hände zur Stirn ziehen, Ellbogen hoch und weit.",
         "Am Ende die Hände nach hinten-oben drehen.",
         "Kurz halten, kontrolliert zurück."
@@ -8946,7 +9432,7 @@
       "short": "Mit gestreckten Armen in ein Y ziehen – unterer Trapez für eine tiefe Schulter.",
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust. Mit Schulterschutz ersetzt die App diese Übung.",
       "steps": [
-        "Gesicht zur Tür, Griffe vor der Brust, leicht zurücklehnen.",
+        "Gesicht zur Tür, Griffe vor der Brust, zurücklehnen.",
         "Arme gestreckt schräg nach oben in ein Y führen.",
         "Schultern tief, kurz halten.",
         "Langsam zurück."
@@ -9052,7 +9538,7 @@
       "short": "Arme seitlich öffnen, bis der Körper ein T bildet – wie ein Pull-Apart mit Körpergewicht.",
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust. Mit Schulterschutz nimmt die App die tiefe Variante.",
       "steps": [
-        "Gesicht zur Tür, Griffe vor der Brust, leicht zurücklehnen.",
+        "Gesicht zur Tür, Griffe vor der Brust, zurücklehnen.",
         "Arme fast gestreckt seitlich öffnen, bis ein T entsteht.",
         "Schulterblätter zusammen, kurz halten.",
         "Langsam zurück."
@@ -9159,7 +9645,7 @@
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust, Ellbogen weich.",
       "steps": [
         "Gesicht zur Tür, Griffe vor der Brust, Ellbogen weich.",
-        "Leicht zurücklehnen, der Körper bleibt gerade.",
+        "Zurücklehnen, der Körper bleibt gerade.",
         "Arme im weiten Bogen nach außen-hinten öffnen.",
         "Kurz halten, kontrolliert zurück."
       ],
@@ -9265,7 +9751,7 @@
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Fass beide Gurte zu einem Griff zusammen oder nutze nur einen. Stell dich im Schießstand seitlich zur Tür, die linke Schulter zeigt zur Tür, Füße schulterbreit. Für die linke Seite umdrehen.",
       "steps": [
         "Schießstand seitlich zur Tür, die rechte Hand am Griff.",
-        "Leicht zurücklehnen, der linke Arm zeigt lang nach vorn.",
+        "Zurücklehnen, der linke Arm zeigt lang nach vorn.",
         "Rechten Ellbogen zurückziehen bis zum Anker am Kinn.",
         "Kurz halten, zurück. Danach umdrehen, links ziehen."
       ],
@@ -9428,7 +9914,10 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Schlaufen auf Hüfthöhe einstellen. Stell dich mit dem Rücken zur Tür, die Füße hüftbreit ca. eine Fußlänge davor – so liegst du flacher."
+          }
         },
         {
           "label": "Flacher · 3 × 3 × 30 s",
@@ -9437,7 +9926,10 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Schlaufen auf Hüfthöhe einstellen. Stell dich mit dem Rücken zur Tür, die Füße hüftbreit ca. eine Fußlänge davor – so liegst du flacher."
+          }
         }
       ],
       "regressTo": "dead-bug",
@@ -9477,7 +9969,7 @@
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich seitlich zur Tür, ca. einen Schritt entfernt, Füße hüftbreit. Griffe mit beiden Händen vor dem Brustbein, die Hände bleiben unter Schulterhöhe.",
       "steps": [
         "Seitlich zur Tür, Griffe vor dem Brustbein.",
-        "Ein kleines Stück von der Tür weg lehnen.",
+        "Mit geradem Körper von der Tür weg lehnen.",
         "Arme nach vorn strecken, 3 s halten, nicht mitdrehen.",
         "Zurück zur Brust. Danach umdrehen, andere Seite."
       ],
@@ -9576,7 +10068,7 @@
       "short": "Im Stand nach vorn ausrollen – Bauchmuskeln gegen das Hohlkreuz.",
       "setup": "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug. Stell dich mit dem Rücken zur Tür, Füße hüftbreit, Griffe mit gestreckten Armen vor der Brust. Mit Schulterschutz ersetzt die App diese Übung.",
       "steps": [
-        "Rücken zur Tür, Griffe vor der Brust, leicht vorlehnen.",
+        "Rücken zur Tür, Griffe vor der Brust, vorlehnen.",
         "Arme gestreckt langsam nach vorn-oben führen.",
         "Der Körper folgt nur, solange der Rumpf gerade bleibt.",
         "Mit festem Bauch zurückziehen."
@@ -9680,7 +10172,7 @@
       "steps": [
         "Gesicht zur Tür, Griffe halten, Füße hüftbreit.",
         "Gesäß nach hinten setzen, Knie über den Zehen.",
-        "Nur bis 45–60° beugen, kurz halten.",
+        "Nur so tief beugen wie angegeben, kurz halten.",
         "Über die Fersen aufrichten, die Arme helfen nur wenig."
       ],
       "feel": "Du spürst Oberschenkel und Gesäß – das Knie bleibt schmerzarm.",
@@ -9716,7 +10208,15 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "steps": [
+              "Gesicht zur Tür, Griffe halten, Füße hüftbreit.",
+              "Gesäß nach hinten setzen, Knie über den Zehen.",
+              "Höchstens 45° beugen, kurz halten.",
+              "Über die Fersen aufrichten, die Arme helfen nur wenig."
+            ]
+          }
         },
         {
           "label": "0–45° · 3 × 10",
@@ -9724,7 +10224,15 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Gesicht zur Tür, Griffe halten, Füße hüftbreit.",
+              "Gesäß nach hinten setzen, Knie über den Zehen.",
+              "Höchstens 45° beugen, kurz halten.",
+              "Über die Fersen aufrichten, die Arme helfen nur wenig."
+            ]
+          }
         },
         {
           "label": "0–60° · 3 × 10",
@@ -9732,7 +10240,15 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Gesicht zur Tür, Griffe halten, Füße hüftbreit.",
+              "Gesäß nach hinten setzen, Knie über den Zehen.",
+              "Höchstens 60° beugen, kurz halten.",
+              "Über die Fersen aufrichten, die Arme helfen nur wenig."
+            ]
+          }
         },
         {
           "label": "0–60° · 3 × 12, 2 s halten",
@@ -9740,7 +10256,15 @@
           "reps": 12,
           "tempo": "2-2-2",
           "band": null,
-          "rest": 60
+          "rest": 60,
+          "text": {
+            "steps": [
+              "Gesicht zur Tür, Griffe halten, Füße hüftbreit.",
+              "Gesäß nach hinten setzen, Knie über den Zehen.",
+              "Höchstens 60° beugen, kurz halten.",
+              "Über die Fersen aufrichten, die Arme helfen nur wenig."
+            ]
+          }
         }
       ],
       "regressTo": "mini-squat",
@@ -10213,11 +10737,11 @@
       "name": "Hinsetzen auf die Bettkante (Box Squat)",
       "description": "Kontrolliert zur Bett- oder Sofakante absitzen und wieder aufstehen – wie Aufstehen vom Stuhl, ohne Rollen.",
       "short": "Kontrolliert zur Bettkante absitzen und aufstehen – wie Aufstehen vom Stuhl, ohne Rollen.",
-      "setup": "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Am Anfang ein Kissen auf die Kante.",
+      "setup": "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Ein Kissen auf der Kante macht den Sitz höher.",
       "steps": [
         "Rücken zur Bettkante, Füße hüftbreit, Arme vor der Brust.",
         "Gesäß nach hinten, langsam (3 s) zur Kante absitzen.",
-        "Nur kurz antippen, nicht zusammensacken.",
+        "Kante nur leicht berühren, nicht zusammensacken.",
         "Über die Fersen aufstehen, oben Gesäß anspannen."
       ],
       "feel": "Du spürst Oberschenkel und Gesäß arbeiten.",
@@ -10258,7 +10782,10 @@
           "tempo": "3-1-2",
           "band": null,
           "rest": 60,
-          "reps": 10
+          "reps": 10,
+          "text": {
+            "setup": "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Diesmal ohne Kissen."
+          }
         },
         {
           "label": "Normale Kante · 3 × 12, 2 s halten",
@@ -10266,7 +10793,10 @@
           "tempo": "3-2-2",
           "band": null,
           "rest": 60,
-          "reps": 12
+          "reps": 12,
+          "text": {
+            "setup": "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Diesmal ohne Kissen."
+          }
         }
       ],
       "postOpAllowed": false,
@@ -10307,7 +10837,7 @@
       "name": "Fersen-Brücke auf der Stufe",
       "description": "Fersen auf der Stufe, Becken heben – Beinbeuger und Gesäß bei fast gestrecktem Knie.",
       "short": "Fersen auf der Stufe, Becken heben – Beinbeuger und Gesäß bei fast gestrecktem Knie.",
-      "setup": "Leg dich auf den Rücken vor die Stufe auf die Matte. Beide Fersen auf die Stufe, Knie nur leicht gebeugt (ca. 20–30°). Arme neben dem Körper. Stufe 3: links stärker drücken. Stufe 4: nur links, das rechte Bein ist gestreckt in der Luft.",
+      "setup": "Leg dich auf den Rücken vor die Stufe auf die Matte. Beide Fersen auf die Stufe, Knie nur leicht gebeugt (ca. 20–30°). Arme neben dem Körper.",
       "steps": [
         "Rückenlage, beide Fersen auf die Stufe.",
         "Knie leicht gebeugt, Fersen in die Stufe drücken.",
@@ -10353,7 +10883,16 @@
           "tempo": "2-2-2",
           "band": null,
           "rest": 60,
-          "reps": 10
+          "reps": 10,
+          "text": {
+            "setup": "Leg dich auf den Rücken vor die Stufe auf die Matte. Beide Fersen auf die Stufe, Knie nur leicht gebeugt (ca. 20–30°). Arme neben dem Körper.",
+            "steps": [
+              "Rückenlage, beide Fersen auf die Stufe.",
+              "Knie leicht gebeugt, die linke Ferse drückt stärker als die rechte.",
+              "Becken heben bis zur geraden Linie.",
+              "Langsam absenken."
+            ]
+          }
         },
         {
           "label": "Einbeinig links · 3 × 8",
@@ -10361,7 +10900,17 @@
           "tempo": "2-2-3",
           "band": null,
           "rest": 60,
-          "reps": 8
+          "reps": 8,
+          "text": {
+            "short": "Linke Ferse auf der Stufe, Becken heben – Beinbeuger und Gesäß links, bei fast gestrecktem Knie.",
+            "setup": "Leg dich auf den Rücken vor die Stufe auf die Matte. Die linke Ferse steht auf der Stufe, Knie nur leicht gebeugt (ca. 20–30°). Das rechte Bein ist gestreckt in der Luft, Arme neben dem Körper.",
+            "steps": [
+              "Rückenlage, linke Ferse auf die Stufe.",
+              "Rechtes Bein in die Luft, linke Ferse in die Stufe drücken.",
+              "Becken heben bis zur geraden Linie.",
+              "Langsam absenken."
+            ]
+          }
         }
       ],
       "postOpAllowed": false,
@@ -12364,7 +12913,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Barfuß mittig auf die Platte, beide Hände an den Rahmen.",
+              "Füße hüftbreit, Knie weich, Blick auf einen Punkt.",
+              "Beide Hände halten den Rahmen, die Platte so ruhig wie möglich.",
+              "Zum Absteigen erst wieder beide Hände an den Rahmen."
+            ]
+          }
         },
         {
           "label": "Eine Hand am Rahmen · 2 × 30 s",
@@ -12373,7 +12930,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Barfuß mittig auf die Platte, beide Hände an den Rahmen.",
+              "Füße hüftbreit, Knie weich, Blick auf einen Punkt.",
+              "Eine Hand lösen, die andere hält den Rahmen. Platte ruhig.",
+              "Zum Absteigen erst wieder beide Hände an den Rahmen."
+            ]
+          }
         },
         {
           "label": "Freihändig · 2 × 40 s",
@@ -12382,7 +12947,15 @@
           "hold": 40,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Barfuß mittig auf die Platte, beide Hände an den Rahmen.",
+              "Füße hüftbreit, Knie weich, Blick auf einen Punkt.",
+              "Beide Hände lösen, dicht über dem Rahmen. Platte ruhig halten.",
+              "Zum Absteigen erst wieder beide Hände an den Rahmen."
+            ]
+          }
         },
         {
           "label": "Freihändig, Kopf langsam drehen · 2 × 40 s",
@@ -12391,7 +12964,15 @@
           "hold": 40,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Barfuß mittig auf die Platte, beide Hände an den Rahmen.",
+              "Füße hüftbreit, Knie weich, Hände dicht über dem Rahmen.",
+              "Kopf langsam nach links und rechts drehen, Platte ruhig halten.",
+              "Zum Absteigen erst wieder beide Hände an den Rahmen."
+            ]
+          }
         },
         {
           "label": "Augen kurz zu, Hände dicht am Rahmen · 3 × 20 s",
@@ -12400,7 +12981,15 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Barfuß mittig auf die Platte, beide Hände an den Rahmen.",
+              "Füße hüftbreit, Knie weich, Hände dicht über dem Rahmen.",
+              "Augen kurz schließen. Bei Wackeln: Augen auf und festhalten.",
+              "Zum Absteigen erst wieder beide Hände an den Rahmen."
+            ]
+          }
         }
       ],
       "tags": [
@@ -12520,7 +13109,15 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Mittig auf die Platte, Hände an den Rahmen.",
+              "Aufs linke Bein, rechten Fuß lösen, eine Hand am Rahmen.",
+              "Platte ruhig halten, Becken waagerecht, Blick auf einen Punkt.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig, Hände dicht am Rahmen · 2 × 20 s je Bein",
@@ -12529,7 +13126,15 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Mittig auf die Platte, Hände an den Rahmen.",
+              "Aufs linke Bein, rechten Fuß lösen, beide Hände lösen.",
+              "Platte ruhig halten, Becken waagerecht, Blick auf einen Punkt.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig, Kopf drehen / Blick wandern · 2 × 25 s je Bein",
@@ -12538,7 +13143,15 @@
           "hold": 25,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Mittig auf die Platte, Hände an den Rahmen.",
+              "Aufs linke Bein, rechten Fuß lösen, beide Hände lösen.",
+              "Platte ruhig halten, dabei den Kopf langsam drehen.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig, Kopf drehen · 3 × 30 s je Bein",
@@ -12547,7 +13160,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Mittig auf die Platte, Hände an den Rahmen.",
+              "Aufs linke Bein, rechten Fuß lösen, beide Hände lösen.",
+              "Platte ruhig halten, dabei den Kopf langsam drehen.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         }
       ],
       "tags": [
@@ -12628,10 +13249,10 @@
       "name": "Schwingplatte: Mini-Kniebeuge",
       "description": "Kleine Kniebeuge auf der schwingenden Platte – Kraft und Gleichgewicht zugleich, Tiefe streng begrenzt. Tragkraft der Platte beachten.",
       "short": "Kleine Kniebeuge auf der Schwingplatte – Kraft und Gleichgewicht, Tiefe streng begrenzt.",
-      "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens 30°, ab Stufe 4 bis 45° – nie tiefer.",
+      "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens so weit, wie es angegeben ist.",
       "steps": [
         "Mittig auf die Platte, Füße hüftbreit, Hände am Rahmen.",
-        "Gesäß leicht nach hinten, Knie nur bis zur Stufen-Tiefe beugen.",
+        "Gesäß leicht nach hinten, Knie nur so tief beugen wie angegeben.",
         "Platte ruhig halten, Knie bleiben über den Füßen.",
         "Über die Fersen wieder aufrichten."
       ],
@@ -12664,7 +13285,16 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens 30° – nie tiefer.",
+            "steps": [
+              "Mittig auf die Platte, Füße hüftbreit, Hände am Rahmen.",
+              "Gesäß leicht nach hinten, Knie höchstens 30° beugen.",
+              "Platte ruhig halten, Knie bleiben über den Füßen.",
+              "Über die Fersen wieder aufrichten."
+            ]
+          }
         },
         {
           "label": "Hände am Rahmen · 0–30° · 2 × 10",
@@ -12672,7 +13302,16 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens 30° – nie tiefer.",
+            "steps": [
+              "Mittig auf die Platte, Füße hüftbreit, Hände am Rahmen.",
+              "Gesäß leicht nach hinten, Knie höchstens 30° beugen.",
+              "Platte ruhig halten, Knie bleiben über den Füßen.",
+              "Über die Fersen wieder aufrichten."
+            ]
+          }
         },
         {
           "label": "Eine Hand am Rahmen · 0–30° · 2 × 10",
@@ -12680,7 +13319,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, eine Hand am Griff des Rahmens. Tiefe: höchstens 30° – nie tiefer.",
+            "steps": [
+              "Mittig auf die Platte, Füße hüftbreit, eine Hand am Rahmen.",
+              "Gesäß leicht nach hinten, Knie höchstens 30° beugen.",
+              "Platte ruhig halten, Knie bleiben über den Füßen.",
+              "Über die Fersen wieder aufrichten."
+            ]
+          }
         },
         {
           "label": "Freihändig · 0–45° · 2 × 10",
@@ -12688,7 +13336,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, die Hände dicht über dem Rahmen. Tiefe: höchstens 45° – nie tiefer.",
+            "steps": [
+              "Mittig auf die Platte, Füße hüftbreit, Hände dicht am Rahmen.",
+              "Gesäß leicht nach hinten, Knie höchstens 45° beugen.",
+              "Platte ruhig halten, Knie bleiben über den Füßen.",
+              "Über die Fersen wieder aufrichten."
+            ]
+          }
         }
       ],
       "tags": [
@@ -12773,7 +13430,7 @@
       "steps": [
         "Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.",
         "Eine Hand am Rahmen, Knie weich.",
-        "Platte ruhig halten – ab Stufe 3 Gewicht langsam vor und zurück.",
+        "Platte ruhig halten, Blick auf einen Punkt.",
         "Danach Seite wechseln: rechter Fuß auf die Platte."
       ],
       "feel": "Du spürst das vordere Bein die schwingende Platte bremsen und führen.",
@@ -12815,7 +13472,16 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Stell dich an die Seite der Platte, wo der Rahmen Platz lässt. Linken Fuß barfuß mittig auf die Platte, rechter Fuß bleibt einen kleinen Schritt dahinter auf dem Boden. Beide Hände sind frei, der Rahmen bleibt in Reichweite.",
+            "steps": [
+              "Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.",
+              "Freihändig stehen, der Rahmen bleibt in Reichweite.",
+              "Platte ruhig halten, Blick auf einen Punkt.",
+              "Danach Seite wechseln: rechter Fuß auf die Platte."
+            ]
+          }
         },
         {
           "label": "Gewicht langsam vor und zurück verlagern · 2 × 30 s je Seite",
@@ -12824,7 +13490,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.",
+              "Eine Hand am Rahmen, Knie weich.",
+              "Gewicht langsam vor und zurück verlagern, Platte führen.",
+              "Danach Seite wechseln: rechter Fuß auf die Platte."
+            ]
+          }
         },
         {
           "label": "Gewicht verlagern, Kopf drehen · 3 × 30 s je Seite",
@@ -12833,7 +13507,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.",
+              "Eine Hand am Rahmen, Knie weich.",
+              "Gewicht vor und zurück verlagern, dabei den Kopf drehen.",
+              "Danach Seite wechseln: rechter Fuß auf die Platte."
+            ]
+          }
         }
       ],
       "tags": [
@@ -12909,8 +13591,8 @@
       "postOpAllowed": false,
       "kneeNote": "Beide Beine üben, links mit Ampel-Regel: höchstens leichter Schmerz (≤ 3/10), darüber abbrechen. Linkes Knie weich, nie durchgedrückt, keine Drehung im Standbein; Kniebeugen links nur klein (30–45°, nie tief). Bei Wackeln sofort festhalten.",
       "id": "swing-single-leg-perturbation",
-      "name": "Schwingplatte: Einbeinstand mit Band-Störimpuls",
-      "description": "Einbeinstand auf der Platte, während die Arme vor dem Bauch ein Band rhythmisch auseinanderziehen – die Störung fordert die Kniekontrolle. Arme bleiben tief. Tragkraft der Platte beachten.",
+      "name": "Schwingplatte: Einbeinstand mit Störimpuls",
+      "description": "Einbeinstand auf der Platte, während die Arme vor dem Bauch arbeiten (ab Stufe 2 ziehen sie ein Band auseinander) – die Störung fordert die Kniekontrolle. Arme bleiben tief. Tragkraft der Platte beachten.",
       "short": "Einbeinstand auf der Schwingplatte, die Arme ziehen tief ein Band – Kniekontrolle unter Störung.",
       "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, das Band vor dem Bauch in beiden Händen. Die Arme bleiben tief (unter Brusthöhe, schulterfreundlich). Wird es zu wacklig: Band loslassen und an den Rahmen greifen.",
       "steps": [
@@ -12935,7 +13617,7 @@
       "cues": [
         "Arme tief, unter Brusthöhe",
         "Knie ruhig über dem Fuß",
-        "Rhythmisch ziehen"
+        "Ruhiger, gleichmäßiger Rhythmus"
       ],
       "mistakes": [
         "Arme zu hoch",
@@ -12950,7 +13632,17 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "short": "Einbeinstand auf der Schwingplatte, die Arme bewegen sich tief hin und her – Kniekontrolle unter Störung.",
+            "setup": "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, die Hände vor dem Bauch. Die Arme bleiben tief (unter Brusthöhe, schulterfreundlich). Wird es zu wacklig: an den Rahmen greifen.",
+            "steps": [
+              "Mittig auf die Platte, Hände vor dem Bauch.",
+              "Aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Arme tief hin und her führen, die Platte bleibt ruhig.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Band gelb rhythmisch auseinanderziehen · 2 × 20 s je Bein",
@@ -12977,7 +13669,15 @@
           "hold": 30,
           "tempo": null,
           "band": "red",
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Mittig auf die Platte, Band vor dem Bauch.",
+              "Aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Band auseinanderziehen, dabei den Kopf langsam drehen.",
+              "Absetzen, dann das rechte Bein."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13038,7 +13738,7 @@
         ]
       },
       "cueWords": {
-        "hold": "Ziehen, Knie ruhig",
+        "hold": "Knie ruhig halten",
         "release": "Absetzen"
       },
       "fallback": [
@@ -13106,7 +13806,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, Kissen eine Unterarmlänge davor.",
+              "Mit beiden Füßen mittig aufs Kissen, freihändig stehen.",
+              "Knie weich, den Kopf langsam nach links und rechts drehen.",
+              "Mit Hand an der Wand wieder absteigen."
+            ]
+          }
         },
         {
           "label": "Füße eng zusammen · 2 × 30 s",
@@ -13115,7 +13823,15 @@
           "hold": 30,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, Kissen eine Unterarmlänge davor.",
+              "Füße eng zusammen mittig aufs Kissen, Hand nah an der Wand.",
+              "Knie weich, Blick auf einen Punkt, ruhig stehen.",
+              "Mit Hand an der Wand wieder absteigen."
+            ]
+          }
         },
         {
           "label": "Augen zu, Hand nah an der Wand · 2 × 20 s",
@@ -13124,7 +13840,15 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, Kissen eine Unterarmlänge davor.",
+              "Mit beiden Füßen mittig aufs Kissen, Hand nah an der Wand.",
+              "Knie weich, ruhig werden, dann die Augen schließen.",
+              "Mit Hand an der Wand wieder absteigen."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13214,7 +13938,16 @@
           "hold": 15,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, die Hand an der Wand. Barfuß oder in Socken.",
+            "steps": [
+              "Seitlich an die Wand, barfuß aufs Kissen, Hand an der Wand.",
+              "Gewicht aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Becken waagerecht, Blick auf einen Punkt, halten.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Fingerspitzen an der Wand · 2 × 20 s je Bein",
@@ -13223,7 +13956,16 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, nur die Fingerspitzen an der Wand. Barfuß oder in Socken.",
+            "steps": [
+              "Barfuß aufs Kissen, nur die Fingerspitzen an der Wand.",
+              "Gewicht aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Becken waagerecht, Blick auf einen Punkt, halten.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig · 2 × 20 s je Bein",
@@ -13232,7 +13974,16 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt. Steh freihändig, die Hand bleibt nah an der Wand. Barfuß oder in Socken.",
+            "steps": [
+              "Barfuß aufs Kissen, freihändig, Hand nah an der Wand.",
+              "Gewicht aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Becken waagerecht, Blick auf einen Punkt, halten.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig, Kopf drehen · 2 × 25 s je Bein",
@@ -13241,7 +13992,16 @@
           "hold": 25,
           "tempo": null,
           "band": null,
-          "rest": 15
+          "rest": 15,
+          "text": {
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt. Steh freihändig, die Hand bleibt nah an der Wand. Barfuß oder in Socken.",
+            "steps": [
+              "Barfuß aufs Kissen, freihändig, Hand nah an der Wand.",
+              "Gewicht aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Becken waagerecht halten, den Kopf langsam drehen.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Augen kurz zu, Hand nah an der Wand · 3 × 20 s je Bein",
@@ -13250,7 +14010,16 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt. Die Hand bleibt nah an der Wand. Barfuß oder in Socken.",
+            "steps": [
+              "Barfuß aufs Kissen, die Hand nah an der Wand.",
+              "Gewicht aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Ruhig werden, dann die Augen kurz schließen.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13313,10 +14082,10 @@
       "name": "Balance-Kissen: Mini-Kniebeuge",
       "description": "Kleine Kniebeuge auf dem Luftkissen – das Wackeln fordert die Beinachse, die Tiefe bleibt klein.",
       "short": "Kleine Kniebeuge auf dem Balance-Kissen – das Wackeln fordert die Beinachse.",
-      "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens 30°, ab Stufe 3 bis 45° – nie tiefer.",
+      "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens so weit, wie es angegeben ist.",
       "steps": [
         "Gesicht zur Wand, barfuß aufs Kissen, Fingerspitzen an der Wand.",
-        "Gesäß nach hinten, Knie nur bis zur Stufen-Tiefe beugen.",
+        "Gesäß nach hinten, Knie nur so tief beugen wie angegeben.",
         "Knie bleiben über den Füßen, Gewicht mittig.",
         "Über die Fersen aufrichten."
       ],
@@ -13350,7 +14119,16 @@
           "reps": 8,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens 30° – nie tiefer.",
+            "steps": [
+              "Gesicht zur Wand, barfuß aufs Kissen, Fingerspitzen an der Wand.",
+              "Gesäß nach hinten, Knie höchstens 30° beugen.",
+              "Knie bleiben über den Füßen, Gewicht mittig.",
+              "Über die Fersen aufrichten."
+            ]
+          }
         },
         {
           "label": "0–30° · 2 × 10",
@@ -13358,7 +14136,16 @@
           "reps": 10,
           "tempo": "2-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens 30° – nie tiefer.",
+            "steps": [
+              "Gesicht zur Wand, barfuß aufs Kissen, Fingerspitzen an der Wand.",
+              "Gesäß nach hinten, Knie höchstens 30° beugen.",
+              "Knie bleiben über den Füßen, Gewicht mittig.",
+              "Über die Fersen aufrichten."
+            ]
+          }
         },
         {
           "label": "0–45° freihändig · 2 × 10",
@@ -13366,7 +14153,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Steh freihändig, die Hände bleiben nah an der Wand. Füße hüftbreit. Tiefe: höchstens 45° – nie tiefer.",
+            "steps": [
+              "Gesicht zur Wand, barfuß aufs Kissen, Hände nah an der Wand.",
+              "Gesäß nach hinten, Knie höchstens 45° beugen.",
+              "Knie bleiben über den Füßen, Gewicht mittig.",
+              "Über die Fersen aufrichten."
+            ]
+          }
         },
         {
           "label": "0–45° freihändig · 3 × 10",
@@ -13374,7 +14170,16 @@
           "reps": 10,
           "tempo": "3-1-2",
           "band": null,
-          "rest": 45
+          "rest": 45,
+          "text": {
+            "setup": "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Steh freihändig, die Hände bleiben nah an der Wand. Füße hüftbreit. Tiefe: höchstens 45° – nie tiefer.",
+            "steps": [
+              "Gesicht zur Wand, barfuß aufs Kissen, Hände nah an der Wand.",
+              "Gesäß nach hinten, Knie höchstens 45° beugen.",
+              "Knie bleiben über den Füßen, Gewicht mittig.",
+              "Über die Fersen aufrichten."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13474,7 +14279,16 @@
           "reps": 6,
           "tempo": "1-2-1",
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, die nahe Hand an der Wand. Leg das Kissen einen kleinen Schritt (ca. 30 cm) vor deine Füße. Barfuß oder in Socken.",
+            "steps": [
+              "Hand an die Wand, Kissen einen kleinen Schritt vor dir.",
+              "Mit dem linken Fuß aufs Kissen treten, Knie leicht gebeugt.",
+              "Kurz stabilisieren, dann zurück auf den Boden.",
+              "Danach mit dem rechten Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig · 2 × 8 je Bein",
@@ -13482,7 +14296,15 @@
           "reps": 8,
           "tempo": "1-2-1",
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "steps": [
+              "Freihändig, Wand in Reichweite, Kissen einen Schritt vor dir.",
+              "Mit dem linken Fuß aufs Kissen treten, Knie leicht gebeugt.",
+              "Kurz stabilisieren, dann zurück auf den Boden.",
+              "Danach mit dem rechten Bein."
+            ]
+          }
         },
         {
           "label": "Freihändig, 3 s stabilisieren · 2 × 8 je Bein",
@@ -13490,7 +14312,15 @@
           "reps": 8,
           "tempo": "1-3-1",
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "steps": [
+              "Freihändig, Wand in Reichweite, Kissen einen Schritt vor dir.",
+              "Mit dem linken Fuß aufs Kissen treten, Knie leicht gebeugt.",
+              "3 s ruhig stehen, dann zurück auf den Boden.",
+              "Danach mit dem rechten Bein."
+            ]
+          }
         },
         {
           "label": "Schritt seitlich aufs Kissen · 2 × 8 je Bein",
@@ -13498,7 +14328,17 @@
           "reps": 8,
           "tempo": "1-3-1",
           "band": null,
-          "rest": 30
+          "rest": 30,
+          "text": {
+            "short": "Seitlich aufs Kissen treten, stabilisieren, zurück – übt das sichere Auffangen.",
+            "setup": "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, die Hand in Reichweite. Leg das Kissen einen kleinen Schritt (ca. 30 cm) links neben deine Füße, für das rechte Bein auf die andere Seite. Barfuß oder in Socken.",
+            "steps": [
+              "Neben die Wand, das Kissen einen kleinen Schritt neben dir.",
+              "Mit dem linken Fuß seitlich aufs Kissen, Knie leicht gebeugt.",
+              "Kurz stabilisieren, dann zurück auf den Boden.",
+              "Danach umdrehen und mit dem rechten Bein."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13543,8 +14383,8 @@
       "postOpAllowed": false,
       "kneeNote": "Beide Beine üben, links mit Ampel-Regel: höchstens leichter Schmerz (≤ 3/10), darüber abbrechen. Linkes Knie weich, nie durchgedrückt, keine Drehung im Standbein; Kniebeugen links nur klein (30–45°, nie tief). Bei Wackeln sofort festhalten.",
       "id": "pad-single-leg-perturbation",
-      "name": "Balance-Kissen: Einbeinstand mit Band-Störimpuls",
-      "description": "Einbeinstand auf dem Kissen, während die Arme vor dem Bauch ein Band auseinanderziehen – Kniekontrolle unter Störung, Arme bleiben tief.",
+      "name": "Balance-Kissen: Einbeinstand mit Störimpuls",
+      "description": "Einbeinstand auf dem Kissen, während die Arme vor dem Bauch arbeiten (ab Stufe 2 ziehen sie ein Band auseinander) – Kniekontrolle unter Störung, Arme bleiben tief.",
       "short": "Einbeinstand auf dem Kissen, die Arme ziehen tief ein Band – Kniekontrolle unter Störung.",
       "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt. Band vor dem Bauch in beiden Händen, Arme bleiben tief (unter Brusthöhe). Wird es zu wacklig: Band loslassen und an die Wand fassen.",
       "steps": [
@@ -13570,7 +14410,7 @@
       "cues": [
         "Arme tief, unter Brusthöhe",
         "Knie ruhig über dem Fuß",
-        "Rhythmisch ziehen"
+        "Ruhiger, gleichmäßiger Rhythmus"
       ],
       "mistakes": [
         "Arme zu hoch",
@@ -13585,7 +14425,17 @@
           "hold": 20,
           "tempo": null,
           "band": null,
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "short": "Einbeinstand auf dem Kissen, die Arme bewegen sich tief hin und her – Kniekontrolle unter Störung.",
+            "setup": "Leg das Kissen auf rutschfesten Boden und stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt. Die Hände sind vor dem Bauch, die Arme bleiben tief (unter Brusthöhe). Wird es zu wacklig: an die Wand fassen.",
+            "steps": [
+              "Seitlich an die Wand, barfuß aufs Kissen, Hände vor dem Bauch.",
+              "Aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Arme tief und gleichmäßig hin und her führen.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         },
         {
           "label": "Band gelb rhythmisch auseinanderziehen · 2 × 20 s je Bein",
@@ -13612,7 +14462,15 @@
           "hold": 30,
           "tempo": null,
           "band": "red",
-          "rest": 20
+          "rest": 20,
+          "text": {
+            "steps": [
+              "Seitlich an die Wand, barfuß aufs Kissen, Band vor dem Bauch.",
+              "Aufs linke Bein, Knie leicht gebeugt, rechten Fuß lösen.",
+              "Band auseinanderziehen, dabei den Kopf langsam drehen.",
+              "Absetzen, umdrehen und das rechte Bein."
+            ]
+          }
         }
       ],
       "tags": [
@@ -13656,7 +14514,7 @@
         ]
       },
       "cueWords": {
-        "hold": "Ziehen, Knie ruhig",
+        "hold": "Knie ruhig halten",
         "release": "Absetzen"
       },
       "fallback": [

@@ -10,6 +10,7 @@
 /**
  * @typedef {Object} Level
  * @property {string} label
+ * @property {{short?: string, setup?: string, steps?: string[]}} [text] v5.6.1 texts that differ from the exercise's base texts
  * @property {number} sets
  * @property {number} [reps]
  * @property {number} [hold]     seconds per rep (type "hold")

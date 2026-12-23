@@ -118,7 +118,7 @@ export function render(root, { store, content, params, query }) {
     const missing = missingEquipment(ex, settings);
     const fbId = ex.fallback || fallbackRules(content.exercises).get(ex.id);
     const fallback = fbId ? exById(fbId) : null;
-    const setupList = setupFor(ex, settings);
+    const setupList = setupFor(ex, settings, { level: li });
     const variants = (upgradeRules(content.exercises).get(ex.id) || []).map((r) => ({ ex: exById(r.exerciseId), owned: missingEquipment(exById(r.exerciseId), settings).length === 0 })).filter((v) => v.ex);
 
     paint(root, html`
@@ -133,16 +133,16 @@ export function render(root, { store, content, params, query }) {
         </div>
       </div>
 
-      ${shortFor(ex) ? html`<p class="text-lg" data-short>${shortFor(ex)}</p>` : ''}
+      ${shortFor(ex, li) ? html`<p class="text-lg" data-short>${shortFor(ex, li)}</p>` : ''}
 
       <section class="card" data-howto>
         <h2 class="card__title mb-4">So geht's</h2>
         ${setupList.length ? html`<p class="eyebrow mb-2">Ausgangsposition</p>
         <ul class="pv-bullets text-sm mb-4" data-setup>${setupList.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
         <p class="eyebrow mb-2">Ablauf</p>
-        <ol class="steps" data-steps>${stepsFor(ex).map((x) => html`<li>${x}</li>`)}</ol>
+        <ol class="steps" data-steps>${stepsFor(ex, li).map((x) => html`<li>${x}</li>`)}</ol>
         ${feelFor(ex) ? html`<p class="mt-4 mb-0" data-feel>🎯 ${feelFor(ex)}</p>` : ''}
-        ${ex.description && ex.description !== shortFor(ex) ? html`<p class="text-sm muted mt-4 mb-0">${ex.description}</p>` : ''}
+        ${ex.description && ex.description !== shortFor(ex, li) ? html`<p class="text-sm muted mt-4 mb-0">${ex.description}</p>` : ''}
       </section>
 
       <section class="card">

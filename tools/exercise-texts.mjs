@@ -1,4 +1,7 @@
-// Layperson texts per exercise: short / setup / steps / feel (+ targeted fixes of legacy fields).
+// Layperson texts per exercise: short / setup / steps / feel (+ targeted fixes of legacy fields). These base texts must
+// fit every level; what differs between levels (band, range, support, one leg) lives in exercise-level-texts.mjs.
+import { LEVEL_TEXTS } from './exercise-level-texts.mjs';
+
 const SLING = "Befestige den Schlingentrainer oben in der Tür (Scharnierseite), schließ die Tür zu dir hin und am besten ab. Teste den Halt mit einem kräftigen Zug.";
 const ROW_SETUP = "Setz dich aufs Rudergerät. Füße in die Fußstützen, Gurt über den breitesten Teil des Fußes. Widerstand niedrig bis mittel einstellen.";
 const ROW_STEPS = [
@@ -25,7 +28,7 @@ export const TEXTS = {
   'shoulder-circles': {
     short: "Schultern kreisen und Arme heben – macht Schultergelenk und Schulterblätter warm.",
     setup: "Stell dich aufrecht hin, Füße hüftbreit, Knie locker. Ist das Knie gereizt, setz dich auf den Stuhl. Mit Schulterschutz ersetzt die App diese Übung durch „Schulterblätter setzen“.",
-    steps: ["Kreise die Schultern langsam nach hinten, etwa 30 s.", "Heb dann die gestreckten Arme langsam nach vorn hoch.", "Senk die Arme langsam wieder ab.", "Bleib fließend, ohne Schwung."],
+    steps: ["Kreise die Schultern langsam nach hinten, die halbe Zeit.", "Heb dann die gestreckten Arme langsam nach vorn hoch.", "Senk die Arme langsam wieder ab.", "Bleib fließend, ohne Schwung."],
     feel: "Du spürst Schultern und oberen Rücken warm und locker werden.",
   },
   'seated-spine-wave': {
@@ -54,33 +57,36 @@ export const TEXTS = {
   },
   'straight-leg-raise': {
     short: "Gestrecktes Bein anheben – kräftigt den vorderen Oberschenkel ohne Kniebeugung.",
-    setup: "Leg dich auf den Rücken auf die Matte. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang. Ab Stufe 4 kommt ein Loop um beide Fußgelenke.",
+    setup: "Leg dich auf den Rücken auf die Matte. Das nicht trainierte Bein ist aufgestellt, das Trainingsbein liegt lang.",
     steps: ["Leg dich hin, ein Bein aufgestellt, das andere lang.", "Spann das lange Bein fest an, Zehen zu dir.", "Heb es gestreckt bis auf Kniehöhe des anderen Beins.", "Langsam ablegen. Erst links, dann Beine tauschen."],
     feel: "Du spürst den vorderen Oberschenkel und etwas den Bauch arbeiten.",
   },
   tke: {
     short: "Knie gegen das Band ganz durchstrecken – trainiert die volle Streckung im Stand.",
     setup: "Stell dich mit dem Gesicht zur Tür, gut einen Schritt entfernt. Leg die Bandschlaufe hinter das linke Knie (Kniekehle) und geh zurück, bis das Band spannt. Füße hüftbreit, Fersen am Boden.",
-    steps: ["Band auf Kniehöhe in der Tür, Schlaufe hinter das linke Knie.", "Gesicht zur Tür, Knie leicht beugen, Ferse bleibt unten.", "Knie gegen das Band ganz strecken, 2 s fest anspannen.", "Langsam zurück. Danach Schlaufe ans rechte Knie."],
+    steps: ["Band auf Kniehöhe in der Tür, Schlaufe hinter das linke Knie.", "Gesicht zur Tür, Knie leicht beugen, Ferse bleibt unten.", "Knie gegen das Band ganz strecken und oben fest anspannen.", "Langsam zurück. Danach Schlaufe ans rechte Knie."],
     feel: "Du spürst den vorderen Oberschenkel direkt über dem Knie fest werden.",
   },
   'wall-sit': {
+    name: "Wandsitz (isometrisch)",
     short: "Mit dem Rücken an der Wand in leichter Kniebeuge halten – Kraft ohne Bewegung im Gelenk.",
-    setup: "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: Stufe 1–2 ca. 30°, ab Stufe 3 bis 45° – nie tiefer.",
+    setup: "Stell dich mit dem Rücken an die Wand. Die Fersen stehen ca. 30–40 cm (gut zwei Fußlängen) vor der Wand, Füße hüftbreit. Gesäß, Rücken und Hinterkopf berühren die Wand. Tiefe: ca. 30° bis höchstens 45° – nie tiefer.",
     steps: ["Rücken an die Wand, Fersen ca. 30–40 cm vor der Wand.", "Rutsch an der Wand runter, bis die Knie leicht gebeugt sind.", "Halten – Gewicht auf beiden Fersen, Knie über den Füßen.", "Schieb dich an der Wand wieder hoch."],
     feel: "Du spürst die vorderen Oberschenkel brennen – das Knie selbst bleibt ruhig.",
   },
   'sit-to-stand': {
     short: "Kontrolliert aufstehen und hinsetzen – die wichtigste Alltagsbewegung, Schritt für Schritt kräftiger.",
-    setup: "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Am Anfang ein Kissen auf die Sitzfläche (höherer Sitz). Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt. Ab Stufe 4 (versetzt): linker Fuß eine halbe Fußlänge weiter hinten.",
+    setup: "Stell einen festen Stuhl ohne Rollen mit der Lehne an die Wand. Setz dich vorn auf die Kante, Füße hüftbreit, Arme vor der Brust gekreuzt.",
     steps: ["Setz dich vorn auf den festen Stuhl, Arme vor der Brust.", "Neig den Oberkörper vor, Nase über die Zehen.", "Steh über beide Beine gleichmäßig auf.", "Setz dich langsam (3 s) wieder hin, ohne zu plumpsen."],
     feel: "Du spürst Oberschenkel und Gesäß arbeiten, beide Beine gleich.",
     instructions: { 1: "Vorne auf den Sitz, Füße hüftbreit, Arme vor der Brust gekreuzt." },
   },
   'mini-squat': {
-    short: "Kleine Kniebeuge mit Loop – Beinachse stabil halten, Tiefe streng begrenzt.",
-    setup: "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit, Loop knapp oberhalb der Knie. Tiefe je Stufe: 30°, 45°, höchstens 60°.",
-    steps: ["Gesicht zur Wand, eine Armlänge Abstand, Loop über den Knien.", "Schieb das Gesäß nach hinten wie zum Hinsetzen.", "Beug nur bis zur Stufen-Tiefe, Knie drücken leicht nach außen.", "Über die Fersen aufrichten, oben Gesäß anspannen."],
+    name: "Mini-Kniebeuge",
+    description: "Kleine Kniebeuge – Beinachse stabil halten, Tiefe streng begrenzt. In den höheren Stufen mit Loop über den Knien.",
+    short: "Kleine Kniebeuge – Beinachse stabil halten, Tiefe streng begrenzt.",
+    setup: "Stell dich mit dem Gesicht zur Wand, ca. eine Armlänge entfernt. Die Fingerspitzen berühren die Wand auf Bauchhöhe nur leicht. Füße hüftbreit. Tiefe: höchstens so weit, wie es angegeben ist.",
+    steps: ["Gesicht zur Wand, eine Armlänge Abstand, Füße hüftbreit.", "Schieb das Gesäß nach hinten wie zum Hinsetzen.", "Beug nur so tief wie angegeben, die Knie bleiben über den Füßen.", "Über die Fersen aufrichten, oben Gesäß anspannen."],
     feel: "Du spürst Oberschenkel und seitliches Gesäß – das Knie bleibt schmerzarm.",
   },
   'step-up': {
@@ -104,20 +110,23 @@ export const TEXTS = {
     feel: "Du spürst den linken Oberschenkel und das seitliche Gesäß kräftig arbeiten.",
   },
   'glute-bridge': {
-    short: "Becken heben, Knie gegen den Loop – kräftigt Gesäß und Beinrückseite, schont das Knie.",
-    setup: "Leg dich auf den Rücken auf die Matte. Loop knapp über den Knien, Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt). Arme neben dem Körper. Stufe 4: oben abwechselnd einen Fuß kurz anheben (Marschieren). Stufe 5: nur das linke Bein drückt, das rechte ist gestreckt in der Luft.",
-    steps: ["Rückenlage, Loop über den Knien, Füße eher weit weg.", "Drück die Knie leicht nach außen gegen den Loop.", "Gesäß anspannen und Becken heben bis zur geraden Linie.", "Kurz halten, langsam Wirbel für Wirbel ablegen."],
+    name: "Gesäßbrücke",
+    description: "Becken heben – kräftigt Gesäß und Beinrückseite ohne Kniebelastung. In den mittleren Stufen mit Loop über den Knien.",
+    short: "Becken heben – kräftigt Gesäß und Beinrückseite, schont das Knie.",
+    setup: "Leg dich auf den Rücken auf die Matte. Füße hüftbreit und eher weit vom Gesäß weg (Knie ca. 60–70° gebeugt). Arme neben dem Körper.",
+    steps: ["Rückenlage, Füße hüftbreit und eher weit weg.", "Die Knie bleiben hüftbreit, die Fersen drücken in den Boden.", "Gesäß anspannen und Becken heben bis zur geraden Linie.", "Kurz halten, langsam Wirbel für Wirbel ablegen."],
     feel: "Du spürst Gesäß und hintere Oberschenkel – nicht den unteren Rücken.",
   },
   clamshell: {
+    name: "Muschel (Clamshell)",
     short: "In Seitlage das obere Knie öffnen – kräftigt den Gesäßmuskel, der das Knie in der Spur hält.",
-    setup: "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen. Loop knapp über den Knien.",
-    steps: ["Seitlage, Knie gebeugt, Fersen zusammen, Loop über den Knien.", "Öffne das obere Knie wie eine Muschel.", "Das Becken bleibt still und rollt nicht nach hinten.", "Langsam schließen. Danach auf die andere Seite legen."],
+    setup: "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Hüfte ca. 45°, Knie ca. 90° gebeugt, Fersen zusammen.",
+    steps: ["Seitlage, Hüfte und Knie gebeugt, Fersen zusammen.", "Öffne das obere Knie wie eine Muschel.", "Das Becken bleibt still und rollt nicht nach hinten.", "Langsam schließen. Danach auf die andere Seite legen."],
     feel: "Du spürst es seitlich-hinten im Gesäß des oberen Beins.",
   },
   'side-lying-hip-abduction': {
     short: "Gestrecktes oberes Bein in Seitlage anheben – stärkt den mittleren Gesäßmuskel.",
-    setup: "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers. Ab Stufe 3: Loop knapp über den Knien.",
+    setup: "Leg dich auf die Seite auf die Matte, Kopf auf dem unteren Arm. Unteres Bein leicht gebeugt, oberes Bein gestreckt in Verlängerung des Körpers.",
     steps: ["Seitlage, unteres Bein leicht gebeugt, oberes Bein lang.", "Die Fußspitze zeigt nach vorn, nicht zur Decke.", "Heb das obere Bein ca. 30–40 cm an, kurz halten.", "Langsam senken. Danach auf die andere Seite legen."],
     feel: "Du spürst es seitlich an der Hüfte, oberhalb des Gesäßes.",
   },
@@ -154,13 +163,13 @@ export const TEXTS = {
   },
   'calf-raise': {
     short: "Auf die Zehenspitzen und langsam zurück – kräftige Waden entlasten das Knie beim Gehen.",
-    setup: "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt, Füße hüftbreit. Leg die Hände auf Brusthöhe leicht an die Wand. Ab Stufe 3 nur auf dem linken Bein, danach rechts gleich viele.",
-    steps: ["Gesicht zur Wand, ca. 30 cm Abstand, Hände an die Wand.", "Drück dich gleichmäßig auf die Zehenspitzen hoch.", "Oben kurz halten.", "Langsam (3 s) absenken."],
+    setup: "Stell dich mit dem Gesicht zur Wand, ca. 30 cm (eine Fußlänge) entfernt, Füße hüftbreit. Leg die Hände auf Brusthöhe leicht an die Wand.",
+    steps: ["Gesicht zur Wand, ca. 30 cm Abstand, Hände an die Wand.", "Drück dich gleichmäßig auf die Zehenspitzen hoch.", "Oben kurz halten.", "Langsam absenken."],
     feel: "Du spürst die Waden fest werden.",
   },
   'single-leg-stance': {
     short: "Auf dem linken Bein ruhig stehen – schult Gleichgewicht und Kniekontrolle.",
-    setup: "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht. Stufe 3: auf einem Kissen oder der gefalteten Matte. Stufe 4: rechter Fuß tippt nach vorn, zur Seite und nach hinten. Stufe 5: Band vor dem Bauch auseinanderziehen.",
+    setup: "Stell dich seitlich neben eine Wand, ca. eine Unterarmlänge entfernt, sodass deine Hand sie jederzeit erreicht.",
     steps: ["Seitlich neben die Wand, Hand in Reichweite.", "Verlagere das Gewicht aufs linke Bein, Knie leicht gebeugt.", "Rechten Fuß lösen, Becken waagerecht, Blick auf einen Punkt.", "Halten. Rechts gern auch kurz zum Ausgleich."],
     feel: "Du spürst kleine Ausgleichsbewegungen in Fuß und Oberschenkel – das ist gewollt.",
   },
@@ -271,7 +280,7 @@ export const TEXTS = {
   },
   'side-plank-elevated': {
     short: "Seitstütz mit erhöhtem Unterarm – seitliche Rumpfkraft ganz ohne Knien.",
-    setup: "Stell dich seitlich zur Wand. Leg den Unterarm auf Schulterhöhe an die Wand, Ellbogen unter der Schulter. Die Füße stehen ca. einen Schritt von der Wand weg, Beine gestreckt. Ab Stufe 3: Unterarm auf einer stabilen Tischkante – nie auf einem Stuhl mit Rollen.",
+    setup: "Stell dich seitlich zur Wand. Leg den Unterarm auf Schulterhöhe an die Wand, Ellbogen unter der Schulter. Die Füße stehen ca. einen Schritt von der Wand weg, Beine gestreckt.",
     steps: ["Seitlich zur Wand, Unterarm an der Wand, Füße einen Schritt weg.", "Beine gestreckt, der Körper bildet eine gerade Linie.", "Becken nach vorn schieben und halten.", "Lösen, umdrehen, andere Seite."],
     feel: "Du spürst die seitliche Bauchmuskulatur auf der wandnahen Seite.",
     levelLabels: { 2: "Tischkante · 3 × 20 s je Seite", 3: "Tischkante · 3 × 30 s je Seite" },
@@ -549,31 +558,31 @@ export const TEXTS = {
   'sling-face-pull': {
     short: "Griffe zur Stirn ziehen und nach außen drehen – hintere Schulter und Rotatoren.",
     setup: `${SLING} Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor. Griffe mit den Daumen nach hinten fassen. Mit Schulterschutz nimmt die App die tiefe Variante.`,
-    steps: ["Gesicht zur Tür, leicht zurücklehnen, Arme schräg nach oben.", "Hände zur Stirn ziehen, Ellbogen hoch und weit.", "Am Ende die Hände nach hinten-oben drehen.", "Kurz halten, kontrolliert zurück."],
+    steps: ["Gesicht zur Tür, zurücklehnen, Arme schräg nach oben.", "Hände zur Stirn ziehen, Ellbogen hoch und weit.", "Am Ende die Hände nach hinten-oben drehen.", "Kurz halten, kontrolliert zurück."],
     feel: "Du spürst hintere Schulter und oberen Rücken.",
   },
   'sling-y-raise': {
     short: "Mit gestreckten Armen in ein Y ziehen – unterer Trapez für eine tiefe Schulter.",
     setup: `${SLING} Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust. Mit Schulterschutz ersetzt die App diese Übung.`,
-    steps: ["Gesicht zur Tür, Griffe vor der Brust, leicht zurücklehnen.", "Arme gestreckt schräg nach oben in ein Y führen.", "Schultern tief, kurz halten.", "Langsam zurück."],
+    steps: ["Gesicht zur Tür, Griffe vor der Brust, zurücklehnen.", "Arme gestreckt schräg nach oben in ein Y führen.", "Schultern tief, kurz halten.", "Langsam zurück."],
     feel: "Du spürst es unter den Schulterblättern.",
   },
   'sling-t-raise': {
     short: "Arme seitlich öffnen, bis der Körper ein T bildet – wie ein Pull-Apart mit Körpergewicht.",
     setup: `${SLING} Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust. Mit Schulterschutz nimmt die App die tiefe Variante.`,
-    steps: ["Gesicht zur Tür, Griffe vor der Brust, leicht zurücklehnen.", "Arme fast gestreckt seitlich öffnen, bis ein T entsteht.", "Schulterblätter zusammen, kurz halten.", "Langsam zurück."],
+    steps: ["Gesicht zur Tür, Griffe vor der Brust, zurücklehnen.", "Arme fast gestreckt seitlich öffnen, bis ein T entsteht.", "Schulterblätter zusammen, kurz halten.", "Langsam zurück."],
     feel: "Du spürst es zwischen den Schulterblättern.",
   },
   'sling-rear-delt-fly': {
     short: "Mit weichen Ellbogen nach hinten-außen öffnen – hintere Schulter und mittlerer Rücken.",
     setup: `${SLING} Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Griffe vor der Brust, Ellbogen weich.`,
-    steps: ["Gesicht zur Tür, Griffe vor der Brust, Ellbogen weich.", "Leicht zurücklehnen, der Körper bleibt gerade.", "Arme im weiten Bogen nach außen-hinten öffnen.", "Kurz halten, kontrolliert zurück."],
+    steps: ["Gesicht zur Tür, Griffe vor der Brust, Ellbogen weich.", "Zurücklehnen, der Körper bleibt gerade.", "Arme im weiten Bogen nach außen-hinten öffnen.", "Kurz halten, kontrolliert zurück."],
     feel: "Du spürst die hintere Schulter.",
   },
   'sling-single-arm-row': {
     short: "Wie der Auszug: Zughand zieht den Griff bis zum Anker – mit dem eigenen Körpergewicht.",
     setup: `${SLING} Fass beide Gurte zu einem Griff zusammen oder nutze nur einen. Stell dich im Schießstand seitlich zur Tür, die linke Schulter zeigt zur Tür, Füße schulterbreit. Für die linke Seite umdrehen.`,
-    steps: ["Schießstand seitlich zur Tür, die rechte Hand am Griff.", "Leicht zurücklehnen, der linke Arm zeigt lang nach vorn.", "Rechten Ellbogen zurückziehen bis zum Anker am Kinn.", "Kurz halten, zurück. Danach umdrehen, links ziehen."],
+    steps: ["Schießstand seitlich zur Tür, die rechte Hand am Griff.", "Zurücklehnen, der linke Arm zeigt lang nach vorn.", "Rechten Ellbogen zurückziehen bis zum Anker am Kinn.", "Kurz halten, zurück. Danach umdrehen, links ziehen."],
     feel: "Du spürst den Rücken auf der Zugseite.",
   },
   'sling-plank-forearms': {
@@ -585,19 +594,19 @@ export const TEXTS = {
   'sling-pallof-press': {
     short: "Seitlich lehnen und die Griffe nach vorn drücken – der Rumpf darf sich nicht drehen.",
     setup: `${SLING} Stell dich seitlich zur Tür, ca. einen Schritt entfernt, Füße hüftbreit. Griffe mit beiden Händen vor dem Brustbein, die Hände bleiben unter Schulterhöhe.`,
-    steps: ["Seitlich zur Tür, Griffe vor dem Brustbein.", "Ein kleines Stück von der Tür weg lehnen.", "Arme nach vorn strecken, 3 s halten, nicht mitdrehen.", "Zurück zur Brust. Danach umdrehen, andere Seite."],
+    steps: ["Seitlich zur Tür, Griffe vor dem Brustbein.", "Mit geradem Körper von der Tür weg lehnen.", "Arme nach vorn strecken, 3 s halten, nicht mitdrehen.", "Zurück zur Brust. Danach umdrehen, andere Seite."],
     feel: "Du spürst die seitlichen Bauchmuskeln.",
   },
   'sling-standing-rollout': {
     short: "Im Stand nach vorn ausrollen – Bauchmuskeln gegen das Hohlkreuz.",
     setup: `${SLING} Stell dich mit dem Rücken zur Tür, Füße hüftbreit, Griffe mit gestreckten Armen vor der Brust. Mit Schulterschutz ersetzt die App diese Übung.`,
-    steps: ["Rücken zur Tür, Griffe vor der Brust, leicht vorlehnen.", "Arme gestreckt langsam nach vorn-oben führen.", "Der Körper folgt nur, solange der Rumpf gerade bleibt.", "Mit festem Bauch zurückziehen."],
+    steps: ["Rücken zur Tür, Griffe vor der Brust, vorlehnen.", "Arme gestreckt langsam nach vorn-oben führen.", "Der Körper folgt nur, solange der Rumpf gerade bleibt.", "Mit festem Bauch zurückziehen."],
     feel: "Du spürst den Bauch stark arbeiten.",
   },
   'sling-assisted-mini-squat': {
     short: "Mini-Kniebeuge mit Halt an den Griffen – kontrolliert und knieschonend.",
     setup: `${SLING} Stell dich mit dem Gesicht zur Tür, ca. einen Schritt davor, Füße hüftbreit. Griffe mit leicht gestreckten Armen halten.`,
-    steps: ["Gesicht zur Tür, Griffe halten, Füße hüftbreit.", "Gesäß nach hinten setzen, Knie über den Zehen.", "Nur bis 45–60° beugen, kurz halten.", "Über die Fersen aufrichten, die Arme helfen nur wenig."],
+    steps: ["Gesicht zur Tür, Griffe halten, Füße hüftbreit.", "Gesäß nach hinten setzen, Knie über den Zehen.", "Nur so tief beugen wie angegeben, kurz halten.", "Über die Fersen aufrichten, die Arme helfen nur wenig."],
     feel: "Du spürst Oberschenkel und Gesäß – das Knie bleibt schmerzarm.",
   },
   'sling-heel-bridge': {
@@ -626,13 +635,13 @@ export const TEXTS = {
   },
   'box-squat-bed-edge': {
     short: "Kontrolliert zur Bettkante absitzen und aufstehen – wie Aufstehen vom Stuhl, ohne Rollen.",
-    setup: "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Am Anfang ein Kissen auf die Kante.",
-    steps: ["Rücken zur Bettkante, Füße hüftbreit, Arme vor der Brust.", "Gesäß nach hinten, langsam (3 s) zur Kante absitzen.", "Nur kurz antippen, nicht zusammensacken.", "Über die Fersen aufstehen, oben Gesäß anspannen."],
+    setup: "Stell dich mit dem Rücken vor eine feste Bett- oder Sofakante, die Kante berührt fast die Waden. Füße hüftbreit, Arme vor der Brust gekreuzt. Ein Kissen auf der Kante macht den Sitz höher.",
+    steps: ["Rücken zur Bettkante, Füße hüftbreit, Arme vor der Brust.", "Gesäß nach hinten, langsam (3 s) zur Kante absitzen.", "Kante nur leicht berühren, nicht zusammensacken.", "Über die Fersen aufstehen, oben Gesäß anspannen."],
     feel: "Du spürst Oberschenkel und Gesäß arbeiten.",
   },
   'hamstring-bridge-step': {
     short: "Fersen auf der Stufe, Becken heben – Beinbeuger und Gesäß bei fast gestrecktem Knie.",
-    setup: "Leg dich auf den Rücken vor die Stufe auf die Matte. Beide Fersen auf die Stufe, Knie nur leicht gebeugt (ca. 20–30°). Arme neben dem Körper. Stufe 3: links stärker drücken. Stufe 4: nur links, das rechte Bein ist gestreckt in der Luft.",
+    setup: "Leg dich auf den Rücken vor die Stufe auf die Matte. Beide Fersen auf die Stufe, Knie nur leicht gebeugt (ca. 20–30°). Arme neben dem Körper.",
     steps: ["Rückenlage, beide Fersen auf die Stufe.", "Knie leicht gebeugt, Fersen in die Stufe drücken.", "Becken heben bis zur geraden Linie.", "Langsam absenken."],
     feel: "Du spürst die Rückseite der Oberschenkel und das Gesäß.",
   },
@@ -781,14 +790,14 @@ export const TEXTS = {
   },
   'swing-mini-squat': {
     short: "Kleine Kniebeuge auf der Schwingplatte – Kraft und Gleichgewicht, Tiefe streng begrenzt.",
-    setup: "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens 30°, ab Stufe 4 bis 45° – nie tiefer.",
-    steps: ["Mittig auf die Platte, Füße hüftbreit, Hände am Rahmen.", "Gesäß leicht nach hinten, Knie nur bis zur Stufen-Tiefe beugen.", "Platte ruhig halten, Knie bleiben über den Füßen.", "Über die Fersen wieder aufrichten."],
+    setup: "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Barfuß mittig auf die Platte, Füße hüftbreit, beide Hände an den Griffen des Rahmens. Tiefe: höchstens so weit, wie es angegeben ist.",
+    steps: ["Mittig auf die Platte, Füße hüftbreit, Hände am Rahmen.", "Gesäß leicht nach hinten, Knie nur so tief beugen wie angegeben.", "Platte ruhig halten, Knie bleiben über den Füßen.", "Über die Fersen wieder aufrichten."],
     feel: "Du spürst Oberschenkel und Gesäß arbeiten, die Füße regeln ständig nach.",
   },
   'swing-split-stance': {
     short: "Ein Fuß auf der Schwingplatte, einer am Boden – Platte ruhig halten, später Gewicht verlagern.",
     setup: "Schwingplatte auf ebenem Boden, Federn und Rahmen prüfen (Tragkraft beachten). Stell dich an die Seite der Platte, wo der Rahmen Platz lässt. Linken Fuß barfuß mittig auf die Platte, rechter Fuß bleibt einen kleinen Schritt dahinter auf dem Boden. Eine Hand am Rahmen.",
-    steps: ["Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.", "Eine Hand am Rahmen, Knie weich.", "Platte ruhig halten – ab Stufe 3 Gewicht langsam vor und zurück.", "Danach Seite wechseln: rechter Fuß auf die Platte."],
+    steps: ["Linken Fuß auf die Platte, rechten Fuß hinten auf den Boden.", "Eine Hand am Rahmen, Knie weich.", "Platte ruhig halten, Blick auf einen Punkt.", "Danach Seite wechseln: rechter Fuß auf die Platte."],
     feel: "Du spürst das vordere Bein die schwingende Platte bremsen und führen.",
   },
   'swing-single-leg-perturbation': {
@@ -811,8 +820,8 @@ export const TEXTS = {
   },
   'pad-mini-squat': {
     short: "Kleine Kniebeuge auf dem Balance-Kissen – das Wackeln fordert die Beinachse.",
-    setup: "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens 30°, ab Stufe 3 bis 45° – nie tiefer.",
-    steps: ["Gesicht zur Wand, barfuß aufs Kissen, Fingerspitzen an der Wand.", "Gesäß nach hinten, Knie nur bis zur Stufen-Tiefe beugen.", "Knie bleiben über den Füßen, Gewicht mittig.", "Über die Fersen aufrichten."],
+    setup: "Leg das Kissen eine Armlänge vor die Wand und stell dich mit dem Gesicht zur Wand barfuß darauf. Fingerspitzen leicht auf Bauchhöhe an der Wand. Füße hüftbreit. Tiefe: höchstens so weit, wie es angegeben ist.",
+    steps: ["Gesicht zur Wand, barfuß aufs Kissen, Fingerspitzen an der Wand.", "Gesäß nach hinten, Knie nur so tief beugen wie angegeben.", "Knie bleiben über den Füßen, Gewicht mittig.", "Über die Fersen aufrichten."],
     feel: "Du spürst Oberschenkel und Gesäß arbeiten, die Füße gleichen aus.",
   },
   'pad-step-on': {
@@ -829,6 +838,18 @@ export const TEXTS = {
   },
 };
 
+// ---------------------------------------------------------------- texts per level (v5.6.1, SPEC §21.4)
+/** Full texts of one level: base steps with the level's replacements; undefined when the base texts fit. */
+function levelText(id, t, level) {
+  const o = LEVEL_TEXTS[id]?.[level];
+  if (!o) return undefined;
+  const res = {};
+  if (o.short) res.short = o.short;
+  if (o.setup) res.setup = o.setup;
+  if (o.steps) res.steps = t.steps.map((x, i) => o.steps[i] ?? x);
+  return res;
+}
+
 // ---------------------------------------------------------------- apply (node tools/exercise-texts.mjs [--check])
 // Writes short / setup / steps / feel into data/exercises.json (right after `description`) and applies the targeted
 // legacy-field fixes above (instructions[i], description, mistakes, level labels). `figure` fields are never touched.
@@ -844,6 +865,8 @@ export function applyTexts(data) {
     const t = TEXTS[e0.id];
     if (!t) throw new Error(`no texts for ${e0.id}`);
     const e = structuredClone(e0);
+    if (t.name) e.name = t.name;
+    e.levels.forEach((l, i) => { const lt = levelText(e.id, t, i + 1); if (lt) l.text = lt; else delete l.text; });
     if (t.description) e.description = t.description;
     if (t.instructions) for (const [i, s] of Object.entries(t.instructions)) e.instructions[Number(i)] = s;
     if (t.mistakes?.set) e.mistakes = [...t.mistakes.set];

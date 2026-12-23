@@ -468,13 +468,13 @@ export function render(root, ctx) {
    * v5.3 (verständliche Anleitungen): always-visible „short“ line + numbered steps directly below the figure, then the
    * collapsible „Mehr Details“ (Ausgangsposition incl. equipment setup, feel, cues, mistakes, knee/shoulder notes).
    */
-  function howtoMarkup(ex, sec) {
+  function howtoMarkup(ex, sec, level) {
     const archery = sec === 'archery';
-    const setup = setupFor(ex, settings(), { chair: false });
+    const setup = setupFor(ex, settings(), { chair: false, level });
     const feel = feelFor(ex);
     return html`<div class="ses-howto" data-howto>
-        ${shortFor(ex) ? html`<p class="ses-howto__short" data-short>${shortFor(ex)}</p>` : ''}
-        <ol class="steps ses-steps" data-steps>${stepsFor(ex).map((x) => html`<li>${x}</li>`)}</ol>
+        ${shortFor(ex, level) ? html`<p class="ses-howto__short" data-short>${shortFor(ex, level)}</p>` : ''}
+        <ol class="steps ses-steps" data-steps>${stepsFor(ex, level).map((x) => html`<li>${x}</li>`)}</ol>
       </div>
       <details class="disclosure ses-more" data-more>
         <summary>Mehr Details</summary>
@@ -484,7 +484,7 @@ export function render(root, ctx) {
           ${ex.cues?.length ? html`<p class="field__label mb-0 mt-2">Darauf achten</p><div class="chip-row">${ex.cues.map((c) => html`<span class="chip chip--${archery ? 'archery' : 'knee'}">${c}</span>`)}</div>` : ''}
           ${ex.mistakes?.length ? html`<p class="field__label mb-0 mt-2">Typische Fehler</p><ul class="ses-reasons">${ex.mistakes.map((m) => html`<li>${m}</li>`)}</ul>` : ''}
           ${ex.kneeNote ? html`<p class="ses-consult mb-0">🦵 ${ex.kneeNote}</p>` : ''}
-          ${ex.description && ex.description !== shortFor(ex) ? html`<p class="text-sm muted mb-0">${ex.description}</p>` : ''}
+          ${ex.description && ex.description !== shortFor(ex, level) ? html`<p class="text-sm muted mb-0">${ex.description}</p>` : ''}
         </div>
       </details>`;
   }
@@ -537,7 +537,7 @@ export function render(root, ctx) {
           <span class="chip chip--${archery ? 'archery' : 'knee'} chip--sm" style="flex:none">Stufe ${(entry.level ?? 0) + 1}/${ex.levels.length}</span>
         </div>
         <div class="ses-fig ${compactFig ? 'ses-fig--compact' : ''}"><pt-figure aspect="${compactFig ? '2.2' : '1.5'}" exercise-id="${ex.id}" level="${entry.level ?? 0}" ${dose.band ? html`band-id="${dose.band}"` : ''} aria-label="${ex.name}"></pt-figure></div>
-        ${howtoMarkup(ex, sec)}
+        ${howtoMarkup(ex, sec, entry.level ?? 0)}
         <p class="ses-note" data-dose-label>${H.doseLabel(entry, ex, dose)}</p>
         ${entry.note ? html`<p class="ses-note">💡 ${entry.note}</p>` : ''}
         <div class="ses-meta">
@@ -563,7 +563,7 @@ export function render(root, ctx) {
         <div data-slot="done" class="mt-4" ${allDone ? '' : 'hidden'}><div class="ses-done"><span class="ses-done__icon">✓</span><span>Übung geschafft! ${archery ? 'Wie anstrengend war’s?' : knee ? 'Wie war das Knie?' : 'Weiter geht’s.'}</span></div></div>
       </section>
       <div data-slot="rest"></div>
-      ${timer ? html`<section class="card ses-timer" data-slot="timer" ${allDone ? 'hidden' : ''}>${setupHeadline(ex) ? html`<p class="ses-setup" data-setup><span aria-hidden="true">📍</span> ${setupHeadline(ex)}</p>` : ''}<p class="ses-setno" data-setno>${allDone ? '' : `Satz ${Math.min(dose.sets, H.doneCount(entry) + 1)} von ${dose.sets}`}</p>${timer}
+      ${timer ? html`<section class="card ses-timer" data-slot="timer" ${allDone ? 'hidden' : ''}>${setupHeadline(ex, entry.level ?? 0) ? html`<p class="ses-setup" data-setup><span aria-hidden="true">📍</span> ${setupHeadline(ex, entry.level ?? 0)}</p>` : ''}<p class="ses-setno" data-setno>${allDone ? '' : `Satz ${Math.min(dose.sets, H.doneCount(entry) + 1)} von ${dose.sets}`}</p>${timer}
         ${hasWorkTimer ? html`<details class="ses-tctl"><summary>Timer anpassen</summary><div class="ses-tctl__row">
           <button type="button" class="btn btn--outline btn--sm" data-act="t-minus" aria-label="15 Sekunden weniger">−15 s</button>
           <button type="button" class="btn btn--outline btn--sm" data-act="t-plus" aria-label="15 Sekunden mehr">+15 s</button>
