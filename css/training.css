@@ -27,6 +27,7 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 .tr-top__title { font-size: 1.0625rem; line-height: 1.2; color: var(--muted); text-align: center; text-wrap: balance; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .tr-icon { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--text); }
 .tr-icon svg { width: 24px; height: 24px; }
+.page-header .tr-icon svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .tr svg:not(.fig-svg):not(.shape), .tr-sheet svg:not(.fig-svg):not(.shape) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tr svg.is-fill:not(.fig-svg):not(.shape) { fill: currentColor; stroke: none; }
 

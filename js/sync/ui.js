@@ -28,10 +28,10 @@ export function statusInfo(st, now = Date.now()) {
   switch (st.phase) {
     case 'syncing': return { tone: 'busy', label: 'Gleicht ab …', text: 'Gleicht ab …' };
     case 'error': return { tone: 'error', label: 'Fehler beim Abgleich', text: `Fehler: ${st.error || 'Abgleich fehlgeschlagen.'}` };
-    case 'needsAuth': return { tone: 'warn', label: 'Anmeldung nötig', text: `Google-Anmeldung abgelaufen – bitte „Erneut anmelden“. ${last}.` };
-    case 'offline': return { tone: 'warn', label: 'Offline', text: `Offline – wird abgeglichen, sobald Internet da ist. ${last}.` };
+    case 'needsAuth': return { tone: 'warn', label: 'Anmeldung nötig', text: `Google-Anmeldung abgelaufen. Bitte „Erneut anmelden“. ${last}.` };
+    case 'offline': return { tone: 'warn', label: 'Offline', text: `Offline, wird abgeglichen, sobald Internet da ist. ${last}.` };
     case 'readonly': return { tone: 'error', label: 'Pausiert', text: st.error || 'Synchronisierung pausiert.' };
-    default: return { tone: 'ok', label: 'Synchronisiert', text: `Google-Konto verbunden · ${last}` };
+    default: return { tone: 'ok', label: 'Synchronisiert', text: `Google-Konto verbunden. ${last}.` };
   }
 }
 
@@ -73,10 +73,10 @@ export function syncCard(sync, st, { now = Date.now(), online = true, showDelete
   const cidOk = isValidClientId(cid) || (!cid && isValidClientId(DEFAULT_CLIENT_ID));
   const busy = st?.phase === 'syncing';
   const needsAuth = enabled && st?.phase === 'needsAuth';
-  return html`<section class="card pv-sync" data-sync-card aria-labelledby="sync">
+  return html`<section class="pv-sync" data-sync-card aria-labelledby="sync">
     <p class="pv-sync__status pv-sync__status--${i.tone}" data-sync-status role="status">
       <span class="pv-sync__dot" aria-hidden="true"></span><span>${i.text}</span></p>
-    ${enabled ? '' : html`<p class="text-sm muted mt-2 mb-0">Halte Handy und Tablet auf demselben Stand: Einheiten, Stufen, Abzeichen und Einstellungen werden über deinen eigenen Google Drive abgeglichen – in einem versteckten App-Ordner, den nur diese App sieht.</p>`}
+    ${enabled ? '' : html`<p class="mt-2">Halte Handy und Tablet auf demselben Stand: Einheiten, Stufen, Abzeichen und Einstellungen werden über deinen eigenen Google Drive abgeglichen, in einem versteckten App-Ordner, den nur diese App sieht.</p>`}
     <div class="field mt-4">
       <label class="field__label" for="syncDeviceName">Gerätename</label>
       <input id="syncDeviceName" class="input" name="syncDeviceName" maxlength="30" autocomplete="off" value="${s.deviceName || ''}" placeholder="z. B. Handy oder Tablet">
@@ -85,16 +85,16 @@ export function syncCard(sync, st, { now = Date.now(), online = true, showDelete
     <div class="field mt-2">
       <label class="field__label" for="syncClientId">Client-ID (Google)</label>
       <input id="syncClientId" class="input" name="syncClientId" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" value="${cid}" placeholder="…apps.googleusercontent.com" aria-describedby="syncClientIdHint">
-      <span class="field__hint" id="syncClientIdHint">${cid && !isValidClientId(cid) ? 'Die Client-ID endet auf „.apps.googleusercontent.com“. ' : ''}Einmalig in der Google Cloud Console anlegen – <a class="tap-link pv-tap-inline" href="${SETUP_GUIDE_URL}" target="_blank" rel="noopener">Schritt-für-Schritt-Anleitung</a>.</span>
+      <span class="field__hint" id="syncClientIdHint">${cid && !isValidClientId(cid) ? 'Die Client-ID endet auf „.apps.googleusercontent.com“. ' : ''}Einmalig in der Google Cloud Console anlegen: <a class="inline-tap" href="${SETUP_GUIDE_URL}" target="_blank" rel="noopener">Schritt-für-Schritt-Anleitung</a>.</span>
     </div>
-    ${!enabled ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-connect ${cidOk && online && !busy ? '' : 'disabled'}>Verbinden</button>
+    ${!enabled ? html`<button type="button" class="btn btn--strong btn--block mt-4" data-sync-connect ${cidOk && online && !busy ? '' : 'disabled'}>Verbinden</button>
       ${online ? '' : html`<p class="field__hint mt-2 mb-0">Zum Verbinden wird Internet gebraucht.</p>`}`
     : html`${needsAuth
-        ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-reauth ${online ? '' : 'disabled'}>Erneut anmelden</button>`
-        : html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-now ${online && !busy && !st?.readOnly ? '' : 'disabled'}>Jetzt synchronisieren</button>`}
+        ? html`<button type="button" class="btn btn--strong btn--block mt-4" data-sync-reauth ${online ? '' : 'disabled'}>Erneut anmelden</button>`
+        : html`<button type="button" class="btn btn--strong btn--block mt-4" data-sync-now ${online && !busy && !st?.readOnly ? '' : 'disabled'}>Jetzt synchronisieren</button>`}
       <button type="button" class="btn btn--outline btn--block mt-2" data-sync-disconnect>Trennen</button>
       <label class="check-row mt-2"><input type="checkbox" name="syncDeleteRemote" ${showDelete ? 'checked' : ''}><span>Beim Trennen auch die Daten in Google Drive löschen</span></label>`}
-    <p class="field__hint mt-2 mb-0">Nur der App-Ordner (drive.appdata) – die App sieht keine anderen Dateien. Die Anmeldung bleibt auf diesem Gerät. Trennen behält alle Daten hier.</p>
+    <p class="field__hint mt-2 mb-0">Nur der App-Ordner (drive.appdata), die App sieht keine anderen Dateien. Die Anmeldung bleibt auf diesem Gerät. Trennen behält alle Daten hier.</p>
   </section>`;
 }
 

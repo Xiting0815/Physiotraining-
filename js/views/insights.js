@@ -6,10 +6,10 @@ import { weeklyReport, opReadiness, loadVsPain, MIN_POINTS } from '../logic/insi
 import { restPhase } from '../logic/schedule.js';
 import { currentPhase } from '../logic/progression.js';
 import { doneSessions } from '../logic/stats.js';
-import { barChart, progressRing } from '../components/charts.js';
+import { barChart } from '../components/charts.js';
 import { ICON, applyFontScale, pageHeader, shortDate, trafficPill, safeData, fmtMinutes
 } from './ui.js';
-import { ICON2, fmtNum, fmtDistance, meter } from './v2-shared.js';
+import { fmtNum, fmtDistance, meter } from './v2-shared.js';
 
 export const title = 'Auswertung';
 
@@ -35,11 +35,12 @@ export function reportTip(rep, readiness, isCurrent) {
   }
   if (rep.notes.length) return rep.notes[0];
   if (readiness?.tips?.length) return readiness.tips[0];
-  return 'Weiter so – Konstanz schlägt Intensität. 🎯';
+  return 'Weiter so – Konstanz schlägt Intensität.';
 }
 
 /** View model of a correlation result. */
 export function corrView(res) {
+  if (res && res.r == null && res.n >= MIN_POINTS) return { enough: true, n: res.n, r: null, text: res.text };
   if (!res || res.r == null) return { enough: false, n: res?.n ?? 0, need: MIN_POINTS, text: `Noch zu wenige Daten (${res?.n ?? 0}/${MIN_POINTS})` };
   return { enough: true, n: res.n, r: res.r, text: res.text };
 }
@@ -50,8 +51,6 @@ const FOCUS = { bereitschaft: 'bereitschaft', bericht: 'bericht', last: 'last' }
 export function render(root, { store, content, query }) {
   const today = todayISO();
   const ui = { weekOf: today };
-
-  const kpi = (v, l, met = false) => html`<div class="v2-kpi ${met ? 'is-met' : ''}"><span class="v2-kpi__v">${v}</span><span class="v2-kpi__l">${l}</span></div>`;
 
   const draw = () => {
     const data = safeData(store.get());
@@ -69,61 +68,55 @@ export function render(root, { store, content, query }) {
     const loadDelta = rep.prevLoad && !rep.rest ? Math.round(((rep.load - rep.prevLoad) / rep.prevLoad) * 100) : null;
     const empty = !doneSessions(data.sessions).length;
 
+    const fact = (label, value, met = false) => html`<div class="kv"><dt>${label}</dt><dd>${value}${met ? html`<span class="kv__met"> geschafft</span>` : ''}</dd></div>`;
+    const goalText = (x) => (rep.rest ? `${x.done}` : `${x.done} von ${x.goal}`);
+    const met = (x) => !rep.rest && x.goal > 0 && x.done >= x.goal;
     paint(root, html`
-      ${pageHeader({ title: 'Auswertung', eyebrow: 'Training · Knie · Wochenbericht', back: '#/verlauf', backLabel: 'Zurück zum Verlauf' })}
+      ${pageHeader({ title: 'Auswertung', back: '#/verlauf', backLabel: 'Zurück zum Fortschritt' })}
+      ${empty ? html`<p class="note__text">Noch keine Einheiten. Nach den ersten Trainings füllt sich die Auswertung von selbst.</p>` : ''}
+      <div class="cols"><div>
+      ${ready ? html`<section class="sect" id="bereitschaft">
+        <h2 class="section-title">OP-Bereitschaft</h2>
+        <div class="bignum"><p class="bignum__n">${ready.score}</p><div><p class="bignum__t">${ready.label}</p><p class="bignum__s">von 100 Punkten. ${ready.score >= 80 ? 'Du bist gut vorbereitet, halte das Niveau.' : ready.score >= 60 ? 'Jede Einheit bringt dich weiter.' : 'Regelmäßigkeit macht den Unterschied.'}</p></div></div>
+        <div class="parts">${Object.entries(ready.parts).map(([k, p]) => html`<div class="part">
+          <div class="part__head"><span>${PART_LABEL[k] ?? k}</span><span class="num">${p.score} %</span></div>
+          ${meter(p.score / 100)}<p class="part__sub">Anteil am Ergebnis ${p.weight} %</p></div>`)}</div>
+        ${ready.tips.length ? html`<ul class="plain">${ready.tips.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
+        <p class="field__hint">Eine Faustregel zum Einordnen, keine medizinische Beurteilung.</p>
+      </section>` : rest.active ? html`<p class="note__text">${rest.label}. Die OP-Bereitschaft ist ausgeblendet, jetzt zählt nur die Heilung.</p>` : ''}
 
-      ${empty ? html`<div class="banner banner--gold"><span class="banner__icon" aria-hidden="true">${raw(ICON.chart)}</span>
-        <span class="banner__body"><span class="banner__title">Noch keine Einheiten</span>
-        <span class="banner__text">Nach den ersten Trainings füllt sich die Auswertung von selbst.</span></span></div>` : ''}
+      <section class="sect" id="last">
+        <h2 class="section-title">Belastung und Knie am nächsten Tag</h2>
+        <p data-corr>${cv.enough ? cv.text : `${cv.text}. Mit jeder Antwort auf die Knie-Frage am nächsten Tag wird das Bild klarer.`}</p>
+        ${cv.enough ? '' : meter(cv.n / cv.need)}
+        ${lvp.weekly.length ? html`<h3 class="mt-4">Belastung pro Woche</h3><p class="field__hint">Anstrengung (0 bis 10) mal Minuten</p><div data-c-load></div>` : ''}
+        <p class="field__hint">Nur Tendenzen aus den letzten 8 Wochen, kein Beweis für Ursache und Wirkung.</p>
+      </section></div>
 
-      ${ready ? html`<section class="card" id="bereitschaft">
-        <div class="card__header"><div><p class="eyebrow">Heuristik · keine medizinische Beurteilung</p><h2 class="card__title">OP-Bereitschaft</h2></div></div>
-        <div class="v2-ready">
-          ${raw(progressRing({ value: ready.score, max: 100, label: ready.score, unit: 'von 100', size: 'lg', variant: ready.score >= 80 ? 'gold' : 'primary', ariaLabel: `OP-Bereitschaft ${ready.score} von 100` }))}
-          <div class="grow"><p class="ring-card__title">${ready.label}</p>
-            <p class="ring-card__sub">${ready.score >= 80 ? 'Du bist richtig gut vorbereitet – halte das Niveau.' : ready.score >= 60 ? 'Starke Basis! Jede Einheit bringt dich weiter.' : 'Schritt für Schritt – Regelmäßigkeit macht den Unterschied.'}</p></div>
+      <div><section class="sect" id="bericht">
+        <h2 class="section-title">Wochenbericht</h2>
+        <div class="stepnav">
+          <button type="button" class="btn btn--icon btn--outline" data-week="-1" aria-label="Vorherige Woche">${raw(ICON.left)}</button>
+          <div class="center"><h3>Woche ${isoWeekKey(rep.weekStart).slice(-2)}</h3>
+            <p class="muted mb-0">${shortDate(rep.weekStart)} bis ${shortDate(rep.weekEnd)}${isCurrent ? ', läuft noch' : ''}</p>
+            ${rep.rest ? html`<p class="mb-0" data-rest>${isCurrent && rep.rest.active ? rep.rest.label : 'Entlastung nach der OP'}</p>` : ''}</div>
+          <button type="button" class="btn btn--icon btn--outline" data-week="1" aria-label="Nächste Woche" ${isCurrent ? 'disabled' : ''}>${raw(ICON.right)}</button>
         </div>
-        <div class="v2-parts">${Object.entries(ready.parts).map(([k, p]) => html`<div>
-          <div class="v2-part__head"><span>${PART_LABEL[k] ?? k}</span><span><span class="num">${p.score} %</span> · Anteil ${p.weight} %</span></div>
-          ${meter(p.score / 100, p.score >= 80 ? '' : 'v2-meter--primary')}</div>`)}</div>
-        ${ready.tips.length ? html`<ul class="v2-tips">${ready.tips.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
-      </section>` : ''}
-
-      <section class="card" id="bericht">
-        <div class="v2-week-nav">
-          <button class="btn btn--icon btn--outline btn--sm" data-week="-1" aria-label="Vorherige Woche">${raw(ICON.left)}</button>
-          <div class="center"><h3>Wochenbericht · KW ${isoWeekKey(rep.weekStart).slice(-2)}</h3>
-            <span class="text-xs muted">${shortDate(rep.weekStart)} – ${shortDate(rep.weekEnd)}${isCurrent ? ' · laufende Woche' : ''}</span>
-            ${rep.rest ? html`<br><span class="chip chip--sm chip--primary mt-2" data-rest>${isCurrent && rep.rest.active ? rep.rest.label : 'Entlastung nach der OP'}</span>` : ''}</div>
-          <button class="btn btn--icon btn--outline btn--sm" data-week="1" aria-label="Nächste Woche" ${isCurrent ? 'disabled' : ''}>${raw(ICON.right)}</button>
-        </div>
-        <div class="v2-kpis">
-          ${kpi(html`<span class="num">${rep.strength.done}</span>${rep.rest ? '' : html`<small>/ ${rep.strength.goal}</small>`}`, 'Kraft-Einheiten', !rep.rest && rep.strength.done >= rep.strength.goal)}
-          ${kpi(html`<span class="num">${rep.cardio.done}</span>${rep.rest ? '' : html`<small>/ ${rep.cardio.goal}</small>`}`, 'Rudereinheiten', !rep.rest && rep.cardio.done >= rep.cardio.goal)}
-          ${kpi(html`${rep.cardio.distanceM ? fmtDistance(rep.cardio.distanceM) : '–'}`, `Gerudert${rep.cardio.minutes ? ` · ${fmtMinutes(rep.cardio.minutes)}` : ''}`)}
-          ${kpi(html`≈ <span class="num">${fmtNum(rep.kcal)}</span><small>kcal</small>`, 'Training (Schätzung)')}
-          ${kpi(html`<span class="num">${fmtNum(rep.load)}</span>${loadDelta == null ? '' : html`<small class="v2-kpi__delta">${loadDelta > 0 ? '+' : loadDelta < 0 ? '−' : '±'}${Math.abs(loadDelta)} % zur Vorwoche</small>`}`, 'Trainingslast')}
-          ${kpi(html`${rep.avgNextDayPain == null ? '–' : html`<span class="num">${fmtNum(rep.avgNextDayPain, 1)}</span>${painDelta == null ? '' : html`<small>${painDelta < -0.2 ? '↓ besser' : painDelta > 0.2 ? '↑ höher' : '→ stabil'}</small>`}`}`, 'Knie Folgetag Ø')}
-        </div>
-        ${rep.cardio.inSessionMinutes ? html`<p class="text-sm muted mt-2 mb-0">🚣 Rudern im Krafttraining (Aufwärmen/Finisher): <span class="num">${fmtMinutes(rep.cardio.inSessionMinutes)}</span>${rep.cardio.inSessionDistanceM ? html` · <span class="num">${fmtDistance(rep.cardio.inSessionDistanceM)}</span>` : ''} – zählt nicht als Rudereinheit.</p>` : ''}
-        ${['green', 'yellow', 'red', 'stop'].some((l) => rep.lights[l]) ? html`<div class="chip-row mt-4">
-          ${['green', 'yellow', 'red', 'stop'].filter((l) => rep.lights[l]).map((l) => html`<span class="row" style="gap:4px">${trafficPill(l)}<span class="num text-sm">× ${rep.lights[l]}</span></span>`)}
-        </div>` : ''}
-        ${rep.highlights.length ? html`<ul class="v2-list-check">${rep.highlights.map((h) => html`<li>${h}</li>`)}</ul>` : ''}
-        ${rep.notes.length ? html`<ul class="v2-list-check is-note">${rep.notes.map((h) => html`<li>${h}</li>`)}</ul>` : ''}
-        <div class="banner banner--gold mt-4 mb-0"><span class="banner__icon" aria-hidden="true">${raw(ICON2.sparkles)}</span>
-          <span class="banner__body"><span class="banner__title">Tipp</span><span class="banner__text">${tip}</span></span></div>
-      </section>
-
-      <section class="card" id="last">
-        <div class="card__header"><div><h2 class="card__title">Trainingslast ↔ Knie am Folgetag</h2><p class="card__sub">Nur Tendenzen aus deinen Daten (8 Wochen) – kein Beweis für Ursache und Wirkung.</p></div></div>
-        <div class="v2-corr">
-          <div class="v2-corr__head"><strong>Zusammenhang</strong>
-            ${cv.enough ? html`<span class="chip chip--sm ${Math.abs(cv.r) >= 0.4 ? 'chip--gold' : 'chip--outline'} num">r = ${fmtNum(cv.r, 2)}</span>` : html`<span class="chip chip--sm chip--outline num">${cv.n}/${cv.need}</span>`}</div>
-          ${cv.enough ? html`<p>${cv.text}</p>` : html`<p>${cv.text} – mach weiter den Folgetag-Check, dann wird es spannend.</p>${meter(cv.n / cv.need, 'v2-meter--primary')}`}
-        </div>
-        ${lvp.weekly.length ? html`<h3 class="text-sm mt-4 mb-2">Trainingslast pro Woche <small class="muted">(RPE × Minuten)</small></h3><div data-c-load></div>` : ''}
-      </section>
+        <p class="tip" data-tip>${tip}</p>
+        <dl class="kvs">
+          ${fact('Kraft-Einheiten', goalText(rep.strength), met(rep.strength))}
+          ${fact('Rudereinheiten', goalText(rep.cardio), met(rep.cardio))}
+          ${fact('Gerudert', rep.cardio.distanceM || rep.cardio.minutes ? [rep.cardio.distanceM ? fmtDistance(rep.cardio.distanceM) : '', rep.cardio.minutes ? fmtMinutes(rep.cardio.minutes) : ''].filter(Boolean).join(', ') : '–')}
+          ${rep.cardio.inSessionMinutes ? fact('Rudern im Krafttraining', `${fmtMinutes(rep.cardio.inSessionMinutes)}${rep.cardio.inSessionDistanceM ? `, ${fmtDistance(rep.cardio.inSessionDistanceM)}` : ''}`) : ''}
+          ${fact('Kalorien im Training', `etwa ${fmtNum(rep.kcal)}`)}
+          ${fact('Belastung', `${fmtNum(rep.load)}${loadDelta == null ? '' : `, ${loadDelta > 0 ? '+' : loadDelta < 0 ? '−' : '±'}${Math.abs(loadDelta)} % zur Vorwoche`}`)}
+          ${fact('Knie am nächsten Tag, im Schnitt', rep.avgNextDayPain == null ? '–' : `${fmtNum(rep.avgNextDayPain, 1)} von 10${painDelta == null ? '' : painDelta < -0.2 ? ', besser' : painDelta > 0.2 ? ', höher' : ', stabil'}`)}
+          ${['green', 'yellow', 'red', 'stop'].some((l) => rep.lights[l]) ? html`<div class="kv"><dt>Ampel</dt><dd class="kv__lights">${['green', 'yellow', 'red', 'stop'].filter((l) => rep.lights[l]).map((l) => html`<span>${rep.lights[l]} ${trafficPill(l)}</span>`)}</dd></div>` : ''}
+        </dl>
+        ${rep.cardio.inSessionMinutes ? html`<p class="field__hint">Rudern beim Aufwärmen und als Finisher zählt nicht als Rudereinheit.</p>` : ''}
+        ${rep.highlights.length ? html`<ul class="plain is-good">${rep.highlights.map((h) => html`<li>${raw(ICON.check)}<span>${h}</span></li>`)}</ul>` : ''}
+        ${rep.notes.filter((n) => n !== tip).length ? html`<ul class="plain">${rep.notes.filter((n) => n !== tip).map((h) => html`<li>${h}</li>`)}</ul>` : ''}
+      </section></div></div>
     `);
     const box = root.querySelector('[data-c-load]');
     if (box) {

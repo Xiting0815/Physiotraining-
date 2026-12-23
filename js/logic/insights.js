@@ -31,12 +31,16 @@ export function pearson(xs, ys, minPoints = MIN_POINTS) {
   return sxy / Math.sqrt(sxx * syy);
 }
 
+/** Enough pairs, but one side never changes: there is nothing to correlate. */
+const FLAT_TEXT = (n) => `Aus ${n} Einheiten lässt sich kein Zusammenhang ablesen, weil die Werte fast immer gleich waren.`;
+
 /**
  * Cautious German wording for a correlation.
  * @param {number|null} r @param {number} n pairs
  * @param {{x: string, more: string, less: string}} w e.g. {x: 'mehr Schlaf', more: 'höher', less: 'niedriger'}
  */
 export function correlationText(r, n, w) {
+  if (r == null && n >= MIN_POINTS) return FLAT_TEXT(n);
   if (r == null) return `Noch zu wenige Daten (${n} von mindestens ${MIN_POINTS} Tagen) – einfach weiter eintragen.`;
   const a = Math.abs(r);
   if (a < 0.2) return `Kein erkennbarer Zusammenhang (r = ${de(r)}, ${n} Tage).`;

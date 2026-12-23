@@ -1,6 +1,7 @@
-// Mehr / Einstellungen – see docs/SPEC.md §3.7, §11.
+// Settings (SPEC §23.7): a short first page (#/mehr) and one page per topic (#/mehr/:section).
+// Tablet: list on the left, the chosen topic on the right.
 import { html, raw, render as paint } from '../render.js';
-import { normalizeOwned, EQUIPMENT_INFO } from '../logic/equipment.js';
+import { normalizeOwned, EQUIPMENT_INFO, OPTIONAL_EQUIPMENT } from '../logic/equipment.js';
 import { todayISO, formatDE, daysBetween } from '../util/date.js';
 import { defaults, corruptBackupKeys, readCorruptBackup } from '../store.js';
 import { suggestedSurgeryDate } from '../logic/schedule.js';
@@ -8,14 +9,17 @@ import { downloadBackup, readBackupFile } from '../util/export-import.js';
 import { voice, voiceSettings, testVoice, DEFAULT_RATE } from '../util/voice.js';
 import { getSync, guessDeviceName } from '../sync/engine.js';
 import { syncCard } from '../sync/ui.js';
+import { shapeSvg } from '../components/shapes.js';
 import { isValidClientId } from '../sync/config.js';
+import { DEFAULT_WEIGHT_KG } from '../logic/energy.js';
+import { validateWeight, kcalExamples } from './profile.js';
+import { openWhatsNew } from './whats-new.js';
 import {
-  ICON, applyFontScale, pageHeader, confirmDialog, toast, openSheet, equipmentItems,
-  safeData,
+  ICON, applyFontScale, pageHeader, confirmDialog, toast, openSheet, safeData, fmtNum,
 } from './ui.js';
 
-export const title = 'Mehr';
-export const APP_VERSION = '5.6.1';
+export const title = 'Einstellungen';
+export const APP_VERSION = '6.0.0';
 
 const REST_OPTIONS = [null, 30, 45, 60, 90, 120];
 const FONT_SCALES = [{ v: 1, l: 'Normal' }, { v: 1.125, l: 'Groß' }, { v: 1.25, l: 'Sehr groß' }];
@@ -24,9 +28,9 @@ const VOICE_VOLUMES = [{ v: 0.5, l: 'Leise' }, { v: 0.8, l: 'Mittel' }, { v: 1, 
 
 /** Status line for the voice section (which German voice, offline or not, or the fallback). */
 export function voiceStatus(v, supported) {
-  if (!supported) return { ok: false, text: 'Dieser Browser kann nicht sprechen – du hörst stattdessen unterschiedliche Signaltöne.' };
-  if (!v) return { ok: false, text: 'Keine deutsche Stimme gefunden – du hörst stattdessen unterschiedliche Signaltöne (steigend = anspannen, fallend = locker lassen, tief = Pause). Tipp: Android-Einstellungen → Sprachausgabe → deutsche Sprachdaten laden.' };
-  return { ok: true, text: `Stimme: ${v.name}${v.localService ? ' · offline' : ' · braucht evtl. Internet'}` };
+  if (!supported) return { ok: false, text: 'Dieser Browser kann nicht sprechen. Du hörst stattdessen unterschiedliche Signaltöne.' };
+  if (!v) return { ok: false, text: 'Keine deutsche Stimme gefunden. Du hörst stattdessen unterschiedliche Signaltöne: steigend heißt anspannen, fallend locker lassen, tief Pause. Tipp: In den Android-Einstellungen unter „Sprachausgabe“ die deutschen Sprachdaten laden.' };
+  return { ok: true, text: `Stimme: ${v.name}${v.localService ? ', funktioniert offline' : ', braucht eventuell Internet'}` };
 }
 
 const BAND_GROUPS = [{ kind: 'theraband', title: 'TheraBand' }, { kind: 'loop', title: 'Loop-Bänder (Blackroll)' }];
@@ -79,14 +83,13 @@ const stepper = (key, value, { min, max, unit = '', label }) => html`<div class=
   <button class="stepper__btn" data-delta="1" aria-label="${label} erhöhen" ${value >= max ? 'disabled' : ''}>${raw(ICON.plus)}</button>
 </div>`;
 
+const lights = (kind, name, text) => html`<li><span aria-hidden="true">${raw(shapeSvg(kind, 26))}</span><p><strong>${name}</strong><span class="row-link__sub">${text}</span></p></li>`;
 const SAFETY = html`
-  <h2 class="sheet__title">Sicherheit & Hinweise</h2>
-  <div class="pv-callout pv-callout--stop"><span class="pv-callout__icon">⛔</span><div>
-    <p class="strong">Diese App ersetzt keine ärztliche oder physiotherapeutische Beratung.</p>
-    <p>Bei starken Schmerzen, Blockieren, zunehmender Schwellung oder Nachtschmerz: Training stoppen und Rücksprache halten.</p>
-  </div></div>
-  <h3 class="mt-4">Sofort stoppen & ärztlich abklären</h3>
-  <ul class="pv-bullets pv-bullets--no">
+  <h2 class="sheet__title">Sicherheit und Hinweise</h2>
+  <p class="strong">Diese App ersetzt keine ärztliche oder physiotherapeutische Beratung.</p>
+  <p>Bei starken Schmerzen, Blockieren, zunehmender Schwellung oder Nachtschmerz: Training stoppen und Rücksprache halten.</p>
+  <h3 class="mt-4">Sofort stoppen und ärztlich abklären</h3>
+  <ul class="bullets">
     <li>Das Knie <strong>blockiert</strong> (lässt sich plötzlich nicht mehr strecken oder beugen)</li>
     <li><strong>Nachtschmerz</strong> oder Ruheschmerz, der dich weckt</li>
     <li><strong>Schwellung länger als 48 Stunden</strong> oder deutlich zunehmend</li>
@@ -94,18 +97,39 @@ const SAFETY = html`
     <li>Rötung, Überwärmung, Fieber oder Wadenschmerz mit Schwellung</li>
   </ul>
   <h3 class="mt-4">So liest du die Ampel</h3>
-  <div class="stack stack--sm">
-    <p><span class="traffic traffic--green">Grün – passt</span><br><span class="text-sm muted">Schmerz während und nach ≤ 2/10, keine Schwellung, am Folgetag höchstens +1. Nach 2× grün schlägt die App eine Steigerung vor.</span></p>
-    <p><span class="traffic traffic--yellow">Gelb – halten</span><br><span class="text-sm muted">Schmerz 3–5/10 oder am Folgetag +2. Stufe beibehalten.</span></p>
-    <p><span class="traffic traffic--red">Rot – zurück</span><br><span class="text-sm muted">Schmerz &gt; 5, scharfer Schmerz, neue Schwellung, Wegknicken oder am Folgetag nicht erholt. Eine Stufe zurück.</span></p>
-    <p><span class="traffic traffic--stop">Stopp – ärztlich abklären</span><br><span class="text-sm muted">Siehe oben. Du entscheidest – aber bitte mit Rücksprache.</span></p>
-  </div>
-  <p class="text-sm muted mt-4">Die App macht nur Vorschläge. Steigerungen, Phasenwechsel und Stufen bestätigst immer du.</p>
-  <div class="sheet__actions"><button class="btn btn--primary btn--block" data-close>Verstanden</button></div>
+  <ul class="lights">
+    ${lights('ok', 'Grün: passt', 'Schmerz während und nach dem Training höchstens 2 von 10, keine Schwellung, am nächsten Tag höchstens 1 mehr. Nach zweimal Grün schlägt die App eine Steigerung vor.')}
+    ${lights('warn', 'Gelb: halten', 'Schmerz 3 bis 5 oder am nächsten Tag 2 mehr. Stufe beibehalten.')}
+    ${lights('stop', 'Rot: zurück', 'Schmerz über 5, scharfer Schmerz, neue Schwellung, Wegknicken oder am nächsten Tag nicht erholt. Eine Stufe zurück.')}
+    ${lights('stop', 'Stopp: ärztlich abklären', 'Siehe oben. Du entscheidest, aber bitte mit Rücksprache.')}
+  </ul>
+  <p>Die App macht nur Vorschläge. Steigerungen, Phasenwechsel und Stufen bestätigst immer du.</p>
+  <div class="sheet__actions"><button type="button" class="btn btn--strong btn--block" data-close>Verstanden</button></div>
 `;
 
+/** Pages of the settings. `focus` values and old addresses lead to them. */
+export const SECTIONS = [
+  ['training', 'Training und Plan'], ['geraete', 'Geräte und Bänder'], ['op', 'OP, Knie und Schulter'],
+  ['stimme', 'Stimme und Töne'], ['darstellung', 'Darstellung'], ['daten', 'Sync und Daten'],
+];
+const FOCUS_SECTION = { backup: 'daten', sync: 'daten', surgeryDate: 'op' };
+/** Which page does an address show? null = the list. @param {{params?: any, query?: any, route?: any}} ctx */
+export function sectionOf({ params = {}, query = {}, path = '' } = {}) {
+  if (path === '/profil') return 'training';
+  if (SECTIONS.some(([id]) => id === params.section)) return params.section;
+  return FOCUS_SECTION[query.focus] ?? null;
+}
+
+const setRow = (label, hint, control) => html`<div class="set-row"><span class="grow">${label}${hint ? html`<span class="row-link__sub">${hint}</span>` : ''}</span>${control}</div>`;
+const toggle = (name, on, label, hint, { disabled = false } = {}) => html`<label class="set-row"><span class="grow">${label}${hint ? html`<span class="row-link__sub">${hint}</span>` : ''}</span><input type="checkbox" class="switch" name="${name}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
+const choice = (name, label, list, isOn) => html`<div class="set-block"><p class="set-label" id="lbl-${name}">${label}</p><div class="segmented" role="radiogroup" aria-labelledby="lbl-${name}">
+  ${list.map(([v, l]) => html`<label><input type="radio" name="${name}" value="${v}" ${isOn(v) ? 'checked' : ''}><span>${l}</span></label>`)}</div></div>`;
+
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
-export function render(root, { store, content, query }) {
+export function render(root, { store, content, query, params }) {
+  const wide = globalThis.matchMedia?.('(min-width: 840px)');
+  const chosen = sectionOf({ params, query, path: location.hash.replace(/^#/, '').split('?')[0] });
+  let weightErr = null;
   let importMode = 'replace';
   let deleteRemote = false;
   let skipDraw = false;
@@ -135,168 +159,121 @@ export function render(root, { store, content, query }) {
     let corrupt = [];
     try { corrupt = typeof corruptBackupKeys === 'function' ? corruptBackupKeys() : []; } catch { corrupt = []; }
 
-    paint(root, html`
-      ${pageHeader({ title: 'Mehr', eyebrow: 'Einstellungen & Daten' })}
+    const cg = s.cardioGoalPerWeek ?? 3;
+    const maxDeg = s.shoulderMaxElevationDeg ?? 65;
+    const kcal = kcalExamples(kg);
+    const backupText = age == null ? 'Noch keine Sicherung' : age === 0 ? 'Letzte Sicherung heute' : `Letzte Sicherung vor ${age} ${age === 1 ? 'Tag' : 'Tagen'}`;
+    const op = s.surgeryDate ? daysBetween(today, s.surgeryDate) : null;
 
-      <h2 class="section-title">OP & Ziele</h2>
-      <section class="card">
-        <div class="field">
-          <label class="field__label" for="surgeryDate">OP-Termin</label>
-          <input id="surgeryDate" class="input" type="date" name="surgeryDate" value="${s.surgeryDate ?? ''}" min="${today}">
-          <span class="field__hint">${s.surgeryDate ? `Noch ${Math.max(0, daysBetween(today, s.surgeryDate))} Tage · Grundlage für Countdown und Taper (letzte 7 Tage).` : 'Noch nicht eingetragen – dann zählt der Countdown auf Heute mit.'}</span>
-        </div>
-        ${s.surgeryDate ? html`<button class="btn btn--ghost btn--sm mt-2" data-clear-date>Termin entfernen</button>` : ''}
-        ${suggested ? html`<div class="pv-callout pv-callout--knee mt-2 mb-0"><span class="pv-callout__icon" aria-hidden="true">📅</span>
-          <div><p class="text-sm">Vorgeschlagener Termin: <strong>${formatDE(suggested, { weekday: false })}</strong>. Stimmt das?</p>
-          <button class="btn btn--primary btn--sm mt-2" data-use-suggested="${suggested}">${raw(ICON.check)} Termin übernehmen</button></div></div>` : ''}
-        <div class="pv-setting-row mt-2">
-          <span class="pv-setting-row__label">Wochenziel<span class="pv-setting-row__hint">Einheiten pro Woche</span></span>
-          ${stepper('weeklyGoal', s.weeklyGoal, { min: 1, max: 7, label: 'Wochenziel' })}
-        </div>
-      </section>
-
-      <ul class="list list--card">
-        <li><a class="list-item" href="#/auswertung">
-          <span class="list-item__icon list-item__icon--gold">${raw(ICON.chart)}</span>
-          <span class="list-item__body"><span class="list-item__title">Auswertung</span><span class="list-item__sub">OP-Bereitschaft, Wochenbericht, Trainingslast ↔ Knie</span></span>
-          ${raw(ICON.chev)}</a></li>
-        <li><a class="list-item" href="#/profil">
-          <span class="list-item__icon">${raw(ICON.user)}</span>
-          <span class="list-item__body"><span class="list-item__title">Trainingsziele</span><span class="list-item__sub">${typeof kg === 'number' ? `Rudern pro Woche · ${String(kg).replace('.', ',')} kg für die Kalorienschätzung` : 'Rudern pro Woche, Körpergewicht für die Kalorienschätzung'}${s.shoulderImpingement ? ` · Schulter-Schutz bis ${s.shoulderMaxElevationDeg ?? 65}°` : ' · Schulter-Schutz'}</span></span>
-          ${raw(ICON.chev)}</a></li>
-        <li><a class="list-item" href="#/eigene">
-          <span class="list-item__icon list-item__icon--accent">${raw(ICON.puzzle)}</span>
-          <span class="list-item__body"><span class="list-item__title">Eigene Workouts</span><span class="list-item__sub">${customCount ? `${customCount} ${customCount === 1 ? 'Workout' : 'Workouts'} · erstellen & bearbeiten` : 'Eigenes Training zusammenstellen'}</span></span>
-          ${raw(ICON.chev)}</a></li>
-      </ul>
-
-      ${backupDue ? html`<button class="banner banner--accent" style="width:100%;text-align:left" data-export>
-        <span class="banner__icon" aria-hidden="true">${raw(ICON.save)}</span>
-        <span class="banner__body"><span class="banner__title">${age == null ? 'Noch keine Sicherung' : `Letzte Sicherung vor ${age} Tagen`}</span>
-        <span class="banner__text">Deine Daten liegen nur auf diesem Gerät. Jetzt kurz sichern?</span></span>
-        ${raw(ICON.chev)}
-      </button>` : ''}
-
-      <h2 class="section-title">Darstellung & Training</h2>
-      <section class="card">
-        <p class="field__label mb-2">Design</p>
-        <div class="segmented" role="radiogroup" aria-label="Design">
-          ${[['system', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => html`<label><input type="radio" name="theme" value="${v}" ${s.theme === v ? 'checked' : ''}><span>${l}</span></label>`)}
-        </div>
-        <p class="field__label mb-2 mt-4">Schriftgröße</p>
-        <div class="segmented" role="radiogroup" aria-label="Schriftgröße">
-          ${FONT_SCALES.map((f) => html`<label><input type="radio" name="fontScale" value="${f.v}" ${scale === f.v ? 'checked' : ''}><span>${f.l}</span></label>`)}
-        </div>
-        <label class="switch-row mt-4"><span>Ton<span class="pv-setting-row__hint">Sprachansagen und Signale – aus = lautlos</span></span><input type="checkbox" class="switch" name="sound" ${s.sound ? 'checked' : ''}></label>
-        <label class="switch-row"><span>Vibration<span class="pv-setting-row__hint">Wenn das Gerät es unterstützt</span></span><input type="checkbox" class="switch" name="vibration" ${s.vibration ? 'checked' : ''}></label>
-        <label class="switch-row"><span>Automatisch weiter<span class="pv-setting-row__hint">Nach dem letzten Satz kommt die nächste Übung von selbst. Aufwärmen und Dehnen starten nach kurzer Zeit allein, bei roter Schmerzwarnung nie.</span></span><input type="checkbox" class="switch" name="autoAdvance" ${s.autoAdvance !== false ? 'checked' : ''}></label>
-        <div class="field mt-2">
-          <label class="field__label" for="restDefault">Pause zwischen Sätzen</label>
+    const pages = {
+      training: () => html`
+        ${setRow('Kraft pro Woche', 'Auch Kurztraining und eigene Workouts zählen', stepper('weeklyGoal', s.weeklyGoal, { min: 1, max: 7, label: 'Kraftziel' }))}
+        ${setRow('Rudern pro Woche', 'Bis zur OP empfohlen: dreimal 15 bis 20 Minuten', stepper('cardioGoalPerWeek', cg, { min: 0, max: 7, label: 'Ruderziel' }))}
+        <h2 class="section-title">Ablauf</h2>
+        ${toggle('autoAdvance', s.autoAdvance !== false, 'Automatisch weiter', 'Nach dem letzten Satz kommt die nächste Übung von selbst. Aufwärmen und Dehnen starten nach kurzer Zeit allein, bei roter Schmerzwarnung nie.')}
+        <div class="set-block"><label class="set-label" for="restDefault">Pause zwischen Sätzen</label>
           <select id="restDefault" class="select" name="restDefault">
             ${REST_OPTIONS.map((v) => html`<option value="${v ?? ''}" ${(s.restDefault ?? null) === v ? 'selected' : ''}>${v == null ? 'Wie in der Übung vorgesehen' : `${v} Sekunden`}</option>`)}
-          </select>
-        </div>
-        <p class="field__label mb-2 mt-4">Rudern im Krafttraining</p>
-        ${ownsRower ? html`<label class="switch-row"><span>Mit 10 Min. Rudern aufwärmen<span class="pv-setting-row__hint">Standard beim Start (Phase 1–3) – vor jedem Training umschaltbar</span></span><input type="checkbox" class="switch" name="rowWarmupDefault" ${s.rowWarmupDefault !== false ? 'checked' : ''}></label>
-        <label class="switch-row"><span>Ruder-Finisher vorschlagen<span class="pv-setting-row__hint">„Ja“ als Vorauswahl, wenn nach dem Kraftteil gefragt wird – nur bei grüner Knie-Ampel</span></span><input type="checkbox" class="switch" name="rowFinisherDefault" ${s.rowFinisherDefault ? 'checked' : ''}></label>`
-          : html`<p class="text-sm muted mb-0">Ausgeblendet – mit Rudergerät kannst du mit Rudern aufwärmen und einen Finisher anhängen.</p><a class="tap-link pv-tap-left" href="#/ausruestung">Rudergerät in Ausrüstung abhaken ${raw(ICON.right)}</a>`}
-      </section>
+          </select></div>
+        <h2 class="section-title is-blue">Rudern im Krafttraining</h2>
+        ${ownsRower ? html`${toggle('rowWarmupDefault', s.rowWarmupDefault !== false, 'Mit 10 Minuten Rudern aufwärmen', 'Vorauswahl in Phase 1 bis 3, vor jedem Training umschaltbar')}
+          ${toggle('rowFinisherDefault', s.rowFinisherDefault, 'Rudern zum Abschluss vorschlagen', '„Ja“ ist vorausgewählt, wenn nach dem Kraftteil gefragt wird. Nur bei grüner Ampel.')}`
+          : html`<a class="row-link" href="#/ausruestung"><span class="grow">Ausgeblendet. Rudergerät in der Ausrüstung abhaken, dann kommt es dazu.</span>${raw(ICON.chev)}</a>`}
+        <h2 class="section-title">Kalorien</h2>
+        <div class="set-block"><label class="set-label" for="pf-weight">Körpergewicht für die Schätzung</label>
+          <span class="unit-input"><input id="pf-weight" class="input${weightErr ? ' is-invalid' : ''}" inputmode="decimal" name="weightKg" value="${typeof kg === 'number' ? fmtNum(kg, 1, { trim: true }) : ''}" placeholder="z. B. 85" autocomplete="off" aria-describedby="pf-hint"><span>kg</span></span>
+          <span class="field__error" role="alert">${weightErr ?? ''}</span>
+          <p class="field__hint" id="pf-hint">${typeof kg === 'number' ? '' : `Ohne Angabe rechnet die App mit ${DEFAULT_WEIGHT_KG} kg. `}30 Minuten Kraft sind etwa ${kcal.strength30} kcal, 20 Minuten Rudern etwa ${kcal.rowing20} kcal. Das sind Schätzungen, keine Ernährungsberatung. Beim Rudern zählt bevorzugt die Anzeige des Geräts.</p></div>`,
 
-      <h2 class="section-title">Sprachansagen</h2>
-      <section class="card" data-voice-card>
-        <label class="switch-row"><span>Ansagen auf Deutsch<span class="pv-setting-row__hint">„Bereit machen … Drei, Zwei, Eins – Anspannen“, „Locker lassen“, „Pause, 45 Sekunden“ – ohne aufs Handy zu schauen</span></span><input type="checkbox" class="switch" name="voiceEnabled" ${vs.voiceEnabled ? 'checked' : ''} ${s.sound ? '' : 'disabled'}></label>
-        <p class="text-sm ${vStat.ok ? 'muted' : ''} mt-2 mb-0" data-voice-status>${vStat.text}</p>
-        ${s.sound ? '' : html`<p class="text-sm muted mt-2 mb-0">Der Ton ist aus – Ansagen und Signale sind stumm.</p>`}
-        <p class="field__label mb-2 mt-4">Sprechtempo</p>
-        <div class="segmented" role="radiogroup" aria-label="Sprechtempo">
-          ${VOICE_RATES.map((r) => html`<label><input type="radio" name="voiceRate" value="${r.v}" ${Math.abs(vs.voiceRate - r.v) < 0.01 ? 'checked' : ''}><span>${r.l}</span></label>`)}
-        </div>
-        <p class="field__label mb-2 mt-4">Lautstärke der Stimme</p>
-        <div class="segmented" role="radiogroup" aria-label="Lautstärke der Stimme">
-          ${VOICE_VOLUMES.map((r) => html`<label><input type="radio" name="voiceVolume" value="${r.v}" ${Math.abs(vs.voiceVolume - r.v) < 0.01 ? 'checked' : ''}><span>${r.l}</span></label>`)}
-        </div>
-        <label class="switch-row mt-4"><span>Leiser Ton zur Ansage<span class="pv-setting-row__hint">Kurzes Ticken bei jedem Phasenwechsel unter der Stimme</span></span><input type="checkbox" class="switch" name="beepsWithVoice" ${vs.beepsWithVoice ? 'checked' : ''}></label>
-        <button class="btn btn--outline btn--block mt-4" data-voice-test ${s.sound ? '' : 'disabled'}><span class="pv-inline-icon" aria-hidden="true">${raw(ICON.speaker)}</span>Stimme testen</button>
-        <p class="field__hint mt-2 mb-0">Bildschirm bleibt während des Trainings an – bei gesperrtem Bildschirm kann Chrome die Ansagen anhalten.</p>
-      </section>
-
-      <h2 class="section-title">Bänder <button class="btn btn--ghost btn--sm" data-band-reset>Standard</button></h2>
-      <section class="card">
-        <p class="card__sub" style="margin:0 0 var(--s-4)">Reihenfolge von leicht nach schwer. Danach richten sich Rekorde („stärkstes Band“) und Vorschläge.</p>
+      geraete: () => html`
+        <a class="row-link" href="#/ausruestung" data-my-equipment><span class="grow"><span class="row-link__title">Meine Ausrüstung</span><span class="row-link__sub">${ownedList.length ? ownedList.map((id) => EQUIPMENT_INFO[id].label).join(', ') : 'Noch nichts abgehakt'}</span></span>${raw(ICON.chev)}</a>
+        <p class="field__hint">Was du abhakst, steuert deinen Plan${ownsRower ? '' : '. Ohne Rudergerät gibt es kein Rudern'}.</p>
+        <h2 class="section-title">Bänder</h2>
+        <p>Von leicht nach schwer. Danach richten sich Rekorde und Vorschläge.</p>
         ${BAND_GROUPS.map((g) => {
           const list = s.bands.filter((b) => b.kind === g.kind);
           if (!list.length) return '';
-          return html`<p class="field__label mb-2">${g.title}</p>
-            <ol class="pv-band-list mb-2">
-              ${list.map((b, i) => html`<li class="pv-band" style="--band:${b.color}">
-                <span class="pv-band__rank">${i + 1}</span>
-                <span class="pv-band__swatch"></span>
-                <span class="pv-band__name">${b.label}</span>
-                <button class="btn btn--icon btn--ghost" data-band="${b.id}" data-dir="-1" aria-label="${b.label} leichter einordnen" ${i === 0 ? 'disabled' : ''}>${raw(ICON.up)}</button>
-                <button class="btn btn--icon btn--ghost" data-band="${b.id}" data-dir="1" aria-label="${b.label} schwerer einordnen" ${i === list.length - 1 ? 'disabled' : ''}>${raw(ICON.down)}</button>
-              </li>`)}
-            </ol>
-            <div class="pv-band-scale mb-4" aria-hidden="true">${list.map((b) => html`<span style="--band:${b.color}"></span>`)}</div>`;
+          return html`<h3 class="set-label mt-4">${g.title}</h3>
+            <ol class="rows bands">${list.map((b, i) => html`<li>
+                <i class="tr-swatch" style="--band:${b.color}"></i><span class="grow">${b.label}</span>
+                <button type="button" class="btn btn--icon btn--ghost" data-band="${b.id}" data-dir="-1" aria-label="${b.label} leichter einordnen" ${i === 0 ? 'disabled' : ''}>${raw(ICON.up)}</button>
+                <button type="button" class="btn btn--icon btn--ghost" data-band="${b.id}" data-dir="1" aria-label="${b.label} schwerer einordnen" ${i === list.length - 1 ? 'disabled' : ''}>${raw(ICON.down)}</button>
+              </li>`)}</ol>`;
         })}
-      </section>
+        <button type="button" class="btn btn--outline mt-4" data-band-reset>Standard-Reihenfolge</button>`,
 
-      <h2 class="section-title">Schmerz-Ampel</h2>
-      <section class="card">
-        <div class="pv-callout pv-callout--warn"><span class="pv-callout__icon">⚠️</span>
-          <p class="text-sm"><strong>Nur nach Rücksprache mit deiner Physiotherapie ändern.</strong> Die Grenzen steuern Ampel, Steigerungen und Stopp-Hinweise.</p></div>
-        <div class="pv-setting-row">
-          <span class="pv-setting-row__label">Grün bis<span class="pv-setting-row__hint">Schmerz 0–${thr.greenMax} = passt</span></span>
-          ${stepper('greenMax', thr.greenMax, { min: 0, max: Math.min(4, thr.yellowMax - 1), unit: '/10', label: 'Grün-Grenze' })}
-        </div>
-        <div class="pv-setting-row">
-          <span class="pv-setting-row__label">Gelb bis<span class="pv-setting-row__hint">darüber = Rot</span></span>
-          ${stepper('yellowMax', thr.yellowMax, { min: thr.greenMax + 1, max: 8, unit: '/10', label: 'Gelb-Grenze' })}
-        </div>
-        <div class="pv-setting-row">
-          <span class="pv-setting-row__label">Steigern nach<span class="pv-setting-row__hint">grünen Einheiten in Folge</span></span>
-          ${stepper('greenStreakToProgress', thr.greenStreakToProgress, { min: 1, max: 5, unit: '×', label: 'Grün-Serie' })}
-        </div>
-        <button class="btn btn--ghost btn--sm" data-thr-reset>Auf Standard zurücksetzen (2 / 5 / 2×)</button>
-      </section>
+      op: () => html`
+        <div class="set-block"><label class="set-label" for="surgeryDate">OP-Termin</label>
+          <input id="surgeryDate" class="input" type="date" name="surgeryDate" value="${s.surgeryDate ?? ''}">
+          <p class="field__hint">${!s.surgeryDate ? 'Noch nicht eingetragen. Mit Termin zählt Heute die Tage und der Plan kennt die Phasen.' : op > 0 ? `Noch ${op} ${op === 1 ? 'Tag' : 'Tage'}. Danach richten sich Phasen, OP-Woche und Entlastung.` : 'Der Termin ist erreicht. Heute führt dich durch die Entlastung.'}</p>
+          ${suggested ? html`<p class="mt-4">Vorgeschlagen ist der <strong>${formatDE(suggested, { weekday: false })}</strong>. Stimmt das?</p><button type="button" class="btn btn--strong" data-use-suggested="${suggested}">Termin übernehmen</button>` : ''}
+          ${s.surgeryDate ? html`<button type="button" class="btn btn--outline" data-clear-date>Termin entfernen</button>` : ''}</div>
+        <h2 class="section-title">Schmerz-Ampel</h2>
+        <p class="hd-warn"><span aria-hidden="true">${raw(shapeSvg('warn', 26))}</span><span><strong>Nur nach Rücksprache mit deiner Physiotherapie ändern.</strong> Die Grenzen steuern Ampel, Steigerungen und Stopp-Hinweise.</span></p>
+        ${setRow('Grün bis', `Schmerz 0 bis ${thr.greenMax} passt`, stepper('greenMax', thr.greenMax, { min: 0, max: Math.min(4, thr.yellowMax - 1), label: 'Grün-Grenze' }))}
+        ${setRow('Gelb bis', 'Darüber ist Rot', stepper('yellowMax', thr.yellowMax, { min: thr.greenMax + 1, max: 8, label: 'Gelb-Grenze' }))}
+        ${setRow('Steigern nach', 'grünen Einheiten in Folge', stepper('greenStreakToProgress', thr.greenStreakToProgress, { min: 1, max: 5, label: 'Grüne Einheiten' }))}
+        <button type="button" class="btn btn--outline mt-4" data-thr-reset>Standard: 2, 5 und zweimal grün</button>
+        <h2 class="section-title">Schulter</h2>
+        ${toggle('shoulderImpingement', s.shoulderImpingement, 'Schulter schützen (Impingement)', `Keine Überkopf-Übungen: Übungen mit Armhebung über ${maxDeg}° werden ersetzt, zum Beispiel Wall Slide durch Wand-Liegestütz. Der Bogenauszug auf Schulterhöhe bleibt. Dazu kommen in jedem Krafttraining Rotatorenmanschette und Schulterblatt-Kontrolle.`)}
+        ${s.shoulderImpingement ? html`${setRow('Schmerzarm bis', 'Armhebung nach vorn oder seitlich', stepper('shoulderMaxElevationDeg', maxDeg, { min: 40, max: 120, unit: '°', label: 'Armhebung' }))}
+          <p class="field__hint">Höchstens leichter Schmerz (3 von 10), der nicht anhält. Schulter tief, kein Hochziehen. Ersetzt keine ärztliche Beratung.</p>` : ''}`,
 
-      <h2 class="section-title" id="sync">Synchronisierung</h2>
-      ${syncCardHtml()}
+      stimme: () => html`
+        ${toggle('sound', s.sound, 'Ton', 'Ansagen und Signale. Aus heißt lautlos.')}
+        ${toggle('vibration', s.vibration, 'Vibration', 'Wenn das Gerät es unterstützt')}
+        <div data-voice-card>
+        ${toggle('voiceEnabled', vs.voiceEnabled, 'Ansagen auf Deutsch', '„Anspannen“, „Locker lassen“, „Pause, 45 Sekunden“, ohne aufs Handy zu schauen', { disabled: !s.sound })}
+        <p class="field__hint" data-voice-status>${vStat.text}</p>
+        ${s.sound ? '' : html`<p>Der Ton ist aus, Ansagen und Signale sind stumm.</p>`}
+        ${choice('voiceRate', 'Sprechtempo', VOICE_RATES.map((r) => [r.v, r.l]), (v) => Math.abs(vs.voiceRate - v) < 0.01)}
+        ${choice('voiceVolume', 'Lautstärke der Stimme', VOICE_VOLUMES.map((r) => [r.v, r.l]), (v) => Math.abs(vs.voiceVolume - v) < 0.01)}
+        ${toggle('beepsWithVoice', vs.beepsWithVoice, 'Leiser Ton zur Ansage', 'Kurzes Ticken bei jedem Wechsel unter der Stimme')}
+        <button type="button" class="btn btn--strong btn--block mt-4" data-voice-test ${s.sound ? '' : 'disabled'}>Stimme testen</button>
+        <p class="field__hint">Der Bildschirm bleibt während des Trainings an. Bei gesperrtem Bildschirm kann Chrome die Ansagen anhalten.</p></div>`,
 
-      <h2 class="section-title" id="backup">Daten & Sicherung</h2>
-      <section class="card pv-backup" data-backup-card aria-labelledby="backup">
-        <p class="card__sub" style="margin-top:0">${age == null ? 'Noch keine Sicherung erstellt.' : age === 0 ? 'Letzte Sicherung: heute ✓' : `Letzte Sicherung: vor ${age} ${age === 1 ? 'Tag' : 'Tagen'}`} · ${data.sessions.length} ${data.sessions.length === 1 ? 'Einheit' : 'Einheiten'} gespeichert. ${s.sync?.enabled ? 'Abgleich mit deinem Google Drive ist aktiv – eine eigene Sicherung schadet trotzdem nicht.' : 'Deine Daten liegen nur auf diesem Gerät.'}</p>
-        <button class="btn btn--primary btn--block mt-4" data-export>${raw(ICON.download)} Sicherung exportieren (JSON)</button>
-        <p class="field__label mb-2 mt-4">Sicherung importieren</p>
-        <div class="segmented mb-2" role="radiogroup" aria-label="Import-Modus">
-          <label><input type="radio" name="importMode" value="replace" ${importMode === 'replace' ? 'checked' : ''}><span>Ersetzen</span></label>
-          <label><input type="radio" name="importMode" value="merge" ${importMode === 'merge' ? 'checked' : ''}><span>Zusammenführen</span></label>
-        </div>
-        <p class="field__hint mb-2">${importMode === 'replace' ? 'Alle Daten auf diesem Gerät werden durch die Sicherung ersetzt.' : 'Einheiten werden ergänzt, höhere Stufen und Abzeichen bleiben erhalten.'}</p>
-        <label class="btn btn--outline btn--block" style="cursor:pointer">${raw(ICON.upload)} Datei wählen …<input type="file" accept="application/json,.json" data-import class="visually-hidden"></label>
-        ${corrupt.length ? html`<div class="pv-callout pv-callout--warn mt-4 mb-0"><span class="pv-callout__icon" aria-hidden="true">🧯</span>
-          <div class="grow"><p class="text-sm"><strong>Aufbewahrte beschädigte Daten (${corrupt.length})</strong><br>Diese Kopien konnten nicht gelesen werden und wurden sicherheitshalber aufgehoben. Zum Retten herunterladen und ggf. mit Hilfe reparieren.</p>
-          ${corrupt.map((k) => html`<button class="btn btn--outline btn--sm btn--block mt-2" data-corrupt="${k}">${raw(ICON.download)} Kopie vom ${corruptLabel(k)}</button>`)}</div></div>` : ''}
-      </section>
+      darstellung: () => html`
+        ${choice('theme', 'Hell oder dunkel', [['system', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']], (v) => s.theme === v)}
+        ${choice('fontScale', 'Schriftgröße', FONT_SCALES.map((f) => [f.v, f.l]), (v) => scale === v)}`,
 
-      <ul class="list list--card">
-        <li><a class="list-item" href="#/ausruestung" data-my-equipment>
-          <span class="list-item__icon list-item__icon--accent">🎒</span>
-          <span class="list-item__body"><span class="list-item__title">Meine Ausrüstung</span><span class="list-item__sub">${ownedList.length ? `${ownedList.map((id) => `${EQUIPMENT_INFO[id].icon} ${EQUIPMENT_INFO[id].label}`).join(' · ')}` : 'Noch nichts abgehakt'} · steuert deinen Plan${ownsRower ? '' : ' (ohne Rudergerät kein Rudern)'}</span></span>
-          ${raw(ICON.chev)}</a></li>
-        <li><button class="list-item" data-safety>
-          <span class="list-item__icon list-item__icon--neutral">${raw(ICON.shield)}</span>
-          <span class="list-item__body"><span class="list-item__title">Sicherheit & Hinweise</span><span class="list-item__sub">Stopp-Kriterien, Ampel, Haftungsausschluss</span></span>
-          ${raw(ICON.chev)}</button></li>
-      </ul>
-
-      <div class="pv-callout pv-callout--stop"><span class="pv-callout__icon">ℹ️</span>
-        <p class="text-sm">Diese App ersetzt keine ärztliche oder physiotherapeutische Beratung. Bei starken Schmerzen, Blockieren, zunehmender Schwellung oder Nachtschmerz: Training stoppen und Rücksprache halten.</p></div>
-
-      <h2 class="section-title">Gefahrenzone</h2>
-      <button class="btn btn--danger btn--block" data-reset>${raw(ICON.trash)} Alle Daten löschen</button>
-
-      <p class="pv-version">Physio · Version ${APP_VERSION} · offline · Daten bleiben auf deinem Gerät</p>
-    `);
+      daten: () => html`
+        <h2 class="section-title" id="sync">Synchronisierung</h2>${syncCardHtml()}
+        <h2 class="section-title" id="backup">Sicherung</h2>
+        <section data-backup-card aria-labelledby="backup">
+        <p>${backupText}. ${data.sessions.length} ${data.sessions.length === 1 ? 'Einheit' : 'Einheiten'} gespeichert. ${s.sync?.enabled ? 'Der Abgleich mit deinem Google Drive ist aktiv, eine eigene Sicherung schadet trotzdem nicht.' : 'Deine Daten liegen nur auf diesem Gerät.'}</p>
+        <button type="button" class="btn btn--strong btn--block" data-export>${raw(ICON.download)} Sicherung speichern</button>
+        ${choice('importMode', 'Sicherung einlesen', [['replace', 'Ersetzen'], ['merge', 'Zusammenführen']], (v) => importMode === v)}
+        <p class="field__hint">${importMode === 'replace' ? 'Alle Daten auf diesem Gerät werden durch die Sicherung ersetzt.' : 'Einheiten werden ergänzt, höhere Stufen und Abzeichen bleiben erhalten.'}</p>
+        <label class="btn btn--outline btn--block" style="cursor:pointer">${raw(ICON.upload)} Datei wählen<input type="file" accept="application/json,.json" data-import class="visually-hidden"></label>
+        ${corrupt.length ? html`<h3 class="mt-4">Beschädigte Daten (${corrupt.length})</h3><p>Diese Kopien konnten nicht gelesen werden und wurden sicherheitshalber aufgehoben. Zum Retten herunterladen.</p>
+          ${corrupt.map((k) => html`<button type="button" class="btn btn--outline btn--block mt-2" data-corrupt="${k}">${raw(ICON.download)} Kopie vom ${corruptLabel(k)}</button>`)}` : ''}
+        </section>
+        <h2 class="section-title">Alles löschen</h2>
+        <p>Entfernt Einheiten, Stufen, Abzeichen und Einstellungen von diesem Gerät.</p>
+        <button type="button" class="btn btn--danger btn--block" data-reset>${raw(ICON.trash)} Alle Daten löschen</button>`,
+    };
+    const themeName = { system: 'Wie das Gerät', light: 'Hell', dark: 'Dunkel' }[s.theme] ?? '';
+    const subs = {
+      training: `${s.weeklyGoal}-mal Kraft, ${cg}-mal Rudern, ${s.autoAdvance !== false ? 'automatisch weiter' : 'weiter per Knopf'}`,
+      geraete: `${ownedList.length} von ${OPTIONAL_EQUIPMENT.length} Extras abgehakt`,
+      op: `${s.surgeryDate ? formatDE(s.surgeryDate, { weekday: false }) : 'Kein Termin'}, ${s.shoulderImpingement ? `Schulter-Schutz bis ${maxDeg}°` : 'Schulter-Schutz aus'}`,
+      stimme: !s.sound ? 'Lautlos' : vs.voiceEnabled ? 'Ansagen an' : 'Nur Töne',
+      darstellung: `${themeName}, Schrift ${(FONT_SCALES.find((f) => f.v === scale)?.l ?? 'normal').toLowerCase()}`,
+      daten: `${s.sync?.enabled ? 'Abgleich an' : 'Kein Abgleich'}, ${backupText.charAt(0).toLowerCase()}${backupText.slice(1)}`,
+    };
+    const isWide = !!wide?.matches;
+    const cur = chosen ?? (isWide ? 'training' : null);
+    const name = SECTIONS.find(([id]) => id === cur)?.[1];
+    const list = html`<nav aria-label="Einstellungen">
+      ${backupDue ? html`<button type="button" class="row-link set-due" data-export><span class="grow"><span class="row-link__title">Jetzt sichern</span><span class="row-link__sub">${backupText}. ${s.sync?.enabled ? 'Eine Datei als zweite Kopie schadet nicht.' : 'Deine Daten liegen nur auf diesem Gerät.'}</span></span>${raw(ICON.download)}</button>` : ''}
+      <ul class="rows">
+      ${SECTIONS.map(([id, label]) => html`<li><a class="row-link" href="#/mehr/${id}" ${cur === id ? raw('aria-current="page"') : ''}><span class="grow"><span class="row-link__title">${label}</span><span class="row-link__sub">${subs[id]}</span></span>${raw(ICON.chev)}</a></li>`)}
+      <li><button type="button" class="row-link" data-safety><span class="grow"><span class="row-link__title">Sicherheit und Hinweise</span><span class="row-link__sub">Wann du stoppen solltest, Ampel erklärt</span></span>${raw(ICON.chev)}</button></li>
+      <li><button type="button" class="row-link" data-whats-new><span class="grow"><span class="row-link__title">Neu in dieser Version</span><span class="row-link__sub">Version ${APP_VERSION}, funktioniert offline</span></span>${raw(ICON.chev)}</button></li></ul>
+      <p class="field__hint">Diese App ersetzt keine ärztliche oder physiotherapeutische Beratung. Bei starken Schmerzen, Blockieren, zunehmender Schwellung oder Nachtschmerz: Training stoppen und Rücksprache halten.</p></nav>`;
+    paint(root, isWide ? html`${pageHeader({ title: 'Einstellungen' })}<div class="cols set-cols">${list}<section class="set-page" aria-label="${name}"><h2 class="set-title">${name}</h2>${pages[cur]()}</section></div>`
+      : cur ? html`${pageHeader({ title: name, back: '#/mehr', backLabel: 'Zurück zu den Einstellungen' })}<div class="set-page">${pages[cur]()}</div>`
+        : html`${pageHeader({ title: 'Einstellungen', back: '#/heute', backLabel: 'Zurück zu Heute' })}${list}`);
   };
 
   const set = (fn) => store.update((d) => { fn(d.settings); });
@@ -310,6 +287,17 @@ export function render(root, { store, content, query }) {
     else if (t.name === 'fontScale') set((s) => { s.fontScale = Number(t.value); });
     else if (t.name === 'sound' || t.name === 'vibration' || t.name === 'autoAdvance' || t.name === 'voiceEnabled' || t.name === 'beepsWithVoice' || t.name === 'rowWarmupDefault' || t.name === 'rowFinisherDefault') set((s) => { s[t.name] = t.checked; });
     else if (t.name === 'voiceRate' || t.name === 'voiceVolume') set((s) => { s[t.name] = Number(t.value); });
+    else if (t.name === 'shoulderImpingement') {
+      set((s) => { s.shoulderImpingement = t.checked; if (!Number.isFinite(s.shoulderMaxElevationDeg)) s.shoulderMaxElevationDeg = 65; });
+      toast(t.checked ? 'Schulter-Schutz an' : 'Schulter-Schutz aus');
+    } else if (t.name === 'weightKg') {
+      const v = validateWeight(t.value);
+      weightErr = v.error;
+      if (!v.ok) { draw(); root.querySelector('#pf-weight')?.focus(); return; }
+      if ((store.get().settings.profile?.weightKg ?? null) === v.weightKg) { draw(); return; }
+      set((s) => { s.profile = { ...(s.profile || {}), weightKg: v.weightKg }; });
+      toast(v.weightKg == null ? 'Gewicht entfernt' : `Gewicht gespeichert: ${fmtNum(v.weightKg, 1, { trim: true })} kg`);
+    }
     else if (t.name === 'ownsRower') {
       set((s) => {
         const owned = new Set(s.ownedEquipment || []);
@@ -363,6 +351,8 @@ export function render(root, { store, content, query }) {
       const delta = Number(st.dataset.delta);
       set((s) => {
         if (key === 'weeklyGoal') s.weeklyGoal = Math.max(1, Math.min(7, (s.weeklyGoal || 3) + delta));
+        else if (key === 'cardioGoalPerWeek') s.cardioGoalPerWeek = Math.max(0, Math.min(7, (s.cardioGoalPerWeek ?? 3) + delta));
+        else if (key === 'shoulderMaxElevationDeg') s.shoulderMaxElevationDeg = Math.max(40, Math.min(120, (s.shoulderMaxElevationDeg ?? 65) + 5 * delta));
         else {
           const t = { ...(s.painThresholds || {}) };
           t[key] = (t[key] ?? defaults().settings.painThresholds[key]) + delta;
@@ -383,7 +373,7 @@ export function render(root, { store, content, query }) {
     }
     if (e.target.closest('[data-voice-test]')) {
       const spoke = testVoice();
-      if (!spoke) toast('Keine deutsche Stimme – du hörst die Signaltöne.', { kind: 'accent', ms: 3500 });
+      if (!spoke) toast('Keine deutsche Stimme, du hörst die Signaltöne.', { kind: 'accent', ms: 3500 });
       return;
     }
     const cb = e.target.closest('[data-corrupt]');
@@ -412,7 +402,7 @@ export function render(root, { store, content, query }) {
       const cid = root.querySelector('#syncClientId')?.value.trim() ?? '';
       const name = root.querySelector('#syncDeviceName')?.value.trim() || guessDeviceName();
       const r = await sync.connect({ clientId: cid, deviceName: name });
-      if (r?.ok) toast('Verbunden – Daten abgeglichen');
+      if (r?.ok) toast('Verbunden und abgeglichen');
       return;
     }
     if (e.target.closest('[data-sync-now], [data-sync-reauth]')) {
@@ -429,7 +419,7 @@ export function render(root, { store, content, query }) {
         text: deleteRemote
           ? 'Die Sync-Datei in deinem Google Drive wird gelöscht. Die Daten auf diesem Gerät bleiben erhalten. Das andere Gerät gleicht danach nicht mehr ab, bis du neu verbindest.'
           : 'Die Daten auf diesem Gerät bleiben erhalten. Die Kopie in Google Drive bleibt ebenfalls liegen.',
-        confirm: deleteRemote ? 'Trennen & löschen' : 'Trennen', danger: deleteRemote,
+        confirm: deleteRemote ? 'Trennen und löschen' : 'Trennen', danger: deleteRemote,
       });
       if (!ok) return;
       if (!sync) {
@@ -438,17 +428,18 @@ export function render(root, { store, content, query }) {
       }
       const wiped = deleteRemote;
       const r = await sync.disconnect({ deleteRemote: wiped });
-      if (r?.ok) { deleteRemote = false; toast(wiped ? 'Getrennt – Drive-Daten gelöscht' : 'Synchronisierung getrennt'); draw(); }
+      if (r?.ok) { deleteRemote = false; toast(wiped ? 'Getrennt, Drive-Daten gelöscht' : 'Synchronisierung getrennt'); draw(); }
       return;
     }
-    if (e.target.closest('[data-safety]')) { openSheet(SAFETY, { label: 'Sicherheit & Hinweise' }); return; }
+    if (e.target.closest('[data-whats-new]')) { openWhatsNew(); return; }
+    if (e.target.closest('[data-safety]')) { openSheet(SAFETY, { label: 'Sicherheit und Hinweise' }); return; }
     if (e.target.closest('[data-reset]')) {
       const first = await confirmDialog({ title: 'Alle Daten löschen?', text: 'Einheiten, Stufen, XP, Abzeichen und Einstellungen werden von diesem Gerät entfernt.', confirm: 'Weiter', danger: true });
       if (!first) return;
       const second = await confirmDialog({ title: 'Wirklich endgültig?', text: 'Das kann nicht rückgängig gemacht werden. Hast du eine Sicherung exportiert?', confirm: 'Ja, alles löschen', cancel: 'Nein, behalten', danger: true });
       if (!second) return;
       store.reset();
-      toast('Alle Daten gelöscht – frischer Start.');
+      toast('Alle Daten gelöscht');
     }
   };
 
@@ -468,6 +459,7 @@ export function render(root, { store, content, query }) {
       card.querySelector('[data-sync-status]')?.replaceWith(fresh.querySelector('[data-sync-status]'));
     } else card.replaceWith(fresh);
   };
+  wide?.addEventListener?.('change', draw);
   window.addEventListener('pt-sync-status', onSyncStatus);
   window.addEventListener('online', onSyncStatus);
   window.addEventListener('offline', onSyncStatus);
@@ -497,6 +489,7 @@ export function render(root, { store, content, query }) {
   }
   return () => {
     unsub();
+    wide?.removeEventListener?.('change', draw);
     window.removeEventListener('pt-sync-status', onSyncStatus);
     window.removeEventListener('online', onSyncStatus);
     window.removeEventListener('offline', onSyncStatus);
