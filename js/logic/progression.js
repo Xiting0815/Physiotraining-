@@ -14,6 +14,12 @@ export const isBalanceKind = (w) => w?.kind === 'balance';
 /** @param {{kind?: string}|null|undefined} w */
 export const workoutKind = (w) => w?.kind ?? 'strength';
 
+/** v6 (SPEC §23.2): the breathing exercise alone. Kind "relief": any day, no weekly goal, no next-day check. */
+export const BREATH_WORKOUT = {
+  id: 'breath-478', name: 'Atemübung 4-7-8', kind: 'relief', durationMin: 2, maxMinutes: 6, maxSets: 1,
+  description: 'Ruhig atmen im Liegen, vier Runden.', warmup: [], blocks: [], cooldown: [{ exerciseId: 'breathing-reset' }],
+};
+
 /**
  * Look up any workout by id: content workouts (strength/short/cardio) first, then
  * `state.customWorkouts` (converted with toWorkout-like normalisation: kind "custom", phaseId = state.phaseId).
@@ -25,6 +31,7 @@ export const workoutKind = (w) => w?.kind ?? 'strength';
 export function getWorkout(id, content, state) {
   const w = (content?.workouts || []).find((x) => x.id === id);
   if (w) return w;
+  if (id === BREATH_WORKOUT.id) return { ...BREATH_WORKOUT, phaseId: state?.phaseId ?? null };
   const c = (state?.customWorkouts || []).find((x) => x.id === id);
   if (!c) return undefined;
   return { maxMinutes: 30, ...c, kind: 'custom', phaseId: state?.phaseId ?? c.phaseId ?? null, durationMin: c.durationMin ?? 0,
