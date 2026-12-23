@@ -352,6 +352,16 @@ export class PtTimer extends Base {
     const p = locate(this._phases, this._elapsed()).phase;
     return p ? (p.cue || cueOfKind(p.kind)) : null;
   }
+  /** Snapshot for an own readout (SPEC §22.2): state, phase, its progress `u` 0…1, ms left/elapsed, all phases. */
+  get position() {
+    const elapsed = this._elapsed();
+    const loc = locate(this._phases, elapsed);
+    return {
+      state: this._done ? 'done' : this.running ? 'running' : this._accum > 0 ? 'paused' : 'idle',
+      phase: loc.phase, index: loc.index, u: loc.phase ? loc.phaseElapsedMs / loc.phase.ms : 1,
+      remainingMs: loc.remainingMs, elapsed, phases: this._phases,
+    };
+  }
   /** Cue plan (SPEC §15) – replaces the attribute timeline when set (null/[] = attribute mode). */
   get plan() { return this._plan; }
   set plan(v) {

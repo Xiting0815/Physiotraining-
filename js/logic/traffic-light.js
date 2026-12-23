@@ -373,9 +373,11 @@ export function recommendLevels(session, history, state, content, settings, { to
       const light = res.perExercise[id] ?? 'green';
       if (light === 'red' || light === 'stop') { out.push(regressRec(ex, id, from, content, 'Ampel Rot.')); continue; }
       if (light === 'yellow') { out.push(rec(id, 'hold', from, from, 'Ampel Gelb – Stufe halten.')); continue; }
+      // v6 (SPEC §22.5): the pain question no longer blocks – without an answer a session never counts as green
+      if (num(e.painDuring) == null) { out.push(rec(id, 'hold', from, from, 'Keine Angabe zum Knie – Stufe halten.')); continue; }
       const need = Math.max(1, thr.greenStreakToProgress);
       const cur = (e.level ?? 0) === from ? 1 : 0;
-      const n = cur ? cur + streakFor(id, from, newestFirst, (s) => lightIn(s, id) === 'green') : 0;
+      const n = cur ? cur + streakFor(id, from, newestFirst, (s, entries) => lightIn(s, id) === 'green' && entries.every((x) => num(x.painDuring) != null)) : 0;
       if (n >= need) { wantsProgress = true; reason = `${need}× grün in Folge.`; }
       else { out.push(rec(id, 'hold', from, from, `Grün – noch ${need - n}× grün bis zur nächsten Stufe.`)); continue; }
     } else if (block === 'cardio') {
