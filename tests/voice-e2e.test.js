@@ -98,15 +98,15 @@ test('voice cues in the browser: hold + tempo exercise, gaps ≥ 5 s, no console
     const texts = hold.map((u) => u.text);
     const at = (t, from = 0) => hold.find((u, i) => i >= from && u.text === t)?.t;
     assert.deepEqual(texts, [
-      'Bereit machen: Quadrizeps anspannen (Quad Set)', 'Drei', 'Zwei', 'Eins', 'Anspannen', 'Loslassen', 'Anspannen',
+      'Bereit machen, linkes Bein: Quadrizeps anspannen (Quad Set)', 'Drei', 'Zwei', 'Eins', 'Anspannen', 'Loslassen', 'Anspannen',
       'Loslassen. Satz geschafft. Pause, 12 Sekunden', 'Gleich geht\'s weiter',
-      'Bereit machen. Satz 2 von 2', 'Drei', 'Zwei', 'Eins', 'Anspannen', 'Loslassen', 'Anspannen',
+      'Bereit machen, linkes Bein. Satz 2 von 2', 'Drei', 'Zwei', 'Eins', 'Anspannen', 'Loslassen', 'Anspannen',
       'Loslassen. Übung fertig. Nächste Übung: Wirbelsäulen-Welle im Sitzen',
     ]);
     assert.ok(hold.every((u) => u.lang === 'de-DE'));
     assert.ok(at('Anspannen') - hold[0].t >= 5000, 'prep ≥ 5 s before set 1');
     assert.ok(at('Anspannen', 5) - at('Loslassen') >= 5000, 'relax ≥ 5 s between hold reps');
-    const i2 = texts.indexOf('Bereit machen. Satz 2 von 2');
+    const i2 = texts.indexOf('Bereit machen, linkes Bein. Satz 2 von 2');
     assert.ok(at('Anspannen', i2) - hold[i2].t >= 5000, 'prep ≥ 5 s before set 2');
     const restAt = at('Loslassen. Satz geschafft. Pause, 12 Sekunden');
     assert.ok(restAt - at('Anspannen', 6) >= 5000, 'last hold of set 1 lasts its 5 s');
@@ -132,7 +132,7 @@ test('voice cues in the browser: hold + tempo exercise, gaps ≥ 5 s, no console
     assert.equal(tt.at(-1), 'Übung fertig. Das war die letzte Übung.');
     const moves = tt.slice(4, -1);
     assert.equal(moves.length, 6, '3 reps × (up, down) – tempo 3-0-3');
-    assert.ok(moves.every((m) => !/\d|^(Eins|Zwei|Drei)$/.test(m)), 'reps are not counted aloud');
+    assert.deepEqual(moves.filter((_, i) => i % 2 === 0).map((m) => m.split(', ')[1]), ['eins', 'zwei', 'drei'], 'v5.6.1: reps are counted after the movement word');
     assert.ok(tempo[4].t - tempo[0].t >= 5000, 'prep ≥ 5 s before the tempo set');
     assert.ok(tempo[5].t - tempo[4].t >= 3000, 'tempo 3 s per movement');
 
