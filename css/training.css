@@ -183,8 +183,7 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 
 /* Zusammenfassung */
 .tr .summary-head { text-align: left; margin: 0; }
-.tr .target__score { font-weight: 600; font-size: 2.5rem; }
-.tr .target__score small { font-weight: 600; }
+
 .tr .segmented span { font-size: 1.0625rem; font-weight: 500; }
 .tr-lightrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px !important; font-size: 1.0625rem; }
 .tr .xp-gain { color: inherit; font-weight: 600; }

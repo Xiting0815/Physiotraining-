@@ -8,10 +8,8 @@
 .card { position: relative; border-top: 1px solid var(--border); padding: var(--s-5) 0; margin: 0; }
 .stack > .card { margin: 0; }
 a.card { display: block; color: inherit; text-decoration: none; }
-.card__header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
+
 .card__title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--fw-bold); margin: 0; letter-spacing: 0; }
-.card__sub { color: var(--muted); font-size: var(--fs-sm); margin: 2px 0 0; }
-.card__footer { display: flex; gap: var(--s-2); margin-top: var(--s-4); flex-wrap: wrap; }
 
 /* =========================================================
    Buttons
@@ -55,13 +53,6 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .btn-row > .btn { flex: 1 1 0; }
 /* Text link with a ≥ 44 px tap area that still looks like an inline link.
    <a class="tap-link" href="#/plan">Anderes Training wählen</a> */
-.tap-link {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-2);
-  font-weight: var(--fw-semibold); text-decoration: none; color: var(--primary-ink);
-}
-.tap-link:active { opacity: 0.7; }
-.tap-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Sticky thumb-zone CTA. Put at end of the view; add body.has-cta (optional) to reserve space.
    <div class="sticky-cta"><a class="btn btn--primary btn--block btn--session">Training starten</a></div> */
@@ -75,9 +66,8 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .sticky-cta > * { pointer-events: auto; max-width: calc(var(--content-max) - 2 * var(--s-4)); margin-inline: auto; }
 .sticky-cta > .btn { display: flex; }
 .sticky-cta > .btn-row { display: flex; }
-body.is-session .sticky-cta, .sticky-cta--bottom { bottom: 0; padding-bottom: calc(var(--s-3) + var(--safe-bottom)); }
+body.is-session .sticky-cta { bottom: 0; padding-bottom: calc(var(--s-3) + var(--safe-bottom)); }
 /* In-flow variant (demo / inside a scroll container) */
-.sticky-cta--static { position: sticky; bottom: 0; padding-inline: 0; }
 
 /* =========================================================
    Chips & badges
@@ -90,10 +80,7 @@ body.is-session .sticky-cta, .sticky-cta--bottom { bottom: 0; padding-bottom: ca
   text-decoration: none;
 }
 .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.chip--primary, .chip--knee { background: var(--primary-soft); color: var(--primary-ink); }
-.chip--accent, .chip--archery { background: var(--accent-soft); color: var(--accent-ink); }
-.chip--gold { background: var(--gold-soft); color: var(--gold-ink); }
-.chip--green { background: var(--green-soft); color: var(--green-ink); }
+
 .chip--outline { background: transparent; border-color: var(--border); }
 .chip--sm { min-height: 22px; padding: 1px var(--s-2); font-size: var(--fs-xs); }
 /* Band chip: <span class="chip chip--band" style="--band:#D9443B"><i class="chip__swatch"></i>Rot</span> */
@@ -142,11 +129,6 @@ body.is-session .sticky-cta, .sticky-cta--bottom { bottom: 0; padding-bottom: ca
 .traffic--lg::before { width: 32px; height: 32px; font-size: 18px; }
 .traffic--lg.traffic--yellow::before { padding-top: 7px; }
 /* Dot only, for dense lists – still pair with text nearby or aria-label */
-.traffic-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
-.traffic-dot--green { background: var(--green); }
-.traffic-dot--yellow { background: var(--yellow); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.traffic-dot--red { background: var(--red); border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-.traffic-dot--stop { background: var(--stop); border-radius: 2px; }
 
 /* =========================================================
    Lists
@@ -162,18 +144,11 @@ body.is-session .sticky-cta, .sticky-cta--bottom { bottom: 0; padding-bottom: ca
 .list .list-item { padding-inline: 0; }
 a.list-item, button.list-item { transition: background-color var(--dur-fast) var(--ease); }
 a.list-item:active, button.list-item:active { background: var(--surface-2); }
-.list-item__icon {
-  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm);
-  background: var(--primary-soft); color: var(--primary-ink); font-size: 20px;
-}
-.list-item__icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.list-item__icon--accent { background: var(--accent-soft); color: var(--accent-ink); }
-.list-item__icon--gold { background: var(--gold-soft); color: var(--gold-ink); }
-.list-item__icon--neutral { background: var(--surface-2); color: var(--muted); }
+
 .list-item__body { flex: 1 1 auto; min-width: 0; }
 .list-item__title { display: block; font-weight: var(--fw-semibold); line-height: 1.3; }
 .list-item__sub { display: block; color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; margin-top: 2px; }
-.list-item__trail { flex: none; display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
 .list-item__chev { width: 18px; height: 18px; color: var(--muted); flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* =========================================================
@@ -206,11 +181,6 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
 .ring--on-hero { --ring-color: #FFFFFF; --ring-track: rgba(255,255,255,0.2); }
 .ring--on-hero .ring__unit { color: var(--on-hero-muted); }
 /* Ring + text side by side */
-.ring-card { display: flex; align-items: center; gap: var(--s-4); }
-.ring-card__body { flex: 1 1 auto; min-width: 0; }
-.ring-card__title { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.25; margin: 0 0 var(--s-1); }
-.ring-card__title strong { color: var(--primary-ink); font-weight: var(--fw-black); }
-.ring-card__sub { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
 
 /* =========================================================
    Streak flame (svg from streakFlame() in charts.js)
@@ -226,7 +196,6 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
 .streak__label { color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .streak--cold .streak__flame { filter: grayscale(1) opacity(0.45); }
 
-
 /* =========================================================
    XP bar with level title
    <div class="xp" style="--p:0.45"><div class="xp__head"><span class="xp__level">Lv 2</span><span class="xp__title">Lehrling</span><span class="xp__next">→ Bogenträger</span></div>
@@ -235,11 +204,7 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
    ========================================================= */
 .xp { --p: 0; }
 .xp__head { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); }
-.xp__level {
-  display: inline-grid; place-items: center; min-width: 40px; height: 26px; padding: 0 8px;
-  border-radius: 8px; background: var(--grad-gold); color: var(--on-gold);
-  font-size: var(--fs-xs); font-weight: var(--fw-black); letter-spacing: 0; font-variant-numeric: tabular-nums;
-}
+
 .xp__title { font-weight: var(--fw-bold); font-size: var(--fs-lg); }
 .xp__next { margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
 .xp__bar { position: relative; height: 12px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
@@ -252,9 +217,7 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
 @keyframes xp-grow { from { transform: scaleX(0); } }
 .xp__meta { display: flex; justify-content: space-between; margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
 .xp__meta strong { color: var(--text); }
-.card--hero .xp__bar { background: rgba(255,255,255,0.18); }
-.card--hero .xp__meta, .card--hero .xp__next { color: var(--on-hero-muted); }
-.card--hero .xp__meta strong { color: var(--on-hero); }
+
 /* +XP floating gain */
 .xp-gain { display: inline-block; font-weight: var(--fw-black); color: var(--gold-ink); animation: pop-in 320ms var(--ease) both; font-variant-numeric: tabular-nums; }
 
@@ -284,126 +247,33 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
    Set checkboxes – round 56px+ toggle buttons
    <div class="set-checks"><button class="set-check" aria-pressed="false" aria-label="Satz 1"><span class="set-check__num">1</span><svg class="set-check__icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>…</div>
    ========================================================= */
-.set-checks { display: flex; flex-wrap: wrap; gap: var(--s-3); justify-content: center; }
-.set-check {
-  --c: var(--primary);
-  position: relative; display: grid; place-items: center;
-  width: var(--tap-session); height: var(--tap-session); min-width: 56px; min-height: 56px; border-radius: 50%;
-  background: var(--surface); border: 2.5px dashed color-mix(in srgb, var(--c) 55%, var(--border));
-  color: var(--c); font-size: var(--fs-lg); font-weight: var(--fw-black); font-variant-numeric: tabular-nums;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
-}
-.set-check:active { transform: scale(0.92); }
-.set-check:focus-visible { border-radius: 50%; }
+
 .set-check__icon {
   position: absolute; width: 30px; height: 30px; fill: none; stroke: var(--on-primary); stroke-width: 3.2;
   stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0;
 }
-.set-check[aria-pressed="true"], .set-check.is-done {
-  background: var(--c); border: 2.5px solid var(--c);
-  animation: check-pop 240ms var(--ease);
-}
-.set-check[aria-pressed="true"] .set-check__num, .set-check.is-done .set-check__num { opacity: 0; transform: scale(0.5); }
-.set-check[aria-pressed="true"] .set-check__icon, .set-check.is-done .set-check__icon {
-  opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 320ms 80ms var(--ease), opacity 1ms;
-}
-.set-check__num { transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
-.set-check--archery { --c: var(--set-archery); }
-.set-check--archery .set-check__icon { stroke: var(--on-accent); }
-.set-check.is-current { border-style: solid; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent); }
-.set-check.is-skipped { border-style: solid; border-color: var(--border); color: var(--muted); background: var(--surface-2); text-decoration: line-through; }
-@keyframes check-pop { 0% { transform: scale(0.92); } 100% { transform: scale(1); } }
 
 /* =========================================================
    Exercise card (library list, session overview)
    <a class="exercise-card exercise-card--knee" href="#/uebung/quad-set"><div class="exercise-card__thumb"><pt-figure static …></pt-figure></div>
      <div class="exercise-card__body"><span class="exercise-card__title">Quad Set</span><span class="exercise-card__meta">2 × 10 × 5 s</span><span class="chip-row">…</span></div><svg class="list-item__chev">…</svg></a>
    ========================================================= */
-.exercise-card {
-  --block: var(--block-knee); --block-soft: var(--primary-soft);
-  position: relative; display: flex; align-items: center; gap: var(--s-3);
-  padding: var(--s-3); padding-left: calc(var(--s-3) + 4px); margin-bottom: var(--s-3);
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-1);
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  color: inherit; text-decoration: none; overflow: hidden;
-  transition: transform var(--dur-fast) var(--ease);
-}
-.exercise-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--block); }
-.exercise-card:active { transform: scale(0.985); }
-.exercise-card--archery { --block: var(--block-archery); --block-soft: var(--accent-soft); }
-.exercise-card--warmup, .exercise-card--cooldown, .exercise-card--neutral { --block: var(--block-neutral); --block-soft: var(--surface-2); }
-.exercise-card__thumb {
-  flex: none; width: 72px; height: 72px; border-radius: var(--radius-sm); background: var(--block-soft);
-  display: grid; place-items: center; overflow: hidden; color: var(--block);
-}
-.exercise-card__thumb > * { width: 100%; height: 100%; }
-.exercise-card__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.exercise-card__title { font-weight: var(--fw-bold); line-height: 1.25; }
-.exercise-card__meta { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.exercise-card__level { position: absolute; top: var(--s-2); right: var(--s-3); }
-.exercise-card.is-done { opacity: 0.7; }
-.exercise-card.is-done .exercise-card__title::after { content: " ✓"; color: var(--green-ink); }
 
 /* Section (block) header used in session + plan
    <div class="block-header block-header--knee"><span class="block-header__dot"></span>Knie-Block<span class="block-header__count">3/6</span></div> */
-.block-header {
-  --block: var(--block-knee); --ink: var(--primary-ink); --soft: var(--primary-soft);
-  display: flex; align-items: center; gap: var(--s-2);
-  padding: 6px var(--s-3) 6px 6px; border-radius: var(--radius-pill); width: fit-content;
-  background: var(--soft); color: var(--ink);
-  font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: 0;
-  margin: var(--s-5) 0 var(--s-3);
-}
-.block-header__dot { width: 22px; height: 22px; border-radius: 50%; background: var(--block); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--surface) 55%, transparent); }
-.block-header__count { margin-left: var(--s-2); font-weight: var(--fw-semibold); opacity: 0.85; font-variant-numeric: tabular-nums; }
-.block-header--archery { --block: var(--block-archery); --ink: var(--accent-ink); --soft: var(--accent-soft); }
-.block-header--warmup, .block-header--cooldown, .block-header--neutral { --block: var(--block-neutral); --ink: var(--text); --soft: var(--surface-2); }
 
 /* Session top progress (segments per exercise) */
-.session-progress { display: flex; gap: 3px; margin: 0 0 var(--s-4); }
-.session-progress > span { flex: 1 1 0; height: 5px; border-radius: 3px; background: var(--surface-2); }
-.session-progress > .is-done { background: var(--primary); }
-.session-progress > .is-done.is-archery { background: var(--accent); }
-.session-progress > .is-current { background: color-mix(in srgb, var(--primary) 45%, var(--surface-2)); }
-.session-progress > .is-current.is-archery { background: color-mix(in srgb, var(--accent) 45%, var(--surface-2)); }
 
 /* Big prescription numbers: <div class="dose"><div class="dose__item"><span class="dose__value">3</span><span class="dose__label">Sätze</span></div>…</div> */
 .dose { display: flex; justify-content: center; gap: var(--s-2); margin: var(--s-3) 0; }
-.dose__item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; padding: var(--s-3) var(--s-2); border-radius: var(--radius-sm); background: var(--surface-2); }
-.dose__value { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--fw-black); line-height: 1.05; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.dose__label { font-size: var(--fs-label); color: var(--muted); font-weight: var(--fw-semibold); margin-top: var(--s-1); }
 
 /* =========================================================
    Timer display (for <pt-timer> internals or custom timers)
    <div class="timer timer--hold" style="--p:0.4"><div class="timer__ring ring ring--lg">…</div><div class="timer__time">0:42</div><div class="timer__label">Halten</div></div>
    ========================================================= */
 .timer { --p: 0; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-4) 0; }
-.timer__dial { position: relative; width: min(78vw, 300px); aspect-ratio: 1; display: grid; place-items: center; }
-.timer__dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.timer__dial .ring__track { stroke-width: 7; }
-.timer__dial .ring__bar { stroke-width: 7; stroke: var(--ring-color, var(--primary)); stroke-dasharray: calc(var(--p) * 100) 100; animation: none; transition: stroke-dasharray 250ms linear; }
-.timer__time { font-family: var(--font-display);
-  font-size: var(--fs-timer); font-weight: var(--fw-bold); line-height: 1; letter-spacing: 0;
-  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
-}
-.timer__label { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); }
-.timer__sub { font-size: var(--fs-md); color: var(--muted); font-variant-numeric: tabular-nums; }
-.timer__center { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-1); }
-.timer__controls { display: flex; align-items: center; justify-content: center; gap: var(--s-4); }
-.timer__play {
-  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--gold); color: var(--on-gold);
-  transition: transform var(--dur-fast) var(--ease);
-}
-.timer__play:active { transform: scale(0.93); }
-.timer__play:focus-visible { border-radius: 50%; }
-.timer__play svg { width: 32px; height: 32px; fill: currentColor; }
-.timer--rest { --ring-color: var(--green); }
-.timer--rest .timer__label { color: var(--green-ink); }
-.timer--hold { --ring-color: var(--primary); }
-.timer--archery { --ring-color: var(--accent); }
+
 /* last seconds: the colour change carries the signal (no looping pulse) */
-.timer.is-ending .timer__time { color: var(--accent-ink); }
 
 /* =========================================================
    Forms: stepper, segmented, switch, field
@@ -501,9 +371,6 @@ pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); container-type:
    Banners, quote, stats, recommendation, stop card
    ========================================================= */
 .banner { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-block: 1px solid var(--border); margin-bottom: var(--s-4); color: var(--text); text-decoration: none; }
-.banner__body { flex: 1 1 auto; min-width: 0; }
-.banner__title { display: block; font-weight: 600; }
-.banner__text { display: block; color: var(--muted); }
 
 .stat { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) 0; border-top: 1px solid var(--border); }
 .stat__value { font-family: var(--font-display); font-size: 2.25rem; font-weight: var(--fw-black); letter-spacing: 0; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -527,7 +394,6 @@ pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); container-type:
 /* Summary headline */
 .summary-head { text-align: center; margin: var(--s-4) 0; }
 .summary-head__title { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: var(--fw-black); letter-spacing: 0; margin: 0 0 var(--s-1); line-height: 1.05; }
-.summary-head__sub { color: var(--muted); margin: 0; }
 
 /* =========================================================
    Target face (celebrate.targetFace)
@@ -538,8 +404,6 @@ pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); container-type:
 @keyframes arrow-drop { 0% { opacity: 0; transform: translate(8px, -12px); } 100% { opacity: 1; transform: none; } }
 .target-face .tf-arrow.no-anim { animation: none; }
 .target-face .tf-score { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
-.target__score { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: var(--fw-black); letter-spacing: 0; font-variant-numeric: tabular-nums; line-height: 1; }
-.target__score small { font-size: var(--fs-lg); color: var(--muted); font-weight: var(--fw-bold); }
 
 /* =========================================================
    Charts (charts.js)
@@ -616,8 +480,7 @@ body.is-session .toast-region { bottom: calc(var(--safe-bottom) + var(--tap-sess
 .sheet__actions, .modal__actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-5); }
 .modal--center { text-align: center; }
 /* Static (non-dialog) preview used in docs/components.html */
-.sheet--static, .modal--static { position: static; display: block; animation: none !important; }
-.sheet--static { margin: var(--s-4) 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes modal-in { from { opacity: 0; transform: scale(0.97) translateY(8px); } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -631,11 +494,11 @@ body.is-session .toast-region { bottom: calc(var(--safe-bottom) + var(--tap-sess
 .empty__text { color: var(--muted); max-width: 36ch; margin: 0 0 var(--s-4); font-size: 1.125rem; }
 
 /* Collapsible part: <details class="fold"><summary>…</summary>…</details> */
-.disclosure, .fold { border-top: 1px solid var(--border); }
-.disclosure > summary, .fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 56px; font-weight: 500; font-size: 1.125rem; list-style: none; }
-.disclosure > summary::after, .fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
-.disclosure[open] > summary::after, .fold[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
-.disclosure > :not(summary) { padding-bottom: var(--s-4); }
+.fold { border-top: 1px solid var(--border); }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 56px; font-weight: 500; font-size: 1.125rem; list-style: none; }
+.fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.fold[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+
 .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s-3); }
 .steps > li { counter-increment: step; display: flex; gap: var(--s-3); align-items: flex-start; }
 .steps > li::before { content: counter(step); flex: none; min-width: 20px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.1; color: var(--muted); }
