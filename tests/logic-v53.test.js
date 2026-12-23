@@ -271,17 +271,17 @@ test('knee relief content: honest notes, patella mobilisation p1–p3 + p4 with 
 });
 
 // ---------------------------------------------------------------------------- session CTA & rowing card
-test('ctaState: Satz starten → Anhalten → Weiter → Pause überspringen → Nächste Übung → Zum Abschluss; reps „Satz fertig“', () => {
+test('ctaState: Satz starten → Anhalten → Weiter → Weiter → Zum Abschluss; reps „Satz fertig“', () => {
   const t = (f) => H.ctaState(f);
   assert.deepEqual(t({ timerLed: true, timerState: 'idle', hasNext: true }), { key: 'start', label: 'Satz starten' });
   assert.deepEqual(t({ timerLed: true, timerState: 'running', hasNext: true }), { key: 'pause', label: 'Anhalten' });
   assert.deepEqual(t({ timerLed: true, timerState: 'paused', hasNext: true }), { key: 'resume', label: 'Weiter' });
-  assert.deepEqual(t({ timerLed: true, timerState: 'done', resting: true, hasNext: true }), { key: 'skip-rest', label: 'Pause überspringen' });
-  assert.deepEqual(t({ timerLed: true, allDone: true, hasNext: true }), { key: 'next', label: 'Nächste Übung' });
+  assert.deepEqual(t({ timerLed: true, timerState: 'done', resting: true, hasNext: true }), { key: 'skip-rest', label: 'Weiter' });
+  assert.deepEqual(t({ timerLed: true, allDone: true, hasNext: true }), { key: 'next', label: 'Weiter' });
   assert.deepEqual(t({ allDone: true, hasNext: false }), { key: 'finish', label: 'Zum Abschluss' });
   assert.deepEqual(t({ timerLed: false, hasNext: true }), { key: 'set-done', label: 'Satz fertig' });
-  assert.deepEqual(t({ timerLed: false, resting: true }), { key: 'skip-rest', label: 'Pause überspringen' });
-  assert.equal(t({ rowEntry: true, rowDone: false, hasNext: true }).label, 'Gerudert ✓');
+  assert.deepEqual(t({ timerLed: false, resting: true }), { key: 'skip-rest', label: 'Weiter' });
+  assert.equal(t({ rowEntry: true, rowDone: false, hasNext: true }).label, 'Fertig gerudert');
   assert.equal(t({ rowEntry: true, rowDone: true, hasNext: true }).label, 'Weiter');
   // never „next“ while sets are open (the big button cannot skip an exercise)
   for (const timerState of ['idle', 'running', 'paused', 'done']) {

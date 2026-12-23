@@ -31,6 +31,7 @@ export function defaults() {
       theme: 'system',
       sound: true,
       vibration: true,
+      autoAdvance: true,       // SPEC §22.5: next exercise by itself; missing in older data = on
       operatedSide: 'left',
       restDefault: null,
       fontScale: 1,

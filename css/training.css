@@ -24,7 +24,7 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 
 /* top line */
 .tr-top { flex: none; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 64px; padding-inline: 8px; }
-.tr-top__title { font-size: 1.0625rem; line-height: 1.2; color: var(--muted); text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tr-top__title { font-size: 1.0625rem; line-height: 1.2; color: var(--muted); text-align: center; text-wrap: balance; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .tr-icon { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--text); }
 .tr-icon svg { width: 24px; height: 24px; }
 .tr svg:not(.fig-svg):not(.shape), .tr-sheet svg:not(.fig-svg):not(.shape) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -179,6 +179,15 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 .tr-stopcard h2 { font-size: 2rem; margin-top: 14px; }
 .tr-stopcard p { font-size: 1.0625rem; line-height: 1.4; }
 
+/* Zusammenfassung */
+.tr-lightrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px !important; font-size: 1.0625rem; }
+.tr .xp-gain { color: inherit; font-weight: 600; }
+.tr-stats { display: grid; grid-template-columns: 1fr 1fr; margin-inline: var(--pad); border-top: 1px solid var(--border); }
+.tr-stats .stat { padding: 14px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; text-align: left; align-items: flex-start; }
+.tr-stats .stat__value { font-family: var(--font-display); font-weight: 600; font-size: 2.5rem; line-height: 1; color: var(--text); }
+.tr-stats .stat__label { font-size: 1rem; color: var(--muted); }
+.tr .ses-summary .target { margin: 20px auto 0; }
+
 /* the timer is only the engine: voice, cues, wake lock; its live region stays for screen readers */
 .tr-engine { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .tr-engine pt-timer > :not(.pt-timer__live) { display: none; }
@@ -217,6 +226,13 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
   .tr-q { margin-top: 12px; padding-top: 12px; }
   .tr-q .pain-scale__label { font-size: 1.625rem; margin-bottom: 8px; }
   .tr-next__label { padding-top: 10px; }
+  .tr-next__dose { padding-bottom: 8px; font-size: 1rem; }
+  .tr-q .tr-links { min-height: 44px; }
+  .tr-q .pain-scale__btn { min-height: 48px; }
+  .tr[data-mode="row"] .tr-parts { font-size: 0.9375rem; gap: 0; margin-top: 4px; }
+  .tr[data-mode="row"] .tr-min { padding-block: 4px; }
+  .tr[data-mode="row"] .tr-min__btn, .tr[data-mode="row"] .tr-min__val { height: 48px; min-height: 48px; }
+  .tr[data-mode="row"] .tr-q { padding-block: 8px 0; }
 }
 
 /* portrait tablet: same order, larger */
@@ -255,7 +271,7 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
     padding-left: 0;
   }
   .tr:not(.tr--form) > .tr-body, .tr:not(.tr--form)[data-mode="rest"] > .tr-body { display: contents; }
-  .tr:not(.tr--form) .tr-fig { grid-column: 1; grid-row: 1 / -1; margin: 0; background: var(--surface); position: sticky; top: 0; height: 100dvh; max-height: none; }
+  .tr:not(.tr--form)[data-mode] .tr-fig { grid-column: 1; grid-row: 1 / -1; margin: 0 !important; background: var(--surface); position: sticky; top: 0; height: 100dvh; max-height: none; }
   .tr:not(.tr--form) .tr-top { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) 48px; padding-inline: var(--pad) calc(var(--pad) - 12px); min-height: clamp(48px, 12dvh, 88px); }
   .tr:not(.tr--form) .tr-top__title { text-align: left; }
   .tr:not(.tr--form) .tr-top .tr-icon:first-child { position: absolute; z-index: 6; left: calc(20px + var(--safe-left)); top: calc(20px + var(--safe-top)); }
@@ -263,8 +279,22 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
   .tr:not(.tr--form) .tr-b { grid-column: 2; grid-row: 3; align-self: start; }
   .tr:not(.tr--form) .tr-foot { grid-column: 2; grid-row: 4; padding: 12px var(--pad) calc(clamp(12px, 5dvh, 40px) + var(--safe-bottom)); }
   .tr .tr-cta { min-height: clamp(64px, 13dvh, 104px); font-size: min(2.625rem, 8dvh); }
-  .tr[data-mode="run"] .tr-top__title { font-family: var(--font-display); font-weight: 600; font-size: min(2.25rem, 7dvh, 3vw); color: var(--text); }
+  .tr[data-mode="run"] .tr-top__title { font-family: var(--font-display); font-weight: 600; font-size: min(1.75rem, 6dvh, 2.3vw); line-height: 1.1; color: var(--text); }
   .tr:not(.tr--form) .tr-run { align-self: center; width: 100%; }
+  .tr:not(.tr--form) .tr-cue.is-mid, .tr:not(.tr--form) .tr-cue[data-tone="paused"] { font-size: calc(var(--fs-cue) * 0.74); }
+  .tr:not(.tr--form) .tr-cue.is-long { font-size: calc(var(--fs-cue) * 0.6); }
+  .tr:not(.tr--form) .tr-cue.is-xlong { font-size: calc(var(--fs-cue) * 0.46); }
+  .tr:not(.tr--form) .tr-q { margin-top: 12px; padding-block: 12px 0; }
+  .tr:not(.tr--form) .tr-q .pain-scale__label { font-size: min(1.75rem, 6dvh); margin-bottom: 8px; }
+  .tr:not(.tr--form) .tr-q .pain-scale__btn { min-height: clamp(48px, 6.5dvh, 60px); }
+  .tr:not(.tr--form) .tr-q .tr-links { margin-top: 0; }
+  .tr:not(.tr--form) .tr-next__label { padding-top: 8px; }
+  .tr[data-mode="rest"] .tr-top, .tr[data-mode="row"] .tr-top { min-height: clamp(48px, 8dvh, 88px) !important; }
+  .tr[data-mode="row"] .tr-a { padding-bottom: 4px; }
+  .tr[data-mode="row"] .tr-min { padding-block: 4px; }
+  .tr[data-mode="rest"] .tr-foot { padding-top: 4px; }
+  .tr[data-mode="rest"] .tr-resthead__word { font-size: min(3.25rem, 10dvh); }
+  .tr:not(.tr--form) .tr-foot { padding-bottom: calc(clamp(12px, 4dvh, 40px) + var(--safe-bottom)); }
   .tr-bar { height: 8px; }
   .tr-dots i { width: 26px; height: 26px; }
   .tr[data-mode="prep"]:not(.tr--form) .tr-b { align-self: center; }
@@ -282,6 +312,12 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
   .tr-link, .tr-next__label, .tr-next__dose, .tr-sets { font-size: 1.25rem; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  .tr:not(.tr--form) { --fs-num: 35dvh; --fs-cue: min(3.5rem, 12dvh); --fs-side: min(3.5rem, 13dvh); }
+  .tr-count { margin-top: 0; }
+  .tr .tr-bar { height: 6px; margin-top: 8px; }
+  .tr:not(.tr--form) .tr-top .tr-icon:first-child { top: calc(4px + var(--safe-top)); left: calc(8px + var(--safe-left)); }
+  .tr[data-mode="run"] .tr-top__title { font-size: 1.125rem; }
+  .tr[data-mode="run"] .tr-foot { padding-top: 8px; }
   .tr-q { margin-top: 8px; padding-block: 10px 0; }
   .tr-q .pain-scale__label { font-size: 1.375rem; margin-bottom: 6px; }
   .tr .pain-scale__btn { min-height: 48px; }

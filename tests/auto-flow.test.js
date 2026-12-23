@@ -16,14 +16,15 @@ const entry = (exerciseId, section, extra = {}) => ({ exerciseId, section, level
 const auto = (e, settings = S, session = {}) => autoStartSeconds({ exercises: [e], ...session }, 0, ex(e.exerciseId), settings);
 
 test('auto start: only warm-up and cool-down, 15–20 s', () => {
-  for (const [id, sec] of [['hip-circles-standing', 'warmup'], ['breathing-reset', 'cooldown'], ['calf-stretch-wall', 'cooldown']]) {
+  for (const [id, sec] of [['hip-circles-standing', 'warmup'], ['scapula-setting', 'warmup'], ['breathing-reset', 'cooldown'], ['calf-stretch-wall', 'cooldown']]) {
     const s = auto(entry(id, sec));
     assert.ok(s >= 15 && s <= 20, `${id}: ${s}`);
   }
   for (const e of exercises) {
     const hands = e.equipment.some((q) => ['theraband', 'loop', 'sling-trainer', 'balance-pad', 'swing-platform'].includes(q));
     if (hands || ['knee', 'archery', 'cardio'].includes(e.block)) {
-      for (const sec of ['warmup', 'knee', 'archery', 'cooldown']) assert.equal(auto(entry(e.id, sec)), 0, `${e.id} as ${sec}`);
+      const free = !hands && e.block === 'archery'; // shoulder work without equipment may start as a warm-up
+      for (const sec of [...(free ? [] : ['warmup']), 'knee', 'archery', 'cooldown']) assert.equal(auto(entry(e.id, sec)), 0, `${e.id} as ${sec}`);
     }
   }
 });

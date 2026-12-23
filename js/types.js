@@ -183,6 +183,7 @@
  * @property {'system'|'light'|'dark'} theme
  * @property {boolean} sound
  * @property {boolean} vibration
+ * @property {boolean} [autoAdvance] §22.5: automatic flow in training (missing = on)
  * @property {'left'|'right'} operatedSide
  * @property {number|null} restDefault  rest between sets in seconds; null → level.rest
  * @property {number} fontScale         1 | 1.125 | 1.25 (applied to <html> font-size)

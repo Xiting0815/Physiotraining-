@@ -28,7 +28,9 @@ export const painOpen = (session, settings) => (session?.exercises || []).some((
 export function autoStartSeconds(session, index, exercise, settings, { timerLed = true } = {}) {
   const e = session?.exercises?.[index];
   if (!e || !exercise || !timerLed || !autoAdvance(settings) || session.postOp || painOpen(session, settings)) return 0;
-  if (!START_SECONDS[e.section] || !['warmup', 'cooldown'].includes(exercise.block)) return 0;
+  // a shoulder exercise without equipment may warm up by itself too; knee exercises never do
+  const gentle = ['warmup', 'cooldown'].includes(exercise.block) || (e.section === 'warmup' && exercise.block === 'archery');
+  if (!START_SECONDS[e.section] || !gentle) return 0;
   if ((exercise.equipment || []).some((q) => HANDS_ON.has(q))) return 0;
   if (doneSets(e) > 0 || e.sharpPain) return 0;
   return START_SECONDS[e.section];

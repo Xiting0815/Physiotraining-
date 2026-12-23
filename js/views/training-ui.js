@@ -130,6 +130,7 @@ export function runPainter(root, timer, { free = false } = {}) {
     root.toggleAttribute('data-paused', paused);
     const r = readout(p.phase ?? p.phases.at(-1), p.remainingMs);
     put(el.cue, paused ? 'Angehalten' : r.cue);
+    el.cue?.classList.toggle('is-mid', !paused && r.cue.length > 10);
     el.cue?.classList.toggle('is-long', !paused && r.cue.length > 13);
     el.cue?.classList.toggle('is-xlong', !paused && r.cue.length > 22);
     if (el.cue) el.cue.dataset.tone = paused ? 'paused' : r.tone;

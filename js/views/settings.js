@@ -191,6 +191,7 @@ export function render(root, { store, content, query }) {
         </div>
         <label class="switch-row mt-4"><span>Ton<span class="pv-setting-row__hint">Sprachansagen und Signale – aus = lautlos</span></span><input type="checkbox" class="switch" name="sound" ${s.sound ? 'checked' : ''}></label>
         <label class="switch-row"><span>Vibration<span class="pv-setting-row__hint">Wenn das Gerät es unterstützt</span></span><input type="checkbox" class="switch" name="vibration" ${s.vibration ? 'checked' : ''}></label>
+        <label class="switch-row"><span>Automatisch weiter<span class="pv-setting-row__hint">Nach dem letzten Satz kommt die nächste Übung von selbst. Aufwärmen und Dehnen starten nach kurzer Zeit allein, bei roter Schmerzwarnung nie.</span></span><input type="checkbox" class="switch" name="autoAdvance" ${s.autoAdvance !== false ? 'checked' : ''}></label>
         <div class="field mt-2">
           <label class="field__label" for="restDefault">Pause zwischen Sätzen</label>
           <select id="restDefault" class="select" name="restDefault">
@@ -309,7 +310,7 @@ export function render(root, { store, content, query }) {
       toast(t.value ? `OP-Termin: ${formatDE(t.value, { weekday: false })}` : 'OP-Termin entfernt', { icon: '📅' });
     } else if (t.name === 'theme') set((s) => { s.theme = t.value; });
     else if (t.name === 'fontScale') set((s) => { s.fontScale = Number(t.value); });
-    else if (t.name === 'sound' || t.name === 'vibration' || t.name === 'voiceEnabled' || t.name === 'beepsWithVoice' || t.name === 'rowWarmupDefault' || t.name === 'rowFinisherDefault') set((s) => { s[t.name] = t.checked; });
+    else if (t.name === 'sound' || t.name === 'vibration' || t.name === 'autoAdvance' || t.name === 'voiceEnabled' || t.name === 'beepsWithVoice' || t.name === 'rowWarmupDefault' || t.name === 'rowFinisherDefault') set((s) => { s[t.name] = t.checked; });
     else if (t.name === 'voiceRate' || t.name === 'voiceVolume') set((s) => { s[t.name] = Number(t.value); });
     else if (t.name === 'ownsRower') {
       set((s) => {

@@ -1398,79 +1398,79 @@ export function render(root, ctx) {
     const r = s.rowing || {};
     const rowParts = cardio ? [] : H.rowingPartsSummary(s); // v4: rowing warm-up / finisher inside the strength session
     const finisherNote = !cardio && s.finisherSkipped?.length ? s.finisherSkipped[0] : '';
-    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt!' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
+    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
       : light === 'red' || light === 'stop' ? 'Gut, dass du auf deinen Körper hörst.' : sc.headline;
-    const kindChip = t.kind === 'strength' ? '' : html`<span class="chip chip--${cardio ? 'accent' : 'outline'} chip--sm">${t.kind === 'custom' ? 'Eigenes Workout' : t.kindLabel}</span>`;
+    const kindText = t.kind === 'strength' ? '' : t.kind === 'custom' ? 'Eigenes Workout' : t.kindLabel;
     paint(root, html`
-      <header class="ses-top"><div class="ses-top__title"><span class="eyebrow truncate">${t.title}</span><strong>${cardio ? 'Rudern abgeschlossen' : t.kind === 'short' ? 'Kurztraining geschafft' : 'Einheit abgeschlossen'}</strong></div>
-        <span class="chip chip--gold">⚡ <span class="num">${gained}</span> XP</span></header>
-      ${unsaved ? html`<section class="card stop-card ses-savewarn" role="alert" data-slot="savewarn">
-          <h2 class="card__title">Konnte nicht gespeichert werden – bitte Sicherung exportieren</h2>
+      <div class="tr tr--form" data-mode="summary">
+      <div class="tr-top"><span></span><p class="tr-top__title">${[t.title, cardio ? 'Rudern abgeschlossen' : t.kind === 'short' ? 'Kurztraining geschafft' : 'Einheit abgeschlossen'].join(' · ')}</p><span></span></div>
+      <div class="tr-body">
+      ${unsaved ? html`<section class="tr-stopcard ses-savewarn" role="alert" data-slot="savewarn">
+          <h2>Konnte nicht gespeichert werden – bitte Sicherung exportieren</h2>
           <p class="mt-2">${saveReadonly() ? 'Die App ist im Nur-Lesen-Modus (Daten aus einer neueren Version). Exportiere eine Sicherung unter „Mehr“, damit dieses Training nicht verloren geht.' : 'Der Speicher des Browsers ist voll oder gesperrt. Lass diese Seite offen, versuch es erneut oder exportiere eine Sicherung unter „Mehr“.'}</p>
-          <div class="btn-row"><button type="button" class="btn btn--primary" data-act="save-retry">Erneut speichern</button><a class="btn btn--outline" href="#/mehr">Sicherung exportieren</a></div>
+          <div class="btn-row"><button type="button" class="btn btn--outline" data-act="save-retry">Erneut speichern</button><a class="btn btn--outline" href="#/mehr">Sicherung exportieren</a></div>
         </section>` : ''}
-      ${doctor ? html`<section class="card stop-card ses-doctor" role="alert">
-          <div class="row"><span class="ses-doctor__icon" aria-hidden="true">🩺</span><h2 class="card__title mb-0">Bitte Arzt kontaktieren</h2></div>
+      ${doctor ? html`<section class="tr-stopcard ses-doctor" role="alert">
+          <h2>Bitte Arzt kontaktieren</h2>
           <p class="mt-2">In der Entlastungsphase sind das Warnzeichen. Bitte melde dich heute noch bei deinem Arzt bzw. in der Klinik – bei hohem Fieber oder starken Beschwerden sofort.</p>
           <ul class="ses-reasons mb-0">${(s.traffic?.reasons || []).filter((x) => x.startsWith(H.DOC_PREFIX)).map((x) => html`<li>${x}</li>`)}</ul>
         </section>` : ''}
-      <section class="card ses-summary">
+      <section class="tr-sec ses-summary">
         <div class="summary-head">
-          ${kindChip ? html`<div class="mb-2">${kindChip}</div>` : ''}
-          ${cardio ? html`<span class="ses-hero-icon" aria-hidden="true">🚣</span>` : ''}
-          <span class="traffic traffic--${light} traffic--lg">${LIGHT_LABELS[light]}</span>
-          <p class="text-xs muted mt-2 mb-0">${provisional ? 'Vorläufige Ampel – morgen kurzer Folgetag-Check' : 'Finale Ampel'}</p>
-          <h1 class="summary-head__title mt-4">${headline}</h1>
-          <p class="summary-head__sub"><span class="xp-gain">+${gained} XP</span>${improved ? html` · ${improved} ${improved === 1 ? 'neuer Rekord' : 'neue Rekorde'}` : ''}${badges.length ? html` · ${badges.length} Abzeichen` : ''}</p>
+          <h1 class="tr-name is-mid summary-head__title">${headline}</h1>
+          <p class="tr-tags">${kindText ? `${kindText} · ` : ''}<span class="xp-gain">+${gained} XP</span>${improved ? html` · ${improved} ${improved === 1 ? 'neuer Rekord' : 'neue Rekorde'}` : ''}${badges.length ? html` · ${badges.length} Abzeichen` : ''}</p>
+          <p class="tr-lightrow"><span class="traffic traffic--${light} traffic--lg">${LIGHT_LABELS[light]}</span><span>${provisional ? 'Vorläufig, morgen kommt der kurze Folgetag-Check' : 'Endgültig'}</span></p>
         </div>
         ${cardio ? '' : html`<div class="target" data-slot="target"></div>`}
       </section>
       ${cardio ? html`
-        <div class="grid-2 mt-4">
+        <div class="tr-stats">
           <div class="stat"><span class="stat__value">${H.formatClock(durSec)}</span><span class="stat__label">Dauer</span></div>
           <div class="stat"><span class="stat__value">${r.distanceM != null ? H.formatDistance(r.distanceM).replace(/ (m|km)$/, '') : '–'}<span class="stat__unit">${r.distanceM != null ? (r.distanceM >= 10000 ? 'km' : 'm') : ''}</span></span><span class="stat__label">Distanz</span></div>
           <div class="stat"><span class="stat__value">${pace ? pace.replace(' /500 m', '') : '–'}<span class="stat__unit">${pace ? '/500 m' : ''}</span></span><span class="stat__label">Pace</span></div>
-          <div class="stat stat--gold" data-kcal><span class="stat__value">${energy.kcal}<span class="stat__unit">kcal</span></span><span class="stat__label">${energy.method === 'display' ? 'Kalorien · vom Display' : 'Kalorien · Schätzung'}</span></div>
+          <div class="stat" data-kcal><span class="stat__value">${energy.kcal}<span class="stat__unit">kcal</span></span><span class="stat__label">${energy.method === 'display' ? 'Kalorien · vom Display' : 'Kalorien · Schätzung'}</span></div>
         </div>
-        ${r.avgSpm != null || r.avgWatt != null || r.avgHr != null ? html`<div class="chip-row mt-2">
+        ${r.avgSpm != null || r.avgWatt != null || r.avgHr != null ? html`<div class="tr-sec chip-row">
           ${r.avgSpm != null ? html`<span class="chip chip--outline">Ø ${String(r.avgSpm).replace('.', ',')} SPM</span>` : ''}
           ${r.avgWatt != null ? html`<span class="chip chip--outline">Ø ${Math.round(r.avgWatt)} W</span>` : ''}
           ${r.avgHr != null ? html`<span class="chip chip--outline">Ø Puls ${r.avgHr}</span>` : ''}
           ${r.maxHr != null ? html`<span class="chip chip--outline">Max. Puls ${r.maxHr}</span>` : ''}
         </div>` : ''}
-        <p class="text-xs muted mt-2">Rudern zählt nicht für die A/B/C-Rotation – dein nächstes Krafttraining bleibt unverändert.</p>`
+        <p class="tr-sec tr-tags">Rudern zählt nicht für die A/B/C-Rotation – dein nächstes Krafttraining bleibt unverändert.</p>`
       : html`
-        <div class="grid-2 mt-4">
+        <div class="tr-stats">
           <div class="stat"><span class="stat__value">${dur.value}<span class="stat__unit">${dur.unit}</span></span><span class="stat__label">${rowParts.length ? 'Gesamtzeit' : 'Dauer'}</span></div>
           <div class="stat"><span class="stat__value">${tot.done}<span class="stat__unit">/${tot.planned}</span></span><span class="stat__label">Sätze</span></div>
           <div class="stat"><span class="stat__value">${hold >= 60 ? formatDuration(hold) : hold}<span class="stat__unit">${hold >= 60 ? 'min' : 's'}</span></span><span class="stat__label">Gehalten</span></div>
-          <div class="stat stat--gold" data-kcal><span class="stat__value">${energy.kcal}<span class="stat__unit">kcal</span></span><span class="stat__label">${rowParts.length ? 'Kalorien + Rudern' : 'Kalorien · Schätzung'}</span></div>
+          <div class="stat" data-kcal><span class="stat__value">${energy.kcal}<span class="stat__unit">kcal</span></span><span class="stat__label">${rowParts.length ? 'Kalorien + Rudern' : 'Kalorien · Schätzung'}</span></div>
         </div>
-        ${rowParts.length ? html`<section class="card ses-rowparts mt-4" data-rowparts>
-          <p class="field__label mb-2">🚣 Rudern in dieser Einheit</p>
+        ${rowParts.length ? html`<section class="tr-sec ses-rowparts" data-rowparts>
+          <h2>Rudern in dieser Einheit</h2>
           <p class="mb-0">${rowParts.map((x) => x.text).join('; ')}</p>
-          <p class="text-xs muted mt-2 mb-0">Zählt für Ruder-Minuten und Distanz – nicht als eigene Rudereinheit im Wochenziel. Kalorien: Schätzung (mit Display-Wert, wenn eingetragen).</p>
+          <p class="tr-tags">Zählt für Ruder-Minuten und Distanz – nicht als eigene Rudereinheit im Wochenziel. Kalorien: Schätzung (mit Display-Wert, wenn eingetragen).</p>
         </section>` : ''}
-        ${finisherNote ? html`<p class="text-xs muted mt-2" data-finisher-note>Kein Ruder-Finisher heute: ${finisherNote}</p>` : ''}`}
-      ${loadHint ? html`<div class="banner banner--gold mt-4"><span class="banner__icon">⚖️</span><span class="banner__body"><span class="banner__title">Rudern + Kraft am selben Tag</span><span class="banner__text">${loadHint}</span></span></div>` : ''}
-      <section class="card mt-4">
-        <h2 class="card__title">Warum ${LIGHT_LABELS[light].split(' – ')[0]}?</h2>
+        ${finisherNote ? html`<p class="tr-sec tr-tags" data-finisher-note>Kein Ruder-Finisher heute: ${finisherNote}</p>` : ''}`}
+      ${loadHint ? html`<p class="tr-warn"><strong>Rudern und Kraft am selben Tag.</strong> ${loadHint}</p>` : ''}
+      <section class="tr-sec">
+        <h2>Warum ${LIGHT_LABELS[light].split(' – ')[0]}?</h2>
         <ul class="ses-reasons mb-0">${(s.traffic?.reasons || []).map((x) => html`<li>${x}</li>`)}</ul>
       </section>
-      <section class="card">
+      <section class="tr-sec">
         ${raw(xpBar({ xp: cel.xpAfter, level: lc.after, nextTitle: LEVELS[lc.after.index + 1]?.title }))}
-        ${lc.up ? html`<div class="ses-levelup"><span style="font-size:28px">🏆</span><span>Neue Stufe: ${lc.after.title}!</span></div>` : ''}
+        ${lc.up ? html`<div class="ses-levelup"><span>Neue Stufe: ${lc.after.title}</span></div>` : ''}
       </section>
-      ${recs.length || rowRecs.length ? html`<h2 class="section-title">Bestwerte</h2><div class="ses-records">
-        ${rowRecs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord!'} · ${H.ROW_RECORD_LABELS[x.key]} ${H.rowRecordValue(x.key, x.value)}</span>`)}
-        ${recs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord!'} · ${H.RECORD_LABELS[x.key]} ${H.recordValue(x.key, x.value, st)}</span>`)}</div>` : ''}
-      ${badges.length ? html`<h2 class="section-title">Neue Abzeichen</h2><ul class="ses-badges">${badges.map((b) => html`<li class="badge-tile is-unlocked is-new"><span class="badge-tile__icon">${b.icon}</span><span class="badge-tile__name">${b.name}</span><span class="badge-tile__hint">heute</span></li>`)}</ul>` : ''}
-      <h2 class="section-title">Empfehlungen</h2>
-      <div class="stack stack--sm" data-slot="recs">${H.recCardsHtml(s, content)}</div>
-      <div class="banner banner--gold mt-4"><span class="banner__icon">🌤️</span><span class="banner__body"><span class="banner__title">Morgen: Folgetag-Check</span><span class="banner__text">30 Sekunden – macht die Ampel final. Erinnerung erscheint auf „Heute“.</span></span></div>
-      <div class="sticky-cta"><button type="button" class="btn btn--primary btn--block btn--session" data-act="done">Fertig – zu Heute</button></div>
+      ${recs.length || rowRecs.length ? html`<section class="tr-sec"><h2>Bestwerte</h2><div class="ses-records">
+        ${rowRecs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord'} · ${H.ROW_RECORD_LABELS[x.key]} ${H.rowRecordValue(x.key, x.value)}</span>`)}
+        ${recs.map((x) => html`<span class="chip chip--record">★ ${x.first ? 'Erster Bestwert' : 'Neuer Rekord'} · ${H.RECORD_LABELS[x.key]} ${H.recordValue(x.key, x.value, st)}</span>`)}</div></section>` : ''}
+      ${badges.length ? html`<section class="tr-sec"><h2>Neue Abzeichen</h2><ul class="ses-badges">${badges.map((b) => html`<li class="badge-tile is-unlocked is-new"><span class="badge-tile__icon">${b.icon}</span><span class="badge-tile__name">${b.name}</span><span class="badge-tile__hint">heute</span></li>`)}</ul></section>` : ''}
+      <section class="tr-sec"><h2>Empfehlungen</h2>
+        <div class="stack stack--sm" data-slot="recs">${H.recCardsHtml(s, content)}</div></section>
+      <p class="tr-sec tr-short">Morgen: Folgetag-Check. Die Erinnerung steht auf „Heute“.</p>
+      </div>
+      <div class="tr-foot">${ctaButton({ key: 'done', label: 'Fertig' }, 'done')}</div>
+      </div>
     `);
-    setCta(true);
+    setTraining(true);
     if (sc) root.querySelector('[data-slot="target"]')?.appendChild(targetFace(sc.results, { label: `Trefferbild: ${sc.points} von ${sc.max} Punkten` }));
     onChange = () => {};
     let warnedLeave = false;
@@ -1478,7 +1478,7 @@ export function render(root, ctx) {
       done: () => {
         if (!warnedLeave && root.querySelector('[data-slot="savewarn"]') && !savedOk()) {
           warnedLeave = true;
-          H.toast('Noch nicht gespeichert – erst „Erneut speichern“ oder Sicherung exportieren. Nochmal tippen zum Verlassen.', { icon: '⚠️', kind: 'accent', ms: 4000 });
+          H.toast('Noch nicht gespeichert – erst „Erneut speichern“ oder Sicherung exportieren. Nochmal tippen zum Verlassen.', { icon: '!', kind: '', ms: 4000 });
           return;
         }
         navigate('/heute');
@@ -1487,8 +1487,8 @@ export function render(root, ctx) {
         store.update((d) => d);
         if (savedOk()) {
           root.querySelector('[data-slot="savewarn"]')?.remove();
-          H.toast('Gespeichert', { icon: '✓', kind: 'success' });
-        } else H.toast('Speichern klappt noch nicht – bitte Sicherung exportieren.', { icon: '⚠️', kind: 'accent', ms: 3600 });
+          H.toast('Gespeichert', { kind: 'success' });
+        } else H.toast('Speichern klappt noch nicht – bitte Sicherung exportieren.', { icon: '!', kind: '', ms: 3600 });
       },
       'rec-accept': (b) => decide(id, Number(b.dataset.i), true),
       'rec-dismiss': (b) => decide(id, Number(b.dataset.i), false),
@@ -1505,7 +1505,7 @@ export function render(root, ctx) {
     if (slot && s) paint(slot, H.recCardsHtml(s, content));
     if (accept && rec && rec.action !== 'consult') {
       const t = H.recText(rec, content);
-      H.toast(`Übernommen: ${t.title} ${t.levels}`.trim(), { icon: '✓', kind: 'success' });
+      H.toast(`Übernommen: ${t.title} ${t.levels}`.trim(), { kind: 'success' });
     }
   }
 
