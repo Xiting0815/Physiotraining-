@@ -16,7 +16,7 @@ import { taperActive } from '../logic/traffic-light.js';
 import { estimateWorkoutMinutes } from '../logic/duration.js';
 import { cardioMainLabel } from '../logic/cardio.js';
 import { weeklyReport, opReadiness } from '../logic/insights.js';
-import { scheduleHint, suggestedSurgeryDate, postOpStatus, canEnterPhase, clearance, POSTOP_DAYS } from '../logic/schedule.js';
+import { scheduleHint, suggestedSurgeryDate, postOpStatus, canEnterPhase, clearance, restPhase, restWindow, POSTOP_DAYS } from '../logic/schedule.js';
 import { progressRing, streakFlame, xpBar } from '../components/charts.js';
 import { confetti } from '../components/celebrate.js';
 import { switchPhase } from './plan.js';
@@ -81,8 +81,8 @@ export function recentCustomWorkouts(customWorkouts, sessions, n = 3) {
 export function postOpCardMode(st, phase) {
   const inPostOp = (phase?.kind ?? 'prehab') === 'postop';
   if (!st?.surgeryPassed && !inPostOp) return null;
+  if (!st?.cleared && !(st?.ended && st.daysSince < POSTOP_DAYS)) return 'clearance'; // v5.6.1: also after day 42
   if (st?.ended) return 'ended';
-  if (!st?.cleared) return 'clearance';
   return inPostOp ? 'active' : 'enter';
 }
 
@@ -133,7 +133,8 @@ export function render(root, { store, content }) {
     const wMin = wPlan.minutes;
     const split = workoutSplit(w);
     const wk = weeklyProgress(sessions, settings.weeklyGoal, today);
-    const st = streak(sessions, settings.weeklyGoal, today);
+    const st = streak(sessions, settings.weeklyGoal, today, { pause: restWindow(settings, state) });
+    const rest = restPhase(settings, state, today); // v5.6.1 (SPEC §21.3): no goals, frozen streak
     const lvl = levelFor(state.xp || 0);
     const nextTitle = LEVELS[lvl.index + 1]?.title;
     const op = opCountdown(settings, today);
@@ -142,7 +143,7 @@ export function render(root, { store, content }) {
     const done = sessions.filter((s) => s.status === 'done');
     const last = done.at(-1);
     const lastLight = last ? sessionLight(last) : null;
-    const reminder = reminderText(sessions, settings.weeklyGoal, today);
+    const reminder = reminderText(sessions, settings.weeklyGoal, today, { rest: rest.active });
     // after surgery, open suggestions from prehab sessions no longer apply (different protocol)
     const recSessions = phase?.kind === 'postop' ? sessions.filter((s) => s.postOp) : sessions;
     const recs = pendingRecommendations(recSessions).filter((r) => !(taper && r.rec.action === 'progress'));
@@ -164,11 +165,11 @@ export function render(root, { store, content }) {
     const postMode = postOpCardMode(post, phase);
     const isPostOpPhase = (phase?.kind ?? 'prehab') === 'postop';
     // after surgery, prehab strength workouts are not suggested until p4 is unlocked (rowing is forbidden)
-    const showHero = !firstRun && !(postMode === 'clearance' || postMode === 'enter');
-    const rowingAllowed = !post.surgeryPassed && !isPostOpPhase;
+    const showHero = !firstRun && !(postMode === 'clearance' || postMode === 'enter') && !(rest.active && rest.day === 0);
+    const rowingAllowed = !post.surgeryPassed && !isPostOpPhase && !rest.active;
     const cardio = cardioProgress(sessions, settings.cardioGoalPerWeek ?? 3, today);
     const cardioMet = cardio.goal > 0 && cardio.done >= cardio.goal;
-    const readiness = !post.surgeryPassed && !isPostOpPhase && done.length ? opReadiness(data, content, today) : null;
+    const readiness = !post.surgeryPassed && !rest.active && !isPostOpPhase && done.length ? opReadiness(data, content, today) : null;
     const report = isMonday(today) && done.length ? weeklyReport(data, content, today, { weekOf: addDays(today, -7) }) : null;
     const customs = recentCustomWorkouts(state.customWorkouts, sessions, 3);
     const p4 = content.phases.find((p) => (p.kind ?? 'prehab') === 'postop');
@@ -385,7 +386,7 @@ export function render(root, { store, content }) {
     const hero = active ? resumeHero() : w ? html`<section class="card card--hero" aria-labelledby="hero-title">
         <div class="hero__row">
           <div>
-            <p class="hero__eyebrow">Nächstes Krafttraining · ${phase?.name ?? ''}</p>
+            <p class="hero__eyebrow">${rest.active ? 'Wenn du magst' : 'Nächstes Krafttraining'} · ${phase?.name ?? ''}</p>
             <h2 class="hero__title" id="hero-title">${w.name}</h2>
           </div>
           <span class="hero__letter" aria-hidden="true">${letter}</span>
@@ -414,7 +415,7 @@ export function render(root, { store, content }) {
     const shortCard = !active && showHero && (short || customs.length || relief || balance) ? html`<section class="card pv-quickstart" aria-labelledby="qs-title">
         <div class="card__header mb-0">
           <div><h3 class="card__title" id="qs-title">Schnellstart</h3>
-          <p class="card__sub">${short ? 'Wenig Zeit? Zählt trotzdem fürs Wochenziel.' : 'Deine eigenen Workouts'}</p></div>
+          <p class="card__sub">${rest.active ? 'Alles freiwillig – nur, wenn es sich gut anfühlt.' : short ? 'Wenig Zeit? Zählt trotzdem fürs Wochenziel.' : 'Deine eigenen Workouts'}</p></div>
           <a class="btn btn--ghost btn--sm" href="#/eigene">Eigene</a>
         </div>
         <ul class="pv-start-list">
@@ -427,13 +428,13 @@ export function render(root, { store, content }) {
           ${relief ? html`<li class="pv-start" data-relief-start>
             <span class="pv-icon-badge pv-icon-badge--green pv-icon-badge--sm" aria-hidden="true">${raw(ICON.leaf)}</span>
             <span class="pv-start__body"><span class="pv-start__name">${relief.name}</span>
-            <span class="pv-start__meta">ca. ${fmtMinutes(reliefMin || 5)} · bei Druck über der Kniescheibe · zählt nicht fürs Wochenziel</span></span>
+            <span class="pv-start__meta">ca. ${fmtMinutes(reliefMin || 5)} · bei Druck über der Kniescheibe${rest.active ? '' : ' · zählt nicht fürs Wochenziel'}</span></span>
             <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(relief.id)}" aria-label="Knie-Entlastung starten">${raw(ICON.play)} Start</a>
           </li>` : ''}
           ${balance ? html`<li class="pv-start" data-balance-start>
             <span class="pv-icon-badge pv-icon-badge--primary pv-icon-badge--sm" aria-hidden="true">${raw(ICON.balance)}</span>
             <span class="pv-start__body"><span class="pv-start__name">${balance.name}</span>
-            <span class="pv-start__meta">ca. ${fmtMinutes(balanceMin || 12)} · Schwingplatte/Kissen · zählt nicht fürs Wochenziel</span></span>
+            <span class="pv-start__meta">ca. ${fmtMinutes(balanceMin || 12)} · Schwingplatte/Kissen${rest.active ? '' : ' · zählt nicht fürs Wochenziel'}</span></span>
             <a class="btn btn--soft btn--sm" href="#/session?workout=${encodeURIComponent(balance.id)}" aria-label="Balance starten">${raw(ICON.play)} Start</a>
           </li>` : ''}
           ${customs.map((cw) => {
@@ -498,7 +499,16 @@ export function render(root, { store, content }) {
       </div>` : '';
 
     /* ---------------- week rings ---------------- */
-    const weekRings = firstRun ? '' : html`<div class="grid-2 mb-4 pv-week">
+    const weekRings = firstRun ? '' : rest.active ? html`<div class="grid-2 mb-4 pv-week" data-rest>
+        <a class="card card--tight pv-mini" href="#/verlauf" aria-label="${rest.label}">
+          ${raw(progressRing({ value: Math.min(rest.day, rest.total), max: rest.total, label: rest.day, size: 'sm', ariaLabel: rest.label }))}
+          <span class="pv-mini__body"><span class="eyebrow mb-0">Erholung</span>
+          <span class="pv-mini__note">${rest.label}</span></span>
+        </a>
+        <a class="card card--tight pv-mini" href="#/verlauf" aria-label="${st.weeks ? `Serie pausiert bei ${st.weeks} ${st.weeks === 1 ? 'Woche' : 'Wochen'}` : 'Jetzt zählt Erholung'}">
+          ${raw(streakFlame({ weeks: st.weeks, label: st.weeks ? 'Serie pausiert' : 'Jetzt zählt Erholung' }))}
+        </a>
+      </div>` : html`<div class="grid-2 mb-4 pv-week">
         <a class="card card--tight pv-mini" href="#/verlauf" aria-label="Wochenziel Kraft ${wk.done} von ${wk.goal}">
           ${raw(progressRing({ value: wk.done, max: Math.max(1, wk.goal), label: `${wk.done}/${wk.goal}`, size: 'sm', variant: goalMet ? 'gold' : 'primary', ariaLabel: `${wk.done} von ${wk.goal} Einheiten` }))}
           <span class="pv-mini__body"><span class="eyebrow mb-0">Kraft-Woche</span>
@@ -514,8 +524,8 @@ export function render(root, { store, content }) {
         <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">${raw(ICON.chart)}</span>
         <span class="grow">
           <span class="eyebrow">Wochenbericht · ${shortDate(report.weekStart)} – ${shortDate(report.weekEnd)}</span>
-          <span class="list-item__title">Kraft ${report.strength.done}/${report.strength.goal} · Rudern ${report.cardio.done}/${report.cardio.goal}</span>
-          <span class="list-item__sub">${report.highlights[0] ?? report.notes[0] ?? 'Neue Woche, neuer Pfeil im Köcher.'}</span>
+          <span class="list-item__title">${report.rest ? 'Erholungswoche nach der OP' : `Kraft ${report.strength.done}/${report.strength.goal} · Rudern ${report.cardio.done}/${report.cardio.goal}`}</span>
+          <span class="list-item__sub">${report.highlights[0] ?? report.notes[0] ?? (report.rest ? 'Deine Serie bleibt stehen – jetzt zählt die Heilung.' : 'Neue Woche, neuer Pfeil im Köcher.')}</span>
         </span>
         ${raw(ICON.chev)}
       </a>` : '';

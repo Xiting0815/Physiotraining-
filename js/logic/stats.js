@@ -113,23 +113,31 @@ function defaultToday(sessions) {
   return done.map(dayOf).sort().at(-1);
 }
 
+/** Does the ISO week starting on `weekStart` touch the pause after the operation? */
+export const isPausedWeek = (weekStart, pause) => !!pause && addDays(weekStart, 6) >= pause.from && (pause.to == null || weekStart <= pause.to);
+
 /**
  * Consecutive ISO weeks meeting the goal, counting back from last week; the current week adds
  * +1 once its goal is met (a running week never breaks the streak).
+ * v5.6.1: `pause` (schedule.restWindow) freezes it – weeks touching the pause never break the streak, sessions inside
+ * the pause do not count.
  * @param {Session[]} sessions
  * @param {number} weeklyGoal
  * @param {string} today
  * @returns {{weeks: number, currentWeekCount: number}}
  */
-export function streak(sessions, weeklyGoal, today, { cardio = false } = {}) {
+export function streak(sessions, weeklyGoal, today, { cardio = false, pause = null } = {}) {
   const goal = Math.max(1, Math.floor(weeklyGoal || 0) || 1);
-  const perWeek = sessionsPerWeek(sessions, cardio ? isCardioSession : countsAsStrength);
+  const kind = cardio ? isCardioSession : countsAsStrength;
+  const inPause = (d) => !!pause && d >= pause.from && (pause.to == null || d <= pause.to);
+  const perWeek = sessionsPerWeek(sessions, (s) => kind(s) && !inPause(dayOf(s)));
   const cur = startOfIsoWeek(today);
   const currentWeekCount = perWeek.get(cur) ?? 0;
   let weeks = 0;
   let wk = addDays(cur, -7);
-  while ((perWeek.get(wk) ?? 0) >= goal) {
-    weeks += 1;
+  for (;;) {
+    if ((perWeek.get(wk) ?? 0) >= goal) weeks += 1;
+    else if (!isPausedWeek(wk, pause)) break;
     wk = addDays(wk, -7);
   }
   if (currentWeekCount >= goal) weeks += 1;

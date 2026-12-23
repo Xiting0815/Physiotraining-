@@ -1,7 +1,8 @@
 // Verlauf – see docs/SPEC.md §3.6, §8.
 import { html, raw, render as paint } from '../render.js';
 import { todayISO, formatDE, addDays } from '../util/date.js';
-import { streak, trends, personalRecords, totalHoldSeconds, sessionLight, dayOf, doneSessions } from '../logic/stats.js';
+import { restPhase, restWindow } from '../logic/schedule.js';
+import { streak, isPausedWeek, trends, personalRecords, totalHoldSeconds, sessionLight, dayOf, doneSessions } from '../logic/stats.js';
 import { sessionScore, levelFor } from '../logic/motivation.js';
 import { getWorkout } from '../logic/progression.js';
 import { rowingTotals, rowingRecords, pacePer500 } from '../logic/cardio.js';
@@ -103,7 +104,8 @@ export function render(root, { store, content, query }) {
     applyFontScale(data.settings);
     const { settings, state } = data;
     const done = doneSessions(data.sessions);
-    const st = streak(done, settings.weeklyGoal, today);
+    const st = streak(done, settings.weeklyGoal, today, { pause: restWindow(settings, state) });
+    const rest = restPhase(settings, state, today);
     const hold = humanSeconds(totalHoldSeconds(done));
     const tr = trends(done, { days: RANGE[range], today });
     const recs = personalRecords(done, settings);
@@ -145,15 +147,15 @@ export function render(root, { store, content, query }) {
       <div class="grid-2 mb-4">
         <div class="stat"><span class="stat__value">${done.length}</span><span class="stat__label">Einheiten</span></div>
         <div class="stat"><span class="stat__value">${hold.value}<span class="stat__unit">${hold.unit}</span></span><span class="stat__label">Haltezeit gesamt</span></div>
-        <div class="stat"><span class="stat__value">${st.weeks}<span class="stat__unit">${st.weeks === 1 ? 'Woche' : 'Wochen'}</span></span><span class="stat__label">Serie</span></div>
+        <div class="stat"><span class="stat__value">${st.weeks}<span class="stat__unit">${st.weeks === 1 ? 'Woche' : 'Wochen'}</span></span><span class="stat__label">${rest.active ? 'Serie · pausiert' : 'Serie'}</span></div>
         <div class="stat stat--gold"><span class="stat__value">${fmtInt(state.xp || 0)}<span class="stat__unit">XP</span></span><span class="stat__label">${lvl.title}</span></div>
       </div>
 
-      <a class="card pv-report" href="#/auswertung" aria-label="Auswertung öffnen: OP-Bereitschaft, Wochenbericht, Trainingslast">
+      <a class="card pv-report" href="#/auswertung" aria-label="Auswertung öffnen: ${rest.active ? '' : 'OP-Bereitschaft, '}Wochenbericht, Trainingslast">
         <span class="pv-icon-badge pv-icon-badge--gold" aria-hidden="true">${raw(ICON.chart)}</span>
         <span class="grow"><span class="eyebrow">Auswertung</span>
-          <span class="list-item__title">OP-Bereitschaft · Wochenbericht</span>
-          <span class="list-item__sub">Trainingslast ↔ Knie am Folgetag</span></span>
+          <span class="list-item__title">${rest.active ? rest.label : 'OP-Bereitschaft · Wochenbericht'}</span>
+          <span class="list-item__sub">${rest.active ? 'Wochenbericht · Trainingslast ↔ Knie' : 'Trainingslast ↔ Knie am Folgetag'}</span></span>
         ${raw(ICON.chev)}
       </a>
 
@@ -201,7 +203,7 @@ export function render(root, { store, content, query }) {
       </section>
 
       <section class="card">
-        <div class="card__header"><h3 class="card__title">Einheiten pro Woche</h3><span class="chip chip--gold chip--sm">Ziel ${barMode === 'cardio' ? settings.cardioGoalPerWeek ?? 3 : settings.weeklyGoal}</span></div>
+        <div class="card__header"><h3 class="card__title">Einheiten pro Woche</h3>${rest.active ? html`<span class="chip chip--primary chip--sm" data-rest>Entlastung</span>` : html`<span class="chip chip--gold chip--sm">Ziel ${barMode === 'cardio' ? settings.cardioGoalPerWeek ?? 3 : settings.weeklyGoal}</span>`}</div>
         ${rows.sessions ? html`<div class="segmented mb-2" role="radiogroup" aria-label="Art der Einheiten">
           <label><input type="radio" name="barmode" value="strength" ${barMode === 'strength' ? 'checked' : ''}><span>Kraft</span></label>
           <label><input type="radio" name="barmode" value="cardio" ${barMode === 'cardio' ? 'checked' : ''}><span>Rudern</span></label>
@@ -250,10 +252,13 @@ export function render(root, { store, content, query }) {
       yMax: 10,
     }, { label: 'Schmerzverlauf vorher, nachher, Folgetag', greenMax: settings.painThresholds?.greenMax, yellowMax: settings.painThresholds?.yellowMax, from: chartFrom(tr, today, RANGE[range]), to: today });
     const weeks = tr.perWeek.slice(-8);
+    // no goal line for weeks in the pause after the operation
+    const pause = restWindow(settings, state);
+    const goalOf = (w, g) => (isPausedWeek(w.weekStart, pause) ? undefined : g);
     const cardioMode = barMode === 'cardio' && rows.sessions;
     barChart(root.querySelector('[data-bar]'), weeks.map((w) => (cardioMode
-      ? { label: `KW${w.week.slice(-2)}`, value: w.cardio ?? 0, goal: settings.cardioGoalPerWeek ?? 3 }
-      : { label: `KW${w.week.slice(-2)}`, value: w.count, goal: settings.weeklyGoal })), { label: cardioMode ? 'Rudereinheiten pro Woche' : 'Krafteinheiten pro Woche' });
+      ? { label: `KW${w.week.slice(-2)}`, value: w.cardio ?? 0, goal: goalOf(w, settings.cardioGoalPerWeek ?? 3) }
+      : { label: `KW${w.week.slice(-2)}`, value: w.count, goal: goalOf(w, settings.weeklyGoal) })), { label: cardioMode ? 'Rudereinheiten pro Woche' : 'Krafteinheiten pro Woche' });
   };
 
   const openSession = (id) => {

@@ -3,6 +3,7 @@
 import { html, raw, render as paint } from '../render.js';
 import { todayISO, addDays, startOfIsoWeek, isoWeekKey } from '../util/date.js';
 import { weeklyReport, opReadiness, loadVsPain, MIN_POINTS } from '../logic/insights.js';
+import { restPhase } from '../logic/schedule.js';
 import { currentPhase } from '../logic/progression.js';
 import { doneSessions } from '../logic/stats.js';
 import { barChart, progressRing } from '../components/charts.js';
@@ -24,6 +25,7 @@ export const PART_LABEL = {
  * @param {ReturnType<typeof weeklyReport>} rep @param {{tips: string[]}|null} readiness @param {boolean} isCurrent
  */
 export function reportTip(rep, readiness, isCurrent) {
+  if (rep.rest) return rep.notes[0] ?? (isCurrent ? 'Jetzt zählt nur die Heilung. Es gibt kein Wochenpensum, und deine Serie bleibt stehen, bis du wieder loslegen darfst.' : 'Erholungswoche nach der OP – ohne Wochenpensum.');
   if (isCurrent) {
     const s = rep.strength.goal - rep.strength.done;
     const c = rep.cardio.goal - rep.cardio.done;
@@ -58,14 +60,15 @@ export function render(root, { store, content, query }) {
     applyFontScale(data.settings);
     const phase = currentPhase(data.state, content.phases);
     const prehab = (phase?.kind ?? 'prehab') === 'prehab';
-    const ready = prehab ? opReadiness(data, content, today) : null;
+    const rest = restPhase(data.settings, data.state, today);
+    const ready = prehab && !rest.active ? opReadiness(data, content, today) : null;
     const rep = weeklyReport(data, content, today, { weekOf: ui.weekOf });
     const isCurrent = rep.weekStart === startOfIsoWeek(today);
     const tip = reportTip(rep, ready, isCurrent);
     const lvp = loadVsPain(data.sessions, { today });
     const cv = corrView(lvp);
     const painDelta = rep.avgNextDayPain != null && rep.prevAvgNextDayPain != null ? rep.avgNextDayPain - rep.prevAvgNextDayPain : null;
-    const loadDelta = rep.prevLoad ? Math.round(((rep.load - rep.prevLoad) / rep.prevLoad) * 100) : null;
+    const loadDelta = rep.prevLoad && !rep.rest ? Math.round(((rep.load - rep.prevLoad) / rep.prevLoad) * 100) : null;
     const empty = !doneSessions(data.sessions).length;
 
     paint(root, html`
@@ -92,12 +95,13 @@ export function render(root, { store, content, query }) {
         <div class="v2-week-nav">
           <button class="btn btn--icon btn--outline btn--sm" data-week="-1" aria-label="Vorherige Woche">${raw(ICON.left)}</button>
           <div class="center"><h3>Wochenbericht · KW ${isoWeekKey(rep.weekStart).slice(-2)}</h3>
-            <span class="text-xs muted">${shortDate(rep.weekStart)} – ${shortDate(rep.weekEnd)}${isCurrent ? ' · laufende Woche' : ''}</span></div>
+            <span class="text-xs muted">${shortDate(rep.weekStart)} – ${shortDate(rep.weekEnd)}${isCurrent ? ' · laufende Woche' : ''}</span>
+            ${rep.rest ? html`<br><span class="chip chip--sm chip--primary mt-2" data-rest>${isCurrent && rep.rest.active ? rep.rest.label : 'Entlastung nach der OP'}</span>` : ''}</div>
           <button class="btn btn--icon btn--outline btn--sm" data-week="1" aria-label="Nächste Woche" ${isCurrent ? 'disabled' : ''}>${raw(ICON.right)}</button>
         </div>
         <div class="v2-kpis">
-          ${kpi(html`<span class="num">${rep.strength.done}</span><small>/ ${rep.strength.goal}</small>`, 'Kraft-Einheiten', rep.strength.done >= rep.strength.goal)}
-          ${kpi(html`<span class="num">${rep.cardio.done}</span><small>/ ${rep.cardio.goal}</small>`, 'Rudereinheiten', rep.cardio.done >= rep.cardio.goal)}
+          ${kpi(html`<span class="num">${rep.strength.done}</span>${rep.rest ? '' : html`<small>/ ${rep.strength.goal}</small>`}`, 'Kraft-Einheiten', !rep.rest && rep.strength.done >= rep.strength.goal)}
+          ${kpi(html`<span class="num">${rep.cardio.done}</span>${rep.rest ? '' : html`<small>/ ${rep.cardio.goal}</small>`}`, 'Rudereinheiten', !rep.rest && rep.cardio.done >= rep.cardio.goal)}
           ${kpi(html`${rep.cardio.distanceM ? fmtDistance(rep.cardio.distanceM) : '–'}`, `Gerudert${rep.cardio.minutes ? ` · ${fmtMinutes(rep.cardio.minutes)}` : ''}`)}
           ${kpi(html`≈ <span class="num">${fmtNum(rep.kcal)}</span><small>kcal</small>`, 'Training (Schätzung)')}
           ${kpi(html`<span class="num">${fmtNum(rep.load)}</span>${loadDelta == null ? '' : html`<small class="v2-kpi__delta">${loadDelta > 0 ? '+' : loadDelta < 0 ? '−' : '±'}${Math.abs(loadDelta)} % zur Vorwoche</small>`}`, 'Trainingslast')}

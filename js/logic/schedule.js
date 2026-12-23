@@ -1,6 +1,6 @@
 // Phase schedule (time-based recommendation) and post-op phase gating. PURE. See docs/SPEC.md §12.9, §12.10.
 // Phase changes stay criteria-based and user-confirmed; the schedule is only a recommendation.
-import { addDays, daysBetween } from '../util/date.js';
+import { addDays, daysBetween, toISODate } from '../util/date.js';
 
 export const DEFAULT_SURGERY_DATE = '2027-01-19'; // v5.5: moved from 2027-01-05
 export const TAPER_DAYS = 7;
@@ -114,6 +114,36 @@ export function canEnterPhase(phase, settings, state, today) {
   if (kindOf(phase) !== 'postop') return { ok: true, reasons: [] };
   const st = postOpStatus(settings, state, today);
   return { ok: st.unlocked, reasons: st.reasons };
+}
+
+const localDay = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? null : toISODate(d); };
+
+/**
+ * v5.6.1 (SPEC §21.3): days on which nothing is demanded after the operation – from the surgery date until the six
+ * weeks are over AND the clearance is there (or until the doctor's early release). `to` = last day, null = still open.
+ * @returns {{from: string, to: string|null}|null}
+ */
+export function restWindow(settings, state) {
+  const from = settings?.surgeryDate ?? null;
+  if (!from) return null;
+  const early = state?.postOpEndClearance?.confirmedAt ? localDay(state.postOpEndClearance.confirmedAt) : null;
+  const cleared = state?.postOpClearance?.confirmedAt ? localDay(state.postOpClearance.confirmedAt) : null;
+  const sixWeeks = addDays(from, POSTOP_DAYS);
+  const free = early && (!cleared || early < sixWeeks) ? early : cleared ? (cleared > sixWeeks ? cleared : sixWeeks) : null;
+  return { from, to: free ? addDays(free, -1) : null };
+}
+
+/**
+ * Rest phase on `today` – the one source for Heute, Verlauf, Auswertung and the weekly report.
+ * @returns {{active: boolean, day: number|null, total: number, cleared: boolean, label: string}}
+ */
+export function restPhase(settings, state, today) {
+  const win = restWindow(settings, state);
+  const active = !!win && today >= win.from && (win.to == null || today <= win.to);
+  const day = win ? daysBetween(win.from, today) : null;
+  const label = !active ? '' : day === 0 ? 'OP-Tag · Entlastung'
+    : day <= POSTOP_DAYS ? `Tag ${day} von ${POSTOP_DAYS} · Entlastung` : `Tag ${day} · Freigabe steht noch aus`;
+  return { active, day, total: POSTOP_DAYS, cleared: !!state?.postOpClearance?.confirmedAt, label };
 }
 
 /** State patch for the clearance confirmation. @returns {{confirmedAt: string, note: string}} */

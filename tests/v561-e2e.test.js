@@ -203,3 +203,48 @@ test('pain stop: „Leichter“, „Beenden“ while the set timer runs, rowing 
   assert.deepEqual(r.page.errors, []);
   await r.ctx.close();
 });
+
+/* ------------------------------------------------------------------ §21.3 pause after the operation */
+const strengthOn = (...days) => days.map((d, i) => ({ id: `s-${d}-${i}`, kind: 'strength', workoutId: 'p1-a', phaseId: 'p1-basis', status: 'done', startedAt: `${d}T10:00:00.000Z`, endedAt: `${d}T10:30:00.000Z`, exercises: [], post: { pain: 2, rpe: 4, swelling: 0 }, nextDay: { pain: 1, swelling: 0, at: `${d}T20:00:00.000Z` }, traffic: { provisional: 'green', final: 'green', reasons: [] }, recommendations: [], xpEarned: 50 }));
+
+test('after the operation: no goals, no "Neuer Anlauf", streak frozen on Heute, Verlauf and Auswertung', E2E, async () => {
+  const goalWeeks = strengthOn('2026-12-28', '2026-12-30', '2027-01-01', '2027-01-04', '2027-01-06', '2027-01-08', '2027-01-11', '2027-01-13', '2027-01-15');
+  const cases = [['2027-01-19', 0, false], ['2027-01-20', 1, false], ['2027-02-09', 21, false], ['2027-02-09', 21, true], ['2027-03-02', 42, false], ['2027-03-02', 42, true], ['2027-03-03', 43, false], ['2027-03-03', 43, true]];
+  for (const [date, day, cleared] of cases) {
+    const data = user((d) => {
+      d.settings.surgeryDate = '2027-01-19';
+      d.settings.theme = day === 21 && cleared ? 'dark' : 'light';
+      d.sessions = structuredClone(goalWeeks);
+      if (cleared) d.state.postOpClearance = { confirmedAt: '2027-01-22T10:00:00.000Z', note: '' };
+    });
+    const phases = JSON.parse(await (await import('node:fs/promises')).readFile(join(ROOT, 'data/phases.json'), 'utf8')).phases;
+    data.state.phaseId = phases[cleared ? phases.length - 1 : 2].id;
+    const { page, ctx } = await open(data, '#/heute', { now: `${date}T10:00:00` });
+    const tag = `day ${day} ${cleared ? 'cleared' : 'open'}`;
+    const resting = !(cleared && day >= 42);
+    await page.waitForSelector('.pv-week');
+    const heute = await page.locator('#view, main').first().innerText();
+    assert.equal(await page.locator('.pv-week[data-rest]').count(), resting ? 1 : 0, tag);
+    assert.match(heute, /(^|\n)\s*3\s*\n/, `${tag}: series still 3 weeks`);
+    assert.doesNotMatch(heute, /Neuer Anlauf/, tag);
+    if (resting) {
+      assert.doesNotMatch(heute, /Noch \d+ (Ruder-)?Einheit|Wochenziel|Nächstes Krafttraining|Geschafft/, tag);
+      assert.match(heute, day === 0 ? /OP-Tag · Entlastung/ : day <= 42 ? new RegExp(`Tag ${day} von 42 · Entlastung`) : /Tag 43 · Freigabe steht noch aus/, tag);
+    }
+    // relief training stays reachable in the cleared phase, before the clearance nothing is offered
+    assert.equal(await page.locator('.hero__letter').count(), cleared ? 1 : 0, tag);
+    await page.screenshot({ path: join(SHOTS, `v561-rest-${day}-${cleared ? 'ok' : 'open'}.png`), fullPage: true });
+    if (day === 21) {
+      for (const route of ['verlauf', 'auswertung']) {
+        await page.goto(`${URL0}#/${route}`);
+        await page.waitForSelector('[data-rest]');
+        const t = await page.locator('#view, main').first().innerText();
+        assert.doesNotMatch(t, /Ziel \d|\/ 3|Noch \d+×|OP-Bereitschaft/, `${tag} ${route}`);
+        if (route === 'verlauf') assert.match(t, /Serie · pausiert/i);
+        await page.screenshot({ path: join(SHOTS, `v561-rest-${route}-${cleared ? 'ok' : 'open'}.png`), fullPage: true });
+      }
+    }
+    assert.deepEqual(page.errors, [], tag);
+    await ctx.close();
+  }
+});

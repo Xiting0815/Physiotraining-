@@ -158,3 +158,84 @@ test('big button: red pain without a decision always wins', () => {
     assert.equal(H.ctaState({ ...f, painPending: true }).key, 'pain');
   }
 });
+
+/* ------------------------------------------------------------------ §21.3 pause after the operation */
+import { restPhase, restWindow } from '../js/logic/schedule.js';
+import { streak, isPausedWeek } from '../js/logic/stats.js';
+import { addDays } from '../js/util/date.js';
+import { reminderText } from '../js/logic/motivation.js';
+import { weeklyReport } from '../js/logic/insights.js';
+import { reportTip } from '../js/views/insights.js';
+import { postOpCardMode } from '../js/views/today.js';
+import { postOpStatus } from '../js/logic/schedule.js';
+
+const OP = { surgeryDate: '2027-01-19', weeklyGoal: 3, cardioGoalPerWeek: 3 };
+const at = (n) => addDays(OP.surgeryDate, n);
+const okd = (n = 5) => ({ postOpClearance: { confirmedAt: `${at(n)}T10:00:00.000Z`, note: '' } });
+const strengthOn = (...days) => days.map((d, i) => ({ id: `${d}-${i}`, kind: 'strength', status: 'done', startedAt: `${d}T10:00:00.000Z`, endedAt: `${d}T10:30:00.000Z`, exercises: [], traffic: { provisional: 'green' } }));
+/** 3 goal weeks before the surgery week (Mondays 28.12., 4.1., 11.1.). */
+const before3 = strengthOn('2026-12-28', '2026-12-30', '2027-01-01', '2027-01-04', '2027-01-06', '2027-01-08', '2027-01-11', '2027-01-13', '2027-01-15');
+
+test('restPhase: day by day, with and without clearance', () => {
+  const label = (n, st) => restPhase(OP, st, at(n)).label;
+  assert.equal(restPhase(OP, {}, at(-1)).active, false);
+  for (const st of [{}, okd(0)]) {
+    assert.equal(label(0, st), 'OP-Tag · Entlastung');
+    assert.equal(label(1, st), 'Tag 1 von 42 · Entlastung');
+    assert.equal(label(21, st), 'Tag 21 von 42 · Entlastung');
+  }
+  assert.equal(restPhase(OP, okd(), at(42)).active, false, 'six weeks over and cleared');
+  assert.equal(restPhase(OP, okd(), at(43)).active, false);
+  assert.equal(label(42, {}), 'Tag 42 von 42 · Entlastung');
+  assert.equal(label(43, {}), 'Tag 43 · Freigabe steht noch aus');
+  assert.equal(restPhase(OP, { ...okd(), postOpEndClearance: { confirmedAt: `${at(30)}T10:00:00.000Z` } }, at(31)).active, false, 'ended early by the doctor');
+  assert.equal(restPhase({ surgeryDate: null }, {}, at(5)).active, false);
+  assert.equal(restPhase(null, null, at(5)).active, false);
+});
+
+test('restWindow: ends after six weeks, with a late clearance, or stays open', () => {
+  assert.deepEqual(restWindow(OP, okd()), { from: at(0), to: at(41) });
+  assert.deepEqual(restWindow(OP, okd(50)), { from: at(0), to: at(49) });
+  assert.deepEqual(restWindow(OP, {}), { from: at(0), to: null });
+  assert.equal(restWindow({}, {}), null);
+});
+
+test('streak: frozen by the operation, continues after the clearance', () => {
+  const pause = restWindow(OP, okd());
+  for (const n of [0, 1, 21, 42, 43]) {
+    assert.equal(streak(before3, 3, at(n), { pause: restWindow(OP, {}) }).weeks, 3, `day ${n} without clearance`);
+    assert.equal(streak(before3, 3, at(n), { pause }).weeks, 3, `day ${n} with clearance`);
+  }
+  // training inside the pause is allowed but neither counts nor is it needed
+  assert.equal(streak([...before3, ...strengthOn(at(14), at(15), at(16))], 3, at(21), { pause }).weeks, 3);
+  // the first full week after the pause (Mon 8.3.) continues the series, a missed one breaks it
+  const after1 = strengthOn('2027-03-08', '2027-03-10', '2027-03-12');
+  assert.equal(streak([...before3, ...after1], 3, '2027-03-12', { pause }).weeks, 4);
+  assert.equal(streak(before3, 3, '2027-03-16', { pause }).weeks, 0);
+  assert.equal(streak(before3, 3, at(21)).weeks, 0, 'without a pause nothing changes');
+  assert.equal(isPausedWeek('2027-01-18', pause), true);
+  assert.equal(isPausedWeek('2027-01-11', pause), false);
+  assert.equal(isPausedWeek('2027-03-08', pause), false);
+});
+
+test('weekly report, tip and reminder do not demand anything during the pause', () => {
+  for (const n of [0, 1, 21, 42, 43]) {
+    const data = { settings: OP, state: {}, sessions: before3 };
+    const rep = weeklyReport(data, content, at(n));
+    assert.equal(rep.rest?.active, true, `day ${n}`);
+    const tip = reportTip(rep, { tips: ['lieber ein Kurztraining als keins'] }, true);
+    assert.doesNotMatch(tip, /Noch \d|Ziel|Kurztraining|Konstanz/, tip);
+    assert.equal(reminderText(before3, 3, at(n), { rest: true }), null);
+  }
+  const cleared = weeklyReport({ settings: OP, state: okd(), sessions: before3 }, content, at(60));
+  assert.equal(cleared.rest, null);
+  assert.match(reportTip(cleared, null, true), /Noch 3× Kraft/);
+  // a past pause week stays a pause week
+  assert.equal(weeklyReport({ settings: OP, state: okd(), sessions: before3 }, content, at(60), { weekOf: at(10) }).rest.active, false);
+});
+
+test('without clearance the card asks for it – also after day 42, never "Geschafft"', () => {
+  const p3 = { kind: 'prehab' };
+  for (const n of [1, 21, 42, 43]) assert.equal(postOpCardMode(postOpStatus(OP, {}, at(n)), p3), 'clearance', `day ${n}`);
+  assert.equal(postOpCardMode(postOpStatus(OP, okd(), at(43)), { kind: 'postop' }), 'ended');
+});

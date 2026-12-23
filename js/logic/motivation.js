@@ -234,7 +234,8 @@ export function opCountdown(settings, today) {
  * @param {string} today
  * @returns {string|null}
  */
-export function reminderText(sessions, weeklyGoal, today) {
+export function reminderText(sessions, weeklyGoal, today, { rest = false } = {}) {
+  if (rest) return null; // v5.6.1: nothing to remind of during the pause after the operation
   const done = doneSessions(sessions);
   if (done.some((s) => dayOf(s) === today)) return null;
   const { done: n, goal } = weeklyProgress(done, weeklyGoal, today);

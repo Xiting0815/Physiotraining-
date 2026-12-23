@@ -2,7 +2,8 @@
 // Correlations are descriptive only (Pearson r, ≥ MIN_POINTS pairs) and worded cautiously – never causal.
 // See docs/SPEC.md §12.11, §14 (v3.1: health-log / weight insights removed).
 import { addDays, startOfIsoWeek, toISODate } from '../util/date.js';
-import { cardioSessions, dayOf, doneSessions, inSessionRowingSec, isCardioSession, sessionLight, strengthSessions } from './stats.js';
+import { restPhase, restWindow } from './schedule.js';
+import { isPausedWeek, cardioSessions, dayOf, doneSessions, inSessionRowingSec, isCardioSession, sessionLight, strengthSessions } from './stats.js';
 import { phaseProgress, levelOf } from './progression.js';
 import { sessionDurationSec, sessionKcal, bodyWeightKg } from './energy.js';
 
@@ -98,8 +99,10 @@ export function weeklyReport(data, content, today, { weekOf } = {}) {
   const notes = [];
   const goal = settings.weeklyGoal ?? 3;
   const cGoal = settings.cardioGoalPerWeek ?? 3;
-  if (strength.length >= goal) highlights.push(`Krafttraining-Ziel erreicht (${strength.length}/${goal}).`);
-  if (cardio.length >= cGoal) highlights.push(`Ruder-Ziel erreicht (${cardio.length}/${cGoal}).`);
+  const pause = restWindow(settings, data?.state);
+  const rest = isPausedWeek(wk, pause) ? restPhase(settings, data?.state, today) : null;
+  if (!rest && strength.length >= goal) highlights.push(`Krafttraining-Ziel erreicht (${strength.length}/${goal}).`);
+  if (!rest && cardio.length >= cGoal) highlights.push(`Ruder-Ziel erreicht (${cardio.length}/${cGoal}).`);
   if (week.length && lights.green === week.length) highlights.push('Alle Einheiten grün.');
   if (lights.red + lights.stop > 0) notes.push('Diese Woche gab es rote Ampeln – Belastung im Blick behalten.');
   if (avgNd != null && prevNd != null && avgNd > prevNd + 1) notes.push('Folgetag-Schmerz höher als in der Vorwoche – eher halten statt steigern.');
@@ -108,6 +111,7 @@ export function weeklyReport(data, content, today, { weekOf } = {}) {
   if (sameDay.size) notes.push(`${sameDay.size}× Rudern und Kraft am selben Tag – danach auf Erholung achten.`);
   return {
     weekStart: wk, weekEnd: end,
+    rest, // v5.6.1: week inside the pause after the operation (no goals) – {active, label} of today, else null
     strength: { done: strength.length, goal },
     cardio: {
       done: cardio.length, goal: cGoal,
