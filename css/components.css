@@ -550,7 +550,7 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
 /* =========================================================
    Pain scale <pt-pain-scale>: three rows with shape + word; effort: three answers (SPEC §22.4)
    ========================================================= */
-pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); }
+pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); container-type: inline-size; }
 .pain-scale__label { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.15; margin-bottom: var(--s-3); }
 .pain-scale__buttons { display: grid; gap: var(--s-2); }
 .pain-scale__row { display: grid; grid-template-columns: minmax(6.5rem, 7.25rem) repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
@@ -565,6 +565,8 @@ pt-pain-scale { display: block; margin: var(--s-3) 0 var(--s-4); }
 .pain-scale--rpe .pain-scale__btn { min-height: 72px; font-size: 1.5rem; padding: 0 var(--s-1); }
 .pain-scale__btn:active { background: color-mix(in srgb, var(--text) 24%, var(--surface-2)); }
 .pain-scale__btn[aria-checked="true"] { background: var(--text); color: var(--bg); }
+/* very large text: the word gets its own line, the numbers keep their width */
+@container (max-width: 17rem) { .pain-scale__row { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .pain-scale__word { grid-column: 1 / -1; } .pain-scale--rpe .pain-scale__buttons { grid-template-columns: 1fr; } }
 @media (max-width: 379px) { .pain-scale__row { grid-template-columns: 5.75rem repeat(5, minmax(0, 1fr)); gap: 4px; } .pain-scale__word { font-size: 1rem; gap: 6px; } }
 
 /* =========================================================

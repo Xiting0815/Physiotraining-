@@ -1248,14 +1248,14 @@ export function render(root, ctx) {
       lastSec = e.section;
       const d = H.doneCount(e);
       const status = !H.isVisible(e) ? (e.skipReason === 'pain' ? 'wegen Schmerz ausgelassen' : 'heute ausgelassen') : e.stopped === 'pain' ? `wegen Schmerz beendet · ${d} Sätze` : e.skipped ? 'übersprungen' : `${d}/${e.plannedSets ?? 1} Sätze`;
-      const icon = e.section === 'archery' ? '🏹' : e.section === 'knee' ? '🦵' : e.section === 'warmup' ? '🔥' : e.section === 'cardio' ? '🚣' : '🧘';
+      const full = d >= (e.plannedSets ?? 1);
       return html`${head}<li><button type="button" class="list-item ${i === cur ? 'is-cur' : ''}" ${H.isVisible(e) ? html`data-value="${i}"` : 'disabled'} style="width:100%;text-align:left">
-        <span class="list-item__icon ${e.section === 'archery' ? 'list-item__icon--accent' : e.section === 'knee' ? '' : 'list-item__icon--neutral'}">${d >= (e.plannedSets ?? 1) ? '✓' : icon}</span>
+        <span class="tr-pos" aria-hidden="true">${full ? raw(TR_ICON.check) : i + 1}</span>
         <span class="list-item__body"><span class="list-item__title">${ex?.name ?? e.exerciseId}</span><span class="list-item__sub">${status}</span></span></button></li>`;
     });
     const v = await H.openDialog(String(html`<div class="sheet__handle"></div><h2 class="sheet__title">Übersicht</h2>
       <ul class="list ses-overview" style="max-height:60vh;overflow:auto">${rows}</ul>
-      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`), { className: 'sheet ses-dlg' });
+      <div class="sheet__actions"><button type="button" class="btn btn--outline btn--block" data-value="close">Schließen</button></div>`), { className: 'sheet ses-dlg tr-sheet' });
     if (v != null && v !== 'close' && Number(v) !== cur) go(Number(v), cur);
   }
 
@@ -1400,7 +1400,7 @@ export function render(root, ctx) {
     const rowParts = cardio ? [] : H.rowingPartsSummary(s); // v4: rowing warm-up / finisher inside the strength session
     const finisherNote = !cardio && s.finisherSkipped?.length ? s.finisherSkipped[0] : '';
     const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
-      : light === 'red' || light === 'stop' ? 'Gut, dass du auf deinen Körper hörst.' : sc.headline;
+      : light === 'red' || light === 'stop' ? 'Gut, dass du auf deinen Körper hörst.' : sc.headline.replace(/!$/, '');
     const kindText = t.kind === 'strength' ? '' : t.kind === 'custom' ? 'Eigenes Workout' : t.kindLabel;
     paint(root, html`
       <div class="tr tr--form" data-mode="summary">

@@ -162,3 +162,77 @@ for (const dev of DEVICES) {
     } finally { await browser.close(); srv.kill(); }
   });
 }
+
+test('automatic flow: red pain and „Automatisch weiter“ off stop it, „Noch nicht“ cancels, answers can wait', { skip: !process.env.PW_E2E && 'set PW_E2E=1 to run', timeout: 120_000 }, async () => {
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  const { defaults } = await import('../js/store.js');
+  const port = 9100 + Math.floor(Math.random() * 800);
+  const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 700));
+  const browser = await chromium.launch();
+  const entry = (exerciseId, section) => ({ exerciseId, section, level: 0, sets: [], painDuring: null, sharpPain: false, rpe: null, skipped: false, plannedSets: 1 });
+  const open = async (patch = {}) => {
+    const d = defaults();
+    Object.assign(d.settings, { prepSeconds: 2 }, patch);
+    Object.assign(d.state, { welcomeDone: true, bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
+    d.state.activeSession = { id: 'a', workoutId: 'p1-a', phaseId: 'p1-basis', status: 'active', startedAt: '2026-12-14T16:59:00Z', kind: 'strength', pausedMs: 0, finisherAsked: true,
+      pre: { pain: 0, swelling: 0, mechanical: { locking: false, givingWay: false }, nightPain: false, swellingOver48h: false },
+      exercises: [entry('mini-squat', 'knee'), entry('breathing-reset', 'cooldown')], cursor: { index: 0, set: 0, step: 'exercise' } };
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 855 }, serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    await page.addInitScript(MOCK);
+    await page.addInitScript((x) => { if (!sessionStorage.s) { localStorage.setItem('pt.v1', JSON.stringify(x)); sessionStorage.s = 1; } }, d);
+    await page.clock.install({ time: new Date('2026-12-14T17:00:00Z') });
+    await page.goto(`http://127.0.0.1:${port}/#/session`);
+    await page.waitForSelector('.tr[data-mode="prep"]');
+    const wait = async (s) => { for (let i = 0; i < s * 2; i++) await page.clock.fastForward(500); };
+    const at = () => page.evaluate(() => ({ i: JSON.parse(localStorage.getItem('pt.v1')).state.activeSession.cursor.index, mode: document.querySelector('.tr').dataset.mode }));
+    const untilRest = async () => { for (let i = 0; i < 200 && (await at()).mode !== 'rest'; i++) await wait(1); };
+    return { ctx, page, wait, at, untilRest };
+  };
+  try {
+    { // red pain while the clock to the next exercise runs
+      const { ctx, page, wait, at, untilRest } = await open();
+      await wait(60);
+      assert.deepEqual(await at(), { i: 0, mode: 'prep' }, 'a knee exercise never starts by itself');
+      await page.click('[data-act="cta"]');
+      await untilRest();
+      assert.ok(await page.locator('[data-clock]').isVisible());
+      await page.click('pt-pain-scale button[data-v="8"]');
+      await wait(90);
+      assert.deepEqual(await at(), { i: 0, mode: 'stop' }, 'the open warning holds everything');
+      await ctx.close();
+    }
+    { // no answer: goes on, countdown of the cool-down can be cancelled, the question comes back at the end
+      const { ctx, page, wait, at, untilRest } = await open();
+      await wait(1);
+      await page.click('[data-act="cta"]');
+      await untilRest();
+      await wait(24);
+      assert.deepEqual(await at(), { i: 1, mode: 'prep' });
+      await page.click('[data-act="not-yet"]');
+      await wait(60);
+      assert.deepEqual(await at(), { i: 1, mode: 'prep' }, '„Noch nicht“ cancels the start');
+      await page.click('[data-act="skip"]');
+      await wait(1);
+      await page.click('pt-pain-scale[data-f="open"] button[data-v="2"]');
+      await wait(1);
+      const e = await page.evaluate(() => JSON.parse(localStorage.getItem('pt.v1')).state.activeSession.exercises[0]);
+      assert.equal(e.painDuring, 2, 'answered in the final check');
+      await ctx.close();
+    }
+    { // setting off: nothing moves by itself
+      const { ctx, page, wait, at, untilRest } = await open({ autoAdvance: false });
+      await wait(1);
+      await page.click('[data-act="cta"]');
+      await untilRest();
+      await wait(90);
+      assert.deepEqual(await at(), { i: 0, mode: 'rest' });
+      assert.equal(await page.locator('[data-clock]').count(), 0);
+      await page.click('[data-act="cta"]');
+      await wait(60);
+      assert.deepEqual(await at(), { i: 1, mode: 'prep' });
+      await ctx.close();
+    }
+  } finally { await browser.close(); srv.kill(); }
+});

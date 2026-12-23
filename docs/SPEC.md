@@ -722,6 +722,8 @@ via `viewBox`, colors from CSS tokens:
 
 ## 9. Visual design spec
 
+> Colours, type, radii and the training screens: §22 replaces what stands here.
+
 **Tokens** (`css/tokens.css`, CSS custom properties on `:root`; dark via
 `@media (prefers-color-scheme: dark)` on `:root:not([data-theme="light"])` and `:root[data-theme="dark"]`):
 
@@ -1935,3 +1937,45 @@ comes before the name so that a long name cannot push it into the countdown. Sel
 `logic/rep-count.js` `repStartSay`: movement word first (on time), then the number: „Hoch, eins“. If both do not fit into the phase at the
 chosen voice rate (`speakMs`), only the number is spoken; the banner keeps the movement word. Numbers > 20 that do not fit shrink
 to the last digit. Uses the existing voice settings (no new switch); without voice the phase tones stay as before.
+
+## 22. „Volle Passe“, step 1: visual foundation and the training screens
+
+Reason: too many taps and too much scrolling in training, hard to read from the floor (phone at 1–1.5 m), unclear what comes next.
+Approved drafts: `docs/design/*.png` (not precached). Step 2 (Heute, Plan, Fortschritt, settings, tablet navigation) is still open: those
+screens use the new tokens but keep their old layout. Measured for session A on the phone: 53 taps before, 29 now, no scrolling.
+
+### 22.1 Tokens, type, shapes (replaces the table in §9)
+`css/tokens.css`: dark `--bg` #121416, `--surface` #1D2023, `--text` #F1F3F4, `--muted` #A3AAB0; light #F3F5F6 / #FFFFFF / #16181A / #565C61.
+`--gold` #F4BE1A marks the one main action and the current cue word (in light mode text uses the darker `--gold-ink`). `--blue` is rowing.
+Radius 4–8 px, only the main button is round. Hairlines instead of stacked cards. Barlow and Barlow Condensed as local woff2 subsets
+(`fonts/`, OFL licence next to them, precached). The traffic light is always shape + word: filled circle, outlined triangle, octagon with a bar
+(`js/components/shapes.js`), so it is never confused with gold or a band colour.
+
+### 22.2 Three modes on one screen (`js/views/training-ui.js`, `css/training.css`)
+`.tr[data-mode]` = `prep` (Vorbereiten) → `run` (Läuft) → `rest` (Pause, also between two exercises); plus `row`, `ask` (rowing finisher) and
+`stop` (red pain). At normal text size nothing scrolls at 412×855 and 360×740: the figure gives up its height first, text is never cut. At
+200 % text the page scrolls and everything stays reachable. The one round button stays in the same place (`ctaState`): Satz starten, Anhalten,
+Weiter, Satz fertig, Fertig gerudert, Zum Abschluss. Everything else is in the sheet behind the list icon: sets, −/+ 15 s, dose, counting yourself or with the
+coach, easier variant, pain, details, previous, leave out, overview.
+`<pt-timer>` stays the engine (voice, cues, haptics, wake lock) but is invisible; `js/logic/stage-sync.js` turns its `position` into cue word, number
+(repetition, or seconds of holds, prep and release), side, bar and pose. Paused = „Angehalten“, outlined number, dimmed figure.
+From 840 px in landscape and on a flat phone: figure left 55 %, the rest right. Portrait tablets keep the order with larger type.
+
+### 22.3 Figure stage
+`<pt-figure stage>` fills its parent, frames the bounding box of all poses (body, feet, props) and runs ground and wall across the area.
+`follow(u)` sets the pose from the timer, `freeze(on)` holds it. Working limbs light, body grey, only the band coloured.
+
+### 22.4 Effort with three answers
+locker / fordernd / zu schwer are stored as RPE 5 / 7 / 9 (`js/logic/effort.js`), one value inside each threshold of the level logic (≤ 6, 7–8, ≥ 9).
+Older values stay valid and are shown in the matching group.
+
+### 22.5 Automatic flow (`js/logic/auto-flow.js`, setting `autoAdvance`, default on)
+After the last set: the one question of the exercise (knee pain, or effort in the bow block) with a 20 s clock, then the next exercise; without
+a question straight on. Warm-up (15 s) and cool-down (20 s) exercises start themselves, with „Noch nicht“. Knee, band, sling and balance exercises are
+always started by the user, and nothing starts itself after the operation. An open red pain warning stops everything. Open sheets and a page in the
+background hold the countdowns. Unanswered questions never block: `openQuestions` lists them, the final check asks them one after the other. A knee
+exercise without an answer holds its level and never counts as green.
+The rowing finisher is asked before the next exercise is named.
+
+### 22.6 Rowing
+One screen: goal, minutes, knee question, „Fertig gerudert“. Display values are in a sheet. No timer, as in §18.5.
