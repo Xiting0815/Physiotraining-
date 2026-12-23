@@ -155,7 +155,7 @@
  * @property {string} name
  * @property {string} description
  * @property {string} icon
- * @property {{type: 'sessionsCount'|'weekSessions'|'totalHoldSeconds'|'phaseCompleted'|'greenWeek'|'personalRecord'|'comeback', n?: number}} rule
+ * @property {{type: 'sessionsCount'|'weekSessions'|'totalHoldSeconds'|'phaseCompleted'|'checkedWeek'|'personalRecord'|'comeback', n?: number}} rule
  */
 
 /**

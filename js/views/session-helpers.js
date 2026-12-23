@@ -209,15 +209,11 @@ export function unmarkSet(entry, idx) {
   return entry;
 }
 
-/** XP shown for one set (perSet + clean bonus while the exercise is still pain-clean). */
-export function setXp(entry, settings) {
-  const greenMax = thresholds(settings).greenMax;
-  const clean = (entry?.painDuring == null || entry.painDuring <= greenMax) && !entry?.sharpPain;
-  return XP.perSet + (clean ? XP.cleanSetBonus : 0);
-}
+/** XP shown for one set (never depends on reported pain, SPEC §21.2). */
+export const setXp = () => XP.perSet;
 
 /** XP collected so far in an active session (without the finish bonus). */
-export const liveXp = (session, settings) => xpFor({ ...session, status: 'active' }, settings);
+export const liveXp = (session) => xpFor({ ...session, status: 'active' });
 
 /** Entries the user still walks through (pre-check "upper body only" hides knee entries). */
 export const isVisible = (entry) => !(entry?.skipped && entry.skipReason === 'precheck');
@@ -361,7 +357,7 @@ export function finishSession(data, active, content, { now = new Date() } = {}) 
   const ev = evaluateSession(s, settings, history);
   s.traffic = { provisional: ev.traffic, final: null, reasons: ev.reasons };
   s.recommendations = s.kind === 'relief' ? [] : recommendLevels(s, history, d.state, content, settings, { today });
-  s.xpEarned = xpFor(s, settings);
+  s.xpEarned = xpFor(s);
   const sc = sessionScore(s, settings, content);
   s.score = { points: sc.points, max: sc.max };
 

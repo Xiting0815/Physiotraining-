@@ -82,8 +82,8 @@ test('worst / levelFor / xpFor / scoreForSet basics', () => {
   const s = { status: 'done', exercises: [{ painDuring: 1, sharpPain: false, sets: [{ done: true }, { done: false }] }] };
   assert.equal(xpFor(s, { painThresholds: { greenMax: 2 } }), 20 + 3);
   assert.equal(scoreForSet({ done: true, painDuring: 1 }), 10);
-  assert.equal(scoreForSet({ done: true, painDuring: 4 }), 7);
-  assert.equal(scoreForSet({ done: true, painDuring: 7 }), 4);
+  assert.equal(scoreForSet({ done: true, painDuring: 4 }), 10);
+  assert.equal(scoreForSet({ done: true, painDuring: 7 }), 10);
   assert.equal(scoreForSet({ done: false }), 1);
 });
 

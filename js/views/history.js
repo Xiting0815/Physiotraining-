@@ -33,7 +33,7 @@ export function badgeHint(badge, data) {
     }
     case 'weekSessions': return `${rule.n ?? 3} in einer Woche`;
     case 'phaseCompleted': return 'Phase abschließen';
-    case 'greenWeek': return 'Woche ganz grün';
+    case 'checkedWeek': return 'Wochenziel + Folgetag-Checks';
     case 'personalRecord': return 'Rekord verbessern';
     case 'comeback': return `nach ${rule.n ?? 10} Tagen Pause`;
     case 'cardioCount': return `noch ${Math.max(0, (rule.n ?? 1) - done.filter((s) => sessionKind(s) === 'cardio').length)} Rudereinheit`;

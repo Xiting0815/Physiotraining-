@@ -8,7 +8,7 @@
     {"id": "sessions-50", "name": "50 Einheiten", "description": "50 Einheiten geschafft.", "icon": "🥇", "rule": {"type": "sessionsCount", "n": 50}},
     {"id": "hold-5min", "name": "Eiserne Spannung", "description": "Insgesamt 5 Minuten gehalten.", "icon": "⏱️", "rule": {"type": "totalHoldSeconds", "n": 300}},
     {"id": "phase-done", "name": "Phase gemeistert", "description": "Eine Trainingsphase abgeschlossen.", "icon": "🏅", "rule": {"type": "phaseCompleted"}},
-    {"id": "green-week", "name": "Grüne Woche", "description": "Wochenziel erreicht – alles grün.", "icon": "🟢", "rule": {"type": "greenWeek"}},
+    {"id": "green-week", "name": "Ehrliche Woche", "description": "Wochenziel erreicht und jedes Mal den Folgetag-Check gemacht.", "icon": "🟢", "rule": {"type": "checkedWeek"}},
     {"id": "personal-record", "name": "Neuer Rekord", "description": "Einen persönlichen Rekord aufgestellt.", "icon": "⭐", "rule": {"type": "personalRecord"}},
     {"id": "comeback", "name": "Comeback", "description": "Nach einer Pause wieder eingestiegen.", "icon": "🔄", "rule": {"type": "comeback", "n": 10}},
     {"id": "first-row", "name": "Erste Ruderfahrt", "description": "Erste Rudereinheit abgeschlossen.", "icon": "🚣", "rule": {"type": "cardioCount", "n": 1}},

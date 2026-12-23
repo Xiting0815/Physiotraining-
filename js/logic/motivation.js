@@ -1,6 +1,6 @@
 // XP, levels, badges, quotes, countdown, target-face score. PURE. See docs/SPEC.md §8, §7.7.
 import { daysBetween, startOfIsoWeek } from '../util/date.js';
-import { dayOf, doneSessions, isCardioSession, newRecords, personalRecords, sessionLight, strengthSessions, totalHoldSeconds, weeklyProgress } from './stats.js';
+import { dayOf, doneSessions, isCardioSession, newRecords, personalRecords, strengthSessions, totalHoldSeconds, weeklyProgress } from './stats.js';
 import { rowingTotals } from './cardio.js';
 
 // Balanced for ~3 sessions/week: a typical session (35–50 sets) yields ~130–180 XP incl. check-in,
@@ -8,7 +8,8 @@ import { rowingTotals } from './cardio.js';
 // v2 (SPEC §12.8): 30-min strength sessions (~18–24 sets) ≈ 75–95 XP, rowing 15–20 min ≈ 50–60 XP.
 // 3 strength + 3 rowing (+ check-ins) per week ≈ 420–450 XP → Robin Hood ≈ 6–7 months.
 // v3.1 (SPEC §14): the health-log XP (+5/day) was removed together with the diary.
-export const XP = { perSet: 2, cleanSetBonus: 1, sessionBonus: 20, nextDayCheckIn: 10, badge: 15,
+// v5.6.1 (SPEC §21.2): no pain dependency – the former „clean set“ bonus (+1) is part of every set.
+export const XP = { perSet: 3, sessionBonus: 20, nextDayCheckIn: 10, badge: 15,
   cardioBase: 20, cardioPerMin: 2, cardioMaxMin: 20, relief: 8 };
 
 export const LEVELS = [
@@ -24,21 +25,18 @@ export const LEVELS = [
 ];
 
 /**
- * done sets × perSet + clean sets (pain ≤ greenMax, no sharp pain) × bonus + session bonus (status done).
+ * done sets × perSet + session bonus (status done). Reported pain never changes the XP (SPEC §21.2).
  * Next-day check-in (+XP.nextDayCheckIn) and badges (+XP.badge each) are awarded separately via `XP`.
  * @param {import('../types.js').Session} session
- * @param {import('../types.js').Settings} settings
  */
-export function xpFor(session, settings) {
+export function xpFor(session) {
   if (isCardioSession(session)) return cardioXp(session);
   // v5.3: knee relief routine – small fixed XP (no set XP, it is not training volume)
   if (session?.kind === 'relief') return session?.status === 'done' ? XP.relief : 0;
-  const greenMax = settings?.painThresholds?.greenMax ?? 2;
   let xp = session?.status === 'done' ? XP.sessionBonus : 0;
   for (const e of session?.exercises || []) {
     if (e.skipped) continue;
-    const clean = (e.painDuring == null || e.painDuring <= greenMax) && !e.sharpPain;
-    for (const s of e.sets || []) if (s?.done) xp += XP.perSet + (clean ? XP.cleanSetBonus : 0);
+    for (const s of e.sets || []) if (s?.done) xp += XP.perSet;
   }
   return xp;
 }
@@ -114,11 +112,12 @@ export function badgeRuleMet(rule, data, opts = {}) {
       const hist = data?.state?.phaseHistory || [];
       return new Set(hist.map((h) => h.phaseId)).size >= 2 || hist.length >= 2;
     }
-    case 'greenWeek': {
+    case 'checkedWeek': {
+      // v5.6.1: rewards the honest check-in, never a green light (was `greenWeek`, SPEC §21.2)
       const goal = Math.max(1, settings?.weeklyGoal ?? 3);
       const m = new Map();
-      for (const s of strengthSessions(sessions)) { const wk = startOfIsoWeek(dayOf(s)); m.set(wk, [...(m.get(wk) ?? []), sessionLight(s)]); }
-      return [...m.values()].some((ls) => ls.length >= goal && ls.every((l) => l === 'green'));
+      for (const s of strengthSessions(sessions)) if (s.nextDay) { const wk = startOfIsoWeek(dayOf(s)); m.set(wk, (m.get(wk) ?? 0) + 1); }
+      return [...m.values()].some((c) => c >= goal);
     }
     case 'personalRecord':
       return anyRecordBeaten(sessions, settings);
@@ -148,20 +147,14 @@ export function evaluateBadges(data, badgeDefs, opts = {}) {
 
 /**
  * Score of one set (mirrors `celebrate.scoreForSet`).
- * @param {{done: boolean, skipped?: boolean, painDuring?: number|null, sharpPain?: boolean}} s
- * @param {{greenMax: number, yellowMax: number}} thr
+ * A set done is a hit, whatever pain was reported (SPEC §21.2).
+ * @param {{done: boolean, skipped?: boolean}} s
  */
-export function setScore({ done, skipped, painDuring, sharpPain }, thr = { greenMax: 2, yellowMax: 5 }) {
-  if (!done || skipped) return 1;
-  if (sharpPain) return 4;
-  const p = painDuring ?? 0;
-  if (p <= thr.greenMax) return 10;
-  if (p <= thr.yellowMax) return 7;
-  return 4;
-}
+export const setScore = ({ done, skipped }) => (!done || skipped ? 1 : 10);
 
 /**
  * Target-face summary: every completed or planned set = one arrow.
+ * Sets left out because of pain (`skipReason: 'pain'` or `stopped: 'pain'`) are no missed arrows.
  * Planned count = `plannedSets` | content level sets (tapered if session.taper) | logged sets.
  * @param {import('../types.js').Session} session
  * @param {import('../types.js').Settings} settings
@@ -169,7 +162,6 @@ export function setScore({ done, skipped, painDuring, sharpPain }, thr = { green
  * @returns {{results: {score: number, label: string}[], points: number, max: number, ratio: number, headline: string}}
  */
 export function sessionScore(session, settings, content) {
-  const thr = { greenMax: 2, yellowMax: 5, ...(settings?.painThresholds || {}) };
   const results = [];
   for (const e of session?.exercises || []) {
     const ex = content?.exercises?.find((x) => x.id === e.exerciseId);
@@ -179,11 +171,11 @@ export function sessionScore(session, settings, content) {
       if (sets != null) planned = session.taper ? Math.max(1, Math.round(sets * 0.65)) : sets;
     }
     const logged = e.sets || [];
-    const count = Math.max(logged.length, planned ?? 0, logged.length ? 0 : 1);
+    const painOut = e.stopped === 'pain' || (e.skipped && e.skipReason === 'pain');
+    const count = painOut ? logged.filter((x) => x?.done).length : Math.max(logged.length, planned ?? 0, logged.length ? 0 : 1);
     const label = ex?.name ?? e.exerciseId;
     for (let i = 0; i < count; i++) {
-      const set = logged[i];
-      results.push({ score: setScore({ done: !!set?.done, skipped: e.skipped, painDuring: e.painDuring, sharpPain: e.sharpPain }, thr), label });
+      results.push({ score: setScore({ done: painOut || !!logged[i]?.done, skipped: e.skipped && !painOut }), label });
     }
   }
   const points = results.reduce((a, r) => a + r.score, 0);

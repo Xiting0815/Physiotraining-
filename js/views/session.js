@@ -126,7 +126,7 @@ export function render(root, ctx) {
       ${menu ? html`<button type="button" class="btn btn--icon" data-act="menu" aria-label="Pausieren oder abbrechen">${raw(ICON.close)}</button>` : ''}
       ${ex ? html`<div class="ses-top__title"><span class="eyebrow truncate ses-top__eyebrow">${eyebrow}</span><strong class="ses-top__ex" data-top-ex>${ex.name}${ex.side ? html` <span class="ses-top__side ${ex.side === 'Links' ? 'ses-top__side--left' : ''}">${ex.side}</span>` : ''}</strong></div>`
         : html`<div class="ses-top__title"><span class="eyebrow truncate">${eyebrow}</span><strong>${strong}</strong></div>`}
-      ${xp ? html`<span class="chip chip--gold ses-xp" title="XP in dieser Einheit">⚡ <span class="num" data-xp>${H.liveXp(session, settings())}</span> XP</span>` : ''}
+      ${xp ? html`<span class="chip chip--gold ses-xp" title="XP in dieser Einheit">⚡ <span class="num" data-xp>${H.liveXp(session)}</span> XP</span>` : ''}
     </header>`;
 
   const progressBar = (cur, step) => {
@@ -167,7 +167,7 @@ export function render(root, ctx) {
   const bumpXp = () => {
     const chip = root.querySelector('.ses-xp');
     const n = root.querySelector('[data-xp]');
-    if (n) n.textContent = String(H.liveXp(session, settings()));
+    if (n) n.textContent = String(H.liveXp(session));
     if (!chip) return;
     chip.classList.add('is-bump');
     setTimeout(() => chip.classList.remove('is-bump'), 240);
@@ -832,7 +832,7 @@ export function render(root, ctx) {
     session.cursor.set = H.doneCount(entry);
     persist();
     refreshSets(entry, dose);
-    floatXp(btn || root.querySelector(`.set-check[data-set="${i}"]`), H.setXp(entry, settings()));
+    floatXp(btn || root.querySelector(`.set-check[data-set="${i}"]`), H.setXp());
     try { navigator.vibrate?.(30); } catch { /* ignore */ }
     const open = H.nextOpenSet(entry, dose.sets);
     if (open >= 0) startRest(entry, dose, open);
@@ -1399,7 +1399,8 @@ export function render(root, ctx) {
     const r = s.rowing || {};
     const rowParts = cardio ? [] : H.rowingPartsSummary(s); // v4: rowing warm-up / finisher inside the strength session
     const finisherNote = !cardio && s.finisherSkipped?.length ? s.finisherSkipped[0] : '';
-    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt!' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.') : sc.headline;
+    const headline = cardio ? (light === 'green' ? 'Starke Ruderfahrt!' : light === 'yellow' ? 'Gut gerudert – Knie im Blick behalten.' : 'Gut, dass du auf dein Knie hörst.')
+      : light === 'red' || light === 'stop' ? 'Gut, dass du auf deinen Körper hörst.' : sc.headline;
     const kindChip = t.kind === 'strength' ? '' : html`<span class="chip chip--${cardio ? 'accent' : 'outline'} chip--sm">${t.kind === 'custom' ? 'Eigenes Workout' : t.kindLabel}</span>`;
     paint(root, html`
       <header class="ses-top"><div class="ses-top__title"><span class="eyebrow truncate">${t.title}</span><strong>${cardio ? 'Rudern abgeschlossen' : t.kind === 'short' ? 'Kurztraining geschafft' : 'Einheit abgeschlossen'}</strong></div>

@@ -65,7 +65,7 @@ test('markSet / unmarkSet / nextOpenSet / setXp', () => {
   H.unmarkSet(e, 1);
   assert.equal(e.sets.length, 0);
   assert.equal(H.setXp(e, {}), 3);
-  assert.equal(H.setXp({ ...e, painDuring: 4 }, {}), 2);
+  assert.equal(H.setXp({ ...e, painDuring: 8, sharpPain: true }, {}), 3);
 });
 
 test('assessPreCheck: stop, red, yellow, green', () => {

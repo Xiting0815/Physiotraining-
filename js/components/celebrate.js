@@ -2,17 +2,12 @@
 // targetFaceSvg() is a pure string builder (Node-safe); targetFace() returns an SVGSVGElement.
 
 /**
- * @param {{done: boolean, skipped?: boolean, painDuring?: number|null, sharpPain?: boolean}} set
- * @param {{greenMax: number, yellowMax: number}} [thr]
+ * Score of one set: done = hit, not done = white ring. Reported pain does not count (SPEC §21.2).
+ * @param {{done: boolean, skipped?: boolean}} set
  * @returns {number} 0..10
  */
-export function scoreForSet({ done, skipped, painDuring, sharpPain }, thr = { greenMax: 2, yellowMax: 5 }) {
-  if (!done || skipped) return 1;
-  if (sharpPain) return 4;
-  const p = painDuring ?? 0;
-  if (p <= thr.greenMax) return 10;
-  if (p <= thr.yellowMax) return 7;
-  return 4;
+export function scoreForSet({ done, skipped }) {
+  return !done || skipped ? 1 : 10;
 }
 
 /** Headline by hit ratio (SPEC §8). @param {number} points @param {number} max */

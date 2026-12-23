@@ -398,7 +398,7 @@ Example:
 | `weekSessions` (`n`) | ≥ n sessions within one ISO week |
 | `totalHoldSeconds` (`n`) | cumulative hold seconds of done sets ≥ n (300 = 5 min) |
 | `phaseCompleted` | user advanced to a next phase at least once |
-| `greenWeek` | ISO week with ≥ `weeklyGoal` sessions, all final lights green |
+| `checkedWeek` | ISO week with ≥ `weeklyGoal` strength sessions whose next-day check was done (v5.6.1, was `greenWeek`; lights do not matter) |
 | `personalRecord` | any personal record set |
 | `comeback` (`n` days) | session after a pause of ≥ n days (default 10) |
 
@@ -664,8 +664,8 @@ via `viewBox`, colors from CSS tokens:
 - `totalHoldSeconds(sessions) → number`.
 
 `js/logic/motivation.js`
-- `XP = { perSet: 10, cleanSetBonus: 5, sessionBonus: 50, nextDayCheckIn: 20, badge: 25 }`.
-- `xpFor(session, settings) → number` (done sets × perSet + clean sets (pain ≤ greenMax) × bonus + session bonus).
+- `XP = { perSet: 3, sessionBonus: 20, nextDayCheckIn: 10, badge: 15, … }`.
+- `xpFor(session) → number` (done sets × perSet + session bonus; v5.6.1: never depends on reported pain).
 - `LEVELS` (archery titles, min XP): `Novize 0`, `Lehrling 150`, `Bogenträger 400`, `Schütze 800`,
   `Jäger 1400`, `Scharfschütze 2200`, `Meisterschütze 3200`, `Bogenmeister 4500`, `Robin Hood 6000`.
 - `levelFor(xp) → { index, title, min, next: number|null, progress: 0..1 }`.
@@ -697,7 +697,7 @@ via `viewBox`, colors from CSS tokens:
 - **Weekly goal ring:** `done/3`, ring fills; complete → gold ring + „Wochenziel erreicht 🎯“.
 - **Streak:** weeks in a row meeting the goal: „🔥 4 Wochen in Folge“. A missed week resets
   silently (no shaming); copy: „Neuer Anlauf – diese Woche zählt.“
-- **XP:** +2 per completed set, +1 per clean set (pain ≤ 2), +20 per finished session,
+- **XP:** +3 per completed set (v5.6.1: independent of reported pain), +20 per finished session,
   +10 next-day check-in, +15 per badge (`XP` in `motivation.js`). A typical session (35–50
   sets) yields ~130–180 XP. Level bar with archery title (`LEVELS`): Novize 0, Lehrling 400,
   Bogenträger 1000, Schütze 1900, Jäger 3000, Scharfschütze 4400, Meisterschütze 6200,
@@ -706,8 +706,8 @@ via `viewBox`, colors from CSS tokens:
 - **Badges:** first session, 3-session week, 10/25/50 sessions, 5 min total hold time, phase
   completed, green week, personal record, comeback after pause. New badge → modal/toast with
   icon + confetti. Badge grid in Verlauf/Mehr (locked badges greyed with hint).
-- **Session summary as target face:** each completed or planned set = one arrow; clean sets hit
-  gold; painful sets land in outer rings; skipped sets in the white ring; score `points/max`
+- **Session summary as target face:** each completed or planned set = one arrow; completed sets hit
+  gold (v5.6.1: reported pain does not matter); skipped sets land in the white ring, sets left out because of pain are not counted; score `points/max`
   (`scoreForSet`). Headline by ratio: ≥ 90 % „Volltreffer!“, ≥ 70 % „Starke Gruppe!“,
   else „Jeder Pfeil bringt dich weiter.“
 - **Confetti** on session end (not red/stop), badge, level up, weekly goal; respects

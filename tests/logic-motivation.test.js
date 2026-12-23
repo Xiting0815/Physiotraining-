@@ -19,17 +19,17 @@ const S = (day, { light = 'green', final = null, exercises = [], status = 'done'
 const data = (sessions, state = {}) => ({ schemaVersion: 1, settings, state: { badges: {}, phaseHistory: [{ phaseId: 'p1-basis' }], ...state }, sessions });
 
 test('XP constants and xpFor', () => {
-  assert.deepEqual(XP, { perSet: 2, cleanSetBonus: 1, sessionBonus: 20, nextDayCheckIn: 10, badge: 15, cardioBase: 20, cardioPerMin: 2, cardioMaxMin: 20, relief: 8 });
+  assert.deepEqual(XP, { perSet: 3, sessionBonus: 20, nextDayCheckIn: 10, badge: 15, cardioBase: 20, cardioPerMin: 2, cardioMaxMin: 20, relief: 8 });
   assert.equal('healthLog' in XP, false, 'v3.1: no diary XP');
   const s = { status: 'done', exercises: [
     { painDuring: 1, sets: [{ done: true }, { done: true }, { done: false }] }, // 2 × 3
-    { painDuring: 4, sets: [{ done: true }] }, // 2
-    { painDuring: 0, sharpPain: true, sets: [{ done: true }] }, // 2
+    { painDuring: 4, sets: [{ done: true }] }, // 3 (v5.6.1: honest pain costs nothing)
+    { painDuring: 0, sharpPain: true, sets: [{ done: true }] }, // 3
     { painDuring: null, sets: [{ done: true }] }, // 3 (archery, no pain)
     { painDuring: 0, skipped: true, sets: [{ done: true }] }, // 0
   ] };
-  assert.equal(xpFor(s, settings), 20 + 6 + 2 + 2 + 3);
-  assert.equal(xpFor({ ...s, status: 'aborted' }, settings), 13);
+  assert.equal(xpFor(s, settings), 20 + 6 + 3 + 3 + 3);
+  assert.equal(xpFor({ ...s, status: 'aborted' }, settings), 15);
   assert.equal(xpFor({ status: 'done', exercises: [] }, {}), 20);
 });
 
@@ -85,7 +85,7 @@ test('cardioXp', () => {
 test('badges.json covers all required badges with known rule types', () => {
   const ids = badgeDefs.map((b) => b.id);
   for (const id of ['first-session', 'week-3', 'sessions-10', 'sessions-25', 'sessions-50', 'hold-5min', 'phase-done', 'green-week', 'personal-record', 'comeback']) assert.ok(ids.includes(id), id);
-  for (const b of badgeDefs) assert.ok(['sessionsCount', 'weekSessions', 'totalHoldSeconds', 'phaseCompleted', 'greenWeek', 'personalRecord', 'comeback', 'cardioCount', 'rowingDistance', 'customWorkout'].includes(b.rule.type));
+  for (const b of badgeDefs) assert.ok(['sessionsCount', 'weekSessions', 'totalHoldSeconds', 'phaseCompleted', 'checkedWeek', 'personalRecord', 'comeback', 'cardioCount', 'rowingDistance', 'customWorkout'].includes(b.rule.type));
   for (const id of ['minus-2kg', 'minus-5kg', 'goal-reached', 'log-7']) assert.ok(!ids.includes(id), `${id} removed in v3.1`);
 });
 
@@ -136,12 +136,12 @@ test('phaseCompleted: phaseHistory with a second phase', () => {
   assert.ok(badgeRuleMet({ type: 'phaseCompleted' }, data([], { phaseHistory: [{ phaseId: 'p1-basis' }, { phaseId: 'p2-aufbau' }] })));
 });
 
-test('greenWeek: ≥ weeklyGoal sessions in one week, all green (final preferred)', () => {
-  const wk = (lights) => lights.map((l, i) => S(`2026-11-0${2 + i}`, typeof l === 'string' ? { light: l } : l));
-  assert.ok(badgeRuleMet({ type: 'greenWeek' }, data(wk(['green', 'green', 'green']))));
-  assert.ok(!badgeRuleMet({ type: 'greenWeek' }, data(wk(['green', 'green']))));
-  assert.ok(!badgeRuleMet({ type: 'greenWeek' }, data(wk(['green', 'yellow', 'green', 'green']))));
-  assert.ok(!badgeRuleMet({ type: 'greenWeek' }, data(wk(['green', 'green', { light: 'green', final: 'red' }]))));
+test('checkedWeek (v5.6.1): ≥ weeklyGoal next-day checks in one week, lights do not matter', () => {
+  const wk = (lights, checks = lights.length) => lights.map((l, i) => ({ ...S(`2026-11-0${2 + i}`, { light: l }), nextDay: i < checks ? { pain: 1 } : null }));
+  assert.ok(badgeRuleMet({ type: 'checkedWeek' }, data(wk(['green', 'green', 'green']))));
+  assert.ok(badgeRuleMet({ type: 'checkedWeek' }, data(wk(['green', 'red', 'yellow']))), 'honest red counts the same');
+  assert.ok(!badgeRuleMet({ type: 'checkedWeek' }, data(wk(['green', 'green']))));
+  assert.ok(!badgeRuleMet({ type: 'checkedWeek' }, data(wk(['green', 'green', 'green'], 2))));
 });
 
 test('personalRecord: only when a later session beats an earlier record', () => {
@@ -167,7 +167,7 @@ test('setScore mirrors celebrate.scoreForSet', () => {
     { done: true, painDuring: 6 }, { done: true, painDuring: 0, sharpPain: true }, { done: false }, { done: true, skipped: true }, { done: true, painDuring: null },
   ];
   for (const c of cases) assert.equal(setScore(c), scoreForSet(c), JSON.stringify(c));
-  assert.deepEqual(cases.map((c) => setScore(c)), [10, 10, 7, 7, 4, 4, 1, 1, 10]);
+  assert.deepEqual(cases.map((c) => setScore(c)), [10, 10, 10, 10, 10, 10, 1, 1, 10]);
 });
 
 test('sessionScore: planned + logged arrows, headlines', () => {
@@ -188,7 +188,7 @@ test('sessionScore: planned + logged arrows, headlines', () => {
   const clean = { exercises: [{ exerciseId: 'a', painDuring: 0, sets: [{ done: true }, { done: true }] }] };
   assert.equal(sessionScore(clean, settings).headline, 'Volltreffer!');
   const good = { exercises: [{ exerciseId: 'a', painDuring: 4, sets: [{ done: true }] }] };
-  assert.equal(sessionScore(good, settings).headline, 'Starke Gruppe!');
+  assert.equal(sessionScore(good, settings).headline, 'Volltreffer!');
   assert.deepEqual(sessionScore({ exercises: [] }, settings), { results: [], points: 0, max: 0, ratio: 0, headline: 'Jeder Pfeil bringt dich weiter.' });
   // taper reduces planned arrows when plannedSets missing
   assert.equal(sessionScore({ taper: true, exercises: [{ exerciseId: 'quad-set', level: 0, sets: [] }] }, settings, content).results.length, 2);
