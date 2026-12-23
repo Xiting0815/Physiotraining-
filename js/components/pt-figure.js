@@ -1323,8 +1323,11 @@ export function figureSpecForExercise(ex, level = 0, overrides) {
   if (ov === undefined) { try { ov = getContent()?.figureOverrides; } catch { ov = null; } }
   const figure = applyFigureOverride(ex.figure, ov?.[ex.id]);
   ex = { ...ex, figure };
+  // „ohne Band“ levels of a band exercise are drawn without it; `bandOff` keeps it for a band chosen by hand (band-id)
+  const bandless = !!figure?.band && !lv?.band && !!ex.levels?.some((l) => l.band);
   return {
     ...ex.figure,
+    ...(bandless ? { band: null, bandOff: figure.band } : {}),
     highlight: ex.figure?.highlight ?? (knee ? (ex.side === 'both' ? 'legs' : ex.side === 'right' ? 'legR' : 'legL') : ex.block === 'archery' ? 'arms' : ''),
     highlightColor: ex.block === 'archery' ? 'accent' : 'primary',
     highlightLeftKnee: knee && ex.side === 'left',
@@ -1384,7 +1387,7 @@ export class PtFigure extends Base {
     }
     if (this.hasAttribute('props')) spec.props = parseJSON(this.getAttribute('props'), spec.props);
     if (this.hasAttribute('band')) spec.band = parseJSON(this.getAttribute('band'), spec.band);
-    if (this.hasAttribute('band-id')) spec.bandId = this.getAttribute('band-id');
+    if (this.hasAttribute('band-id')) { spec.bandId = this.getAttribute('band-id'); spec.band ??= spec.bandOff ?? null; }
     if (this.hasAttribute('highlight')) spec.highlight = this.getAttribute('highlight');
     if (this.hasAttribute('highlight-color')) spec.highlightColor = this.getAttribute('highlight-color');
     if (this.hasAttribute('tempo')) spec.tempo = this.getAttribute('tempo');

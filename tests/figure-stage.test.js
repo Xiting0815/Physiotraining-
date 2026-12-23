@@ -72,3 +72,13 @@ test('movingParts: working limbs are derived from the movement when the content 
   assert.deepEqual([...movingParts([still, { ...still, shoulderL: 90 }], segments)], ['armL']);
   assert.ok(movingParts([still, { ...still, hipR: 40 }], segments).has('legR'));
 });
+
+test('a level without a band is drawn without it, the levels with a band keep it', () => {
+  const squat = exercises.find((e) => e.id === 'mini-squat');
+  assert.equal(figureSpecForExercise(squat, 0, overrides).band, null);
+  assert.ok(figureSpecForExercise(squat, 0, overrides).bandOff, 'kept for a band chosen by hand');
+  const withBand = squat.levels.findIndex((l) => l.band);
+  assert.ok(figureSpecForExercise(squat, withBand, overrides).band);
+  const stretch = exercises.find((e) => e.id === 'hamstring-stretch-band'); // the strap has no resistance level
+  assert.ok(figureSpecForExercise(stretch, 0, overrides).band);
+});
