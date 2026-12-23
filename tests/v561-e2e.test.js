@@ -41,7 +41,7 @@ const MOCK = () => {
 function user(patch = () => {}) {
   const d = defaults();
   d.settings.ownedEquipment = ['office-chair', 'rowing-machine', 'sling-trainer', 'door-anchor', 'band-handles', 'balance-pad', 'swing-platform'];
-  Object.assign(d.state, { welcomeDone: true, bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
+  Object.assign(d.state, { welcomeDone: true, whatsNew: '6.0.0', bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
   patch(d);
   return d;
 }
@@ -80,11 +80,9 @@ test('rowing start button: contrast ≥ 4.5:1 in light, dark, auto-light and aut
     await page.waitForSelector('[data-act="pre-go"]');
     const c = await contrastOf(page, '[data-act="pre-go"]');
     assert.ok(c >= 4.5, `theme ${theme} / system ${scheme}: ${c.toFixed(2)}`);
-    await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="chk" class="set-check set-check--archery is-done"><svg class="set-check__icon"></svg></button><button id="shp" class="btn btn--danger ses-sharp" aria-pressed="true">x</button>'); });
+    await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="shp" class="btn btn--danger ses-sharp" aria-pressed="true">x</button>'); });
     await page.waitForTimeout(400);
-    const tick = await page.evaluate(() => { const b = document.getElementById('chk'); b.style.color = getComputedStyle(b.firstElementChild).stroke; return b.style.color; });
-    assert.ok(tick);
-    for (const s of ['#chk', '#shp']) assert.ok(await contrastOf(page, s) >= 4.5, `${s} theme ${theme} / system ${scheme}: ${(await contrastOf(page, s)).toFixed(2)}`);
+    for (const s of ['#shp']) assert.ok(await contrastOf(page, s) >= 4.5, `${s} theme ${theme} / system ${scheme}: ${(await contrastOf(page, s)).toFixed(2)}`);
     await page.screenshot({ path: join(SHOTS, `v561-row-${theme}-${scheme}.png`) });
     await ctx.close();
   }
@@ -237,17 +235,23 @@ test('after the operation: no goals, no "Neuer Anlauf", streak frozen on Heute, 
     const { page, ctx } = await open(data, '#/heute', { now: `${date}T10:00:00` });
     const tag = `day ${day} ${cleared ? 'cleared' : 'open'}`;
     const resting = !(cleared && day >= 42);
-    await page.waitForSelector('.pv-week');
+    await page.waitForSelector('.hd-top');
     const heute = await page.locator('#view, main').first().innerText();
-    assert.equal(await page.locator('.pv-week[data-rest]').count(), resting ? 1 : 0, tag);
-    assert.match(heute, /(^|\n)\s*3\s*\n/, `${tag}: series still 3 weeks`);
+    assert.equal(await page.locator('.hd-rack').count(), 0, `${tag}: no arrows as a goal`);
     assert.doesNotMatch(heute, /Neuer Anlauf/, tag);
     if (resting) {
       assert.doesNotMatch(heute, /Noch \d+ (Ruder-)?Einheit|Wochenziel|Nächstes Krafttraining|Geschafft/, tag);
-      assert.match(heute, day === 0 ? /OP-Tag · Entlastung/ : day <= 42 ? new RegExp(`Tag ${day} von 42 · Entlastung`) : /Tag 43 · Freigabe steht noch aus/, tag);
+      if (cleared) assert.match(heute, new RegExp(`${day}\\s+von 42 Tagen\\s+Entlastung`), tag);
+      else assert.match(heute, day === 0 ? /Heute ist die OP/ : new RegExp(`Tag ${day} nach der OP`), tag);
     }
     // relief training stays reachable in the cleared phase, before the clearance nothing is offered
-    assert.equal(await page.locator('.hero__letter').count(), cleared ? 1 : 0, tag);
+    assert.equal(await page.locator('a.hd-cta[href*="session?workout=p4"], [data-act="other"]').count() > 0, cleared, tag);
+    if (cleared) {
+      if (!await page.locator('a.hd-cta').count()) await page.click('[data-act="other"]');
+      const starts = await page.$$eval('a[href*="session?workout="]', (as) => as.map((a) => a.hash));
+      assert.ok(starts.length && starts.every((h) => /workout=(p4|breath|relief)/.test(h)), `${tag}: ${starts}`);
+      if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
+    }
     await page.screenshot({ path: join(SHOTS, `v561-rest-${day}-${cleared ? 'ok' : 'open'}.png`), fullPage: true });
     if (day === 21) {
       for (const route of ['verlauf', 'auswertung']) {
@@ -255,7 +259,7 @@ test('after the operation: no goals, no "Neuer Anlauf", streak frozen on Heute, 
         await page.waitForSelector('[data-rest]');
         const t = await page.locator('#view, main').first().innerText();
         assert.doesNotMatch(t, /Ziel \d|\/ 3|Noch \d+×|OP-Bereitschaft/, `${tag} ${route}`);
-        if (route === 'verlauf') assert.match(t, /Serie · pausiert/i);
+        if (route === 'verlauf') assert.match(t, /Serie, pausiert/i);
         await page.screenshot({ path: join(SHOTS, `v561-rest-${route}-${cleared ? 'ok' : 'open'}.png`), fullPage: true });
       }
     }

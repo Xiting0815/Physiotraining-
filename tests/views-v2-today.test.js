@@ -27,7 +27,7 @@ test('router: v2 routes resolve to their view modules', () => {
   assert.equal(matchRoute('#/auswertung?focus=bericht').route.view, 'insights');
   assert.equal(matchRoute('#/auswertung?focus=bericht').query.focus, 'bericht');
   assert.equal(matchRoute('#/auswertung').route.title, 'Auswertung');
-  assert.equal(matchRoute('#/profil').route.view, 'profile');
+  assert.equal(matchRoute('#/profil').route.view, 'settings');
   // v3.1: removed routes fall back to Heute
   for (const h of ['#/gesundheit', '#/gesundheit?focus=bericht', '#/import', '#/import?shared=1']) assert.equal(matchRoute(h).route.view, 'today', h);
   for (const v of ['health', 'import']) assert.ok(!routes.some((r) => r.view === v), v);

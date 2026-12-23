@@ -37,7 +37,7 @@ function seed() {
     schemaVersion: 1,
     settings: { restDefault: 12, sound: true, vibration: true, theme: 'light', prepSeconds: 5, holdRelaxSeconds: 5 },
     state: {
-      welcomeDone: true, bandsConfirmed: true,
+      welcomeDone: true, whatsNew: '6.0.0', bandsConfirmed: true,
       activeSession: {
         id: 's-e2e', workoutId: 'p1-a', phaseId: 'p1-basis', status: 'active', startedAt: now, taper: false, kind: 'strength', pausedMs: 0,
         pre: { pain: 0, swelling: 0, mechanical: { locking: false, givingWay: false }, nightPain: false, swellingOver48h: false },
@@ -138,9 +138,9 @@ test('voice cues in the browser: hold + tempo exercise, gaps ≥ 5 s, no console
     assert.ok(tempo[5].t - tempo[4].t >= 3000, 'tempo 3 s per movement');
 
     // ---- settings: voice section + "Stimme testen"
-    await page.goto(`http://127.0.0.1:${PORT}/#/mehr`);
+    await page.goto(`http://127.0.0.1:${PORT}/#/mehr/stimme`);
     await page.waitForSelector('[data-voice-test]');
-    assert.match(await page.textContent('[data-voice-status]'), /Mock Deutsch · offline/);
+    assert.match(await page.textContent('[data-voice-status]'), /Mock Deutsch, funktioniert offline/);
     await page.evaluate(() => { window.__utter = []; });
     await page.click('[data-voice-test]');
     assert.match((await page.evaluate(() => window.__utter))[0]?.text || '', /Anspannen/);

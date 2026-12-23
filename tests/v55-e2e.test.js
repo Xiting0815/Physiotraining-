@@ -21,6 +21,7 @@ function user(balance) {
   d.settings.surgeryDate = '2027-01-05';
   d.settings._updatedAt = { surgeryDate: '2026-11-08T09:00:00.000Z' };
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   d.state.seatNotice = 'seen';
   d.state.equipmentNotice = 'seen';
@@ -47,20 +48,20 @@ test('v5.5 QA in the browser: Balance unit, swing variant, OP date moved', { ski
   try {
     {
       const { page, ctx } = await open(user(['balance-pad', 'swing-platform']), '#/heute');
-      await page.waitForSelector('[data-balance-start]');
-      assert.match(await page.textContent('[data-balance-start]'), /Balance/);
+      await page.click('[data-act="other"]');
+      assert.match(await page.textContent('dialog[open] a[data-start="balance"]'), /Balance/);
       const d = await stored(page);
       assert.equal(d.settings.surgeryDate, '2027-01-19', 'OP date moved and written back');
       assert.equal(d.settings._updatedAt.surgeryDate, '2026-11-20T00:00:00.000Z');
       await page.screenshot({ path: join(SHOTS, 'v55-heute.png'), fullPage: true });
       await page.goto(URL0 + '#/plan');
-      await page.waitForSelector('.pv-workout');
-      await page.$$eval('details.pv-workout', (els) => els.forEach((e) => { e.open = true; }));
+      await page.waitForSelector('.unit');
+      await page.$$eval('details.unit', (els) => els.forEach((e) => { e.open = true; }));
       await page.waitForTimeout(200);
-      const names = await page.$$eval('.pv-ex-row__name', (els) => els.map((e) => e.textContent.trim()));
+      const names = await page.$$eval('.ex-row__name', (els) => els.map((e) => e.textContent.trim()));
       assert.ok(names.some((n) => /Schwingplatte: Einbeinstand/.test(n)), 'swing variant in the strength plan');
       assert.ok(!names.some((n) => n === 'Einbeinstand links'), 'base item replaced');
-      assert.ok(await page.locator('details.pv-workout[data-wid="p1-balance"]').count(), 'Balance card in the plan');
+      assert.ok(await page.locator('details.unit[data-wid="p1-balance"]').count(), 'Balance card in the plan');
       await page.screenshot({ path: join(SHOTS, 'v55-plan.png'), fullPage: true });
       await page.goto(URL0 + '#/session?workout=p1-balance');
       await page.waitForSelector('[data-act="pre-go"]');
@@ -76,8 +77,9 @@ test('v5.5 QA in the browser: Balance unit, swing variant, OP date moved', { ski
     }
     {
       const { page, ctx } = await open(user([]), '#/heute');
-      await page.waitForSelector('.pv-quickstart');
-      assert.equal(await page.locator('[data-balance-start]').count(), 0, 'no Balance unit without the gear');
+      await page.click('[data-act="other"]');
+      assert.ok(await page.locator('dialog[open] a[data-start]').count() > 2);
+      assert.equal(await page.locator('a[data-start="balance"]').count(), 0, 'no Balance unit without the gear');
       await page.goto(URL0 + '#/plan');
       await page.waitForSelector('[data-balance-hint]');
       await ctx.close();

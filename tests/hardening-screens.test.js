@@ -138,12 +138,12 @@ test('Heute with an active session: exactly one resume entry, no other Start lin
   assert.equal((h.match(/href="#\/session"/g) || []).length, 1, 'one resume link');
   assert.doesNotMatch(h, /href="#\/session\?workout=/, 'no parallel start links');
   assert.doesNotMatch(h, /Dein Training wartet/);
-  assert.match(h, /Training fortsetzen/);
+  assert.match(h, /Weiter trainieren/);
   assert.match(strip(h), /Übung 2 von 2/);
   assert.doesNotMatch(h, /data-rec=/, 'recommendations hidden while training');
 });
 
-test('Heute without a session: big Start, recommendations collapsed into one card, welcome has the equipment step', async () => {
+test('Heute without a session: one start, suggestions behind one row, welcome has the equipment step', async () => {
   const { render } = await import('../js/views/today.js');
   const d = defaults();
   d.settings.surgeryDate = '2027-01-05';
@@ -154,13 +154,14 @@ test('Heute without a session: big Start, recommendations collapsed into one car
       { exerciseId: 'sit-to-stand', action: 'progress', fromLevel: 0, toLevel: 1, status: 'pending', reason: 'grün' }] }];
   const root = fakeRoot();
   render(root, { store: fakeStore(d), content, params: {}, query: {} });
-  assert.match(root.innerHTML, /Training starten/);
-  assert.equal((root.innerHTML.match(/<details class="card pv-recs"/g) || []).length, 1);
-  assert.match(strip(root.innerHTML), /2 Vorschläge für dich/);
+  assert.equal((root.innerHTML.match(/href="#\/session\?workout=/g) || []).length, 1, 'one recommendation, one start');
+  assert.match(root.innerHTML, /Los geht’s/);
+  assert.equal((root.innerHTML.match(/data-hint=/g) || []).length, 1);
+  assert.match(strip(root.innerHTML), /2 Vorschläge für deine Übungen/);
 
   const fresh = defaults();
   const r2 = fakeRoot();
   render(r2, { store: fakeStore(fresh), content, params: {}, query: {} });
-  assert.match(r2.innerHTML, /Meine Ausrüstung abhaken/);
+  assert.match(r2.innerHTML, /data-welcome-eq>Abhaken/);
   assert.match(r2.innerHTML, /href="#\/ausruestung"/);
 });

@@ -25,6 +25,7 @@ function seed() {
   const d = defaults();
   d.settings.surgeryDate = '2027-01-19';
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   d.state.seatNotice = 'seen';
   d.state.equipmentNotice = 'seen';
@@ -32,7 +33,7 @@ function seed() {
 }
 
 const ROUTES = ['#/heute', '#/plan', '#/uebungen', '#/uebung/quad-set', '#/verlauf', '#/mehr', '#/ausruestung', '#/eigene', '#/eigene/neu',
-  '#/auswertung', '#/profil', '#/folgetag'];
+  '#/auswertung', '#/profil', '#/folgetag', '#/mehr/training', '#/mehr/geraete', '#/mehr/op', '#/mehr/stimme', '#/mehr/darstellung', '#/mehr/daten'];
 
 test('PWA: subpath install, offline start, update flow', { skip: !process.env.PW_E2E, timeout: 240_000 }, async () => {
   const require = createRequire(import.meta.url);

@@ -36,7 +36,7 @@ const inspect = () => {
     if (r.left < foot.right && r.right > foot.left && r.bottom > cta.top + 1) out.push(`${name} under the button`);
     if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible') out.push(`${name} cut off`);
   }
-  const fig = tr.querySelector('.tr-fig')?.getBoundingClientRect();
+  const fig = tr.querySelector('.tr-fig:not(.tr-fig--done)')?.getBoundingClientRect();
   return { out, mode: tr.dataset.mode, fig: fig ? Math.round(fig.height) : null, num: Math.round(parseFloat(getComputedStyle(tr.querySelector('.tr-num') ?? tr).fontSize)) };
 };
 
@@ -55,7 +55,7 @@ for (const dev of DEVICES) {
     d.settings.ownedEquipment = ['office-chair', 'rowing-machine', 'sling-trainer', 'door-anchor', 'band-handles', 'massage-stick', 'balance-pad'];
     Object.assign(d.settings, { shoulderImpingement: true, surgeryDate: '2027-01-19', prehabStart: '2026-10-20' });
     d.settings._updatedAt = { surgeryDate: '2026-11-21T09:00:00.000Z' };
-    Object.assign(d.state, { welcomeDone: true, bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen', xp: 2380, nextWorkoutId: 'p1-a' });
+    Object.assign(d.state, { welcomeDone: true, whatsNew: '6.0.0', bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen', xp: 2380, nextWorkoutId: 'p1-a' });
     d.state.badges = { 'first-session': '2026-10-22T17:20:00.000Z' };
     const port = 9100 + Math.floor(Math.random() * 800);
     const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
@@ -105,7 +105,7 @@ for (const dev of DEVICES) {
       await page.goto(`http://127.0.0.1:${port}/#/heute`);
       await page.waitForTimeout(500);
       await wait(2);
-      await tap('a[href*="session"], button[data-act*="start"]', 'Training starten');
+      await tap('a.hd-cta', 'Los geht’s');
       await page.waitForSelector('[data-act="pre-go"]');
       await wait(1);
       await shot('pre');
@@ -174,7 +174,7 @@ test('automatic flow: red pain and „Automatisch weiter“ off stop it, „Noch
   const open = async (patch = {}) => {
     const d = defaults();
     Object.assign(d.settings, { prepSeconds: 2 }, patch);
-    Object.assign(d.state, { welcomeDone: true, bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
+    Object.assign(d.state, { welcomeDone: true, whatsNew: '6.0.0', bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
     d.state.activeSession = { id: 'a', workoutId: 'p1-a', phaseId: 'p1-basis', status: 'active', startedAt: '2026-12-14T16:59:00Z', kind: 'strength', pausedMs: 0, finisherAsked: true,
       pre: { pain: 0, swelling: 0, mechanical: { locking: false, givingWay: false }, nightPain: false, swellingOver48h: false },
       exercises: [entry('mini-squat', 'knee'), entry('breathing-reset', 'cooldown')], cursor: { index: 0, set: 0, step: 'exercise' } };

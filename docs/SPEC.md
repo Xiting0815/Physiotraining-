@@ -1941,8 +1941,7 @@ to the last digit. Uses the existing voice settings (no new switch); without voi
 ## 22. „Volle Passe“, step 1: visual foundation and the training screens
 
 Reason: too many taps and too much scrolling in training, hard to read from the floor (phone at 1–1.5 m), unclear what comes next.
-Approved drafts: `docs/design/*.png` (not precached). Step 2 (Heute, Plan, Fortschritt, settings, tablet navigation) is still open: those
-screens use the new tokens but keep their old layout. Measured for session A on the phone: 53 taps before, 29 now, no scrolling.
+Approved drafts: `docs/design/*.png` (not precached). Step 2 (all other screens) is §23. Measured for session A on the phone: 53 taps before, 29 now, no scrolling.
 
 ### 22.1 Tokens, type, shapes (replaces the table in §9)
 `css/tokens.css`: dark `--bg` #121416, `--surface` #1D2023, `--text` #F1F3F4, `--muted` #A3AAB0; light #F3F5F6 / #FFFFFF / #16181A / #565C61.
@@ -1959,7 +1958,8 @@ Weiter, Satz fertig, Fertig gerudert, Zum Abschluss. Everything else is in the s
 coach, easier variant, pain, details, previous, leave out, overview.
 `<pt-timer>` stays the engine (voice, cues, haptics, wake lock) but is invisible; `js/logic/stage-sync.js` turns its `position` into cue word, number
 (repetition, or seconds of holds, prep and release), side, bar and pose. Paused = „Angehalten“, outlined number, dimmed figure.
-From 840 px in landscape and on a flat phone: figure left 55 %, the rest right. Portrait tablets keep the order with larger type.
+From 840 px in landscape and on a flat phone: figure left 55 %, the rest right. Without a next exercise the finished one stands there, dimmed.
+On a flat phone the numbered steps are behind „Mehr zur Übung“, and what comes next (Pause) or goal and technique (Rudern) stand under the figure. Portrait tablets keep the order with larger type.
 
 ### 22.3 Figure stage
 `<pt-figure stage>` fills its parent, frames the bounding box of all poses (body, feet, props) and runs ground and wall across the area.
@@ -1979,3 +1979,83 @@ The rowing finisher is asked before the next exercise is named.
 
 ### 22.6 Rowing
 One screen: goal, minutes, knee question, „Fertig gerudert“. Display values are in a sheet. No timer, as in §18.5.
+
+## 23. „Volle Passe“, step 2: all other screens (6.0.0)
+
+Reason: Heute had up to a dozen cards and three rows of start buttons, settings one long page, tablets a 640 px column. Drafts: `docs/design/heuteA.png`,
+`progA.png`. Stored data keep the schema of 5.6.1 (a device on the old version keeps syncing). New optional state keys: `nextDaySkip` (day) and
+`whatsNew` (version).
+
+### 23.1 Navigation
+Three tabs: Heute, Plan, Fortschritt (`#/verlauf`). Settings open with the gear. From 840 px the tabs are a rail on the left and pages use two real
+columns. All addresses until 5.6.1 stay valid, `#/profil` leads to the settings, manifest shortcuts are unchanged.
+
+### 23.2 Recommendation of the day (`js/logic/recommend.js`, pure, `tests/recommend.test.js`)
+`recommend(data, content, today)` returns one unit or a state, plus one sentence why. It recommends and never locks; `startable()` lists everything
+that can be started today and feeds „Etwas anderes machen“. Order: operation day / clearance / start of the relief phase → stop light (ask first) →
+relief phase → already trained today → red (relief or rest) → strength when it is due and was not done yesterday → rowing while its goal is open →
+pause. Intervals only after green and not the day after strength. Only existing goals, lights and phase gates are used, no new medical thresholds.
+The same function is run over the coming days for the plan (`js/logic/recommend.js`, suggestion only).
+**After the operation** no goals are shown. Six weeks over and clearance given, but the phase is still one from before the operation: nothing of that
+phase is offered. The app says that the next plan comes from the physiotherapist or doctor, offers the relief exercises, and the user can still choose a phase
+in the plan (`phaseChosenAfterSurgery`: a choice dated after the operation counts).
+
+### 23.3 Heute (`js/views/today.js`)
+One screen without scrolling at 412×855: date, countdown, gear, target with one arrow per unit (strength gold, rowing blue, more than the goal is
+fine), recommendation, „Los geht’s“, „Etwas anderes machen“. A running training comes first („Weiter trainieren“), then the knee question for
+yesterday (skippable for the day, then listed under „Hinweise“), then the recommendation. Everything that used to be a card is one slim line; the sheet
+behind it holds all notices and suggestions.
+
+### 23.4 Layers (`js/util/layers.js`)
+An open sheet or dialog is one step in the browser history: Android Back closes it first.
+
+### 23.5 Plan (`js/views/plan.js`)
+A line from the last units over today and the coming days (marked as suggestion) to the phases and the operation. Each unit opens to its exercises. Exit
+criteria, change of phase and the exercise switches of the relief phase are in the phases. Above it: all exercises, own workouts.
+
+### 23.6 Fortschritt (`js/views/history.js`, `js/logic/score-sheet.js`)
+Score sheet: one row per week with a cell per strength and rowing unit (tap = details), count, and the worst knee light of the week as a shape. „Volle
+Passe“ = both goals reached. The current goals are used for past weeks too, goals are not stored per week. Below: operation readiness, weekly report, load
+and next day, rowing, pain curve, records, badges, level. The word for XP on screen is „Punkte“. Equal values no longer read „zu wenige Daten“.
+
+### 23.7 Settings (`js/views/settings.js`)
+Six pages: Training und Plan, Geräte und Bänder, OP/Knie/Schulter, Stimme und Töne, Darstellung, Sync und Daten (`#/mehr/<page>`), plus safety and news.
+
+### 23.8 Exercises, own workouts, equipment
+A search field, two filters and a compact list instead of 133 cards. Detail page with the figure stage. Builder and equipment as lists with hairlines.
+
+### 23.9 News, update line, icon
+`js/views/whats-new.js` shows four sentences once to people with older units, only on Heute and never over a training. „Update verfügbar“ is a line above the
+page instead of a toast over buttons, and no longer appears on the very first visit. The icon keeps its motif (target with arrow) in the new colours.
+
+### 23.10 Where the functions of 5.6.1 are now
+| Function in 5.6.1 | Now |
+|---|---|
+| Heute: next training, start | Heute: recommendation, „Los geht’s“ |
+| Heute: A/B/C, short, rowing, relief, breathing, balance, own workouts | Heute → Etwas anderes machen |
+| Heute: resume, discard a running training | Heute: Weiter trainieren; discard with the cross in the training |
+| Heute: next-day check | Heute, first; also `#/folgetag` |
+| Heute: suggestions, seat, equipment, date, weekly report, taper, rowing hint, training on the other device | Heute: hint line → Hinweise |
+| Heute: goals of the week | target and arrows on Heute, numbers on Fortschritt |
+| Heute: streak, level, operation readiness, quote of the day | Fortschritt (quote at the end) |
+| Heute: phase according to the schedule | Plan (phases) |
+| Heute: first-run steps, clearance, start and early end of the relief phase | Heute, same steps |
+| Heute: sync dot, one-tap reconciliation | Heute, next to the gear |
+| Plan: phases, exit criteria, change of phase, dates, exercise switches | Plan, in the phases |
+| Plan: units with exercises, balance hint | Plan, today and „Alle Einheiten“ |
+| Übungen (tab) | Plan → Alle Übungen |
+| Exercise: levels, own use, history, related, shoulder and phase notes | exercise page |
+| Own workouts: create, copy, edit, duplicate, delete | Plan → Eigene Workouts |
+| Verlauf: calendar | Fortschritt: score sheet and list of all units |
+| Verlauf: units, details, note, next-day check later, delete, records, pain curve, badges | Fortschritt |
+| Auswertung: readiness, weekly report, load and knee, load per week | Fortschritt → Auswertung |
+| Mehr: all settings, backup, import, damaged copies, delete everything, safety | gear → pages of §23.7 |
+| Mehr: goals and weight, shoulder protection (`#/profil`) | gear → Training und Plan; OP, Knie und Schulter |
+| Ausrüstung incl. shopping ideas and budget | gear → Geräte und Bänder → Meine Ausrüstung |
+| Training, warnings, voice, rowing, summary | unchanged since §22 |
+
+Removed on purpose: greeting by time of day, icons as emoji, month arrows of the calendar.
+
+### 23.11 Checks
+`tests/recommend.test.js`, `tests/score-sheet.test.js`, `tests/v6-e2e.test.js` (states of Heute, navigation, every setting, layout 360/412/800/1280 and 200 %
+text, contrast, news, update from 5.6.1 with a running training and the old version reading the new data).

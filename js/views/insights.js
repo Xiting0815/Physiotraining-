@@ -83,7 +83,7 @@ export function render(root, { store, content, query }) {
           ${meter(p.score / 100)}<p class="part__sub">Anteil am Ergebnis ${p.weight} %</p></div>`)}</div>
         ${ready.tips.length ? html`<ul class="plain">${ready.tips.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
         <p class="field__hint">Eine Faustregel zum Einordnen, keine medizinische Beurteilung.</p>
-      </section>` : rest.active ? html`<p class="note__text">${rest.label}. Die OP-Bereitschaft ist ausgeblendet, jetzt zählt nur die Heilung.</p>` : ''}
+      </section>` : rest.active ? html`<p class="note__text">${rest.label}. Jetzt zählt nur die Heilung.</p>` : ''}
 
       <section class="sect" id="last">
         <h2 class="section-title">Belastung und Knie am nächsten Tag</h2>

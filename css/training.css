@@ -276,6 +276,7 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 .tr .tr-fig--done { display: none; }
 @media (min-width: 600px) and (orientation: portrait) and (min-height: 900px) {
   .tr[data-mode="rest"][data-question] .tr-fig--done { display: block; grid-column: 1 / -1; margin: 24px 0 0; background: var(--surface); }
+  .tr[data-mode="rest"][data-question] .tr-body:has(.tr-fig--done) { display: flex; }
   .tr .tr-parts { font-size: 1.25rem; }
 }
 @media (min-width: 840px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {

@@ -294,7 +294,7 @@ export function render(root, { store, content, query }) {
     `, { label: `Einheit vom ${formatDE(dayOf(s))}` });
     dlg.querySelector('[data-target]')?.appendChild(targetFace(score.results));
     dlg.querySelector('[data-delete]').addEventListener('click', async () => {
-      const ok = await confirmDialog({ title: 'Einheit löschen?', text: `${wName()} vom ${formatDE(dayOf(s), { weekday: false })} wird entfernt, die XP dieser Einheit werden abgezogen. Das lässt sich nicht rückgängig machen.`, confirm: 'Löschen', danger: true });
+      const ok = await confirmDialog({ title: 'Einheit löschen?', text: `${wName()} vom ${formatDE(dayOf(s), { weekday: false })} wird entfernt, die Punkte dieser Einheit werden abgezogen. Das lässt sich nicht rückgängig machen.`, confirm: 'Löschen', danger: true });
       if (!ok) return;
       dlg.close();
       store.update((d) => deleteSession(d, s.id));

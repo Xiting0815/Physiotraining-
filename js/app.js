@@ -392,6 +392,7 @@ function registerServiceWorker() {
   let userAccepted = false;
   let deferred = null;
   let observer = null;
+  const hadController = !!sw.controller; // false on the very first visit: the worker taking over is no update then
   const reloadOnce = () => {
     if (reloading) return;
     reloading = true;
@@ -400,7 +401,7 @@ function registerServiceWorker() {
   sw.addEventListener('controllerchange', () => {
     // Another tab/window accepted the update: this page still runs the old code against the new cache (lazy view
     // modules would come from the new version) → offer „neu laden“ (no forced reload: a form may be half filled).
-    if (!userAccepted) { showUpdateToast(sw.controller); return; }
+    if (!userAccepted) { if (hadController) showUpdateToast(sw.controller); return; }
     reloadOnce();
   });
   const inSession = () => document.body.classList.contains('is-session');
@@ -422,15 +423,13 @@ function registerServiceWorker() {
       }
       return;
     }
+    // a line above the page: it pushes the content down and never covers a button
     const toast = document.createElement('div');
     toast.className = 'toast toast--update';
     toast.setAttribute('role', 'status');
-    toast.style.cssText = 'position:fixed;left:calc(50% + var(--rail-w,0px) / 2);transform:translateX(-50%);'
-      + 'bottom:calc(var(--tabbar-h,64px) + var(--safe-bottom,env(safe-area-inset-bottom,0px)) + 12px);'
-      + 'z-index:1000;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);'
-      + 'padding:10px 10px 10px 16px;border-radius:var(--radius,6px);background:var(--text,#16181A);'
-      + 'color:var(--bg,#fff);box-shadow:var(--shadow-2,0 8px 24px rgba(0,0,0,.2))';
-    toast.innerHTML = '<span style="white-space:nowrap">Update verfügbar</span>'
+    toast.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:none;margin:0;'
+      + 'padding:8px 8px 8px 16px;border-radius:var(--radius,6px);background:var(--text,#16181A);color:var(--bg,#fff);box-shadow:none';
+    toast.innerHTML = '<span>Update verfügbar</span>'
       + '<button type="button" class="btn" data-sw-reload style="background:var(--bg,#fff);color:var(--text,#16181A)">Neu laden</button>';
     toast.querySelector('[data-sw-reload]').addEventListener('click', () => {
       userAccepted = true;
@@ -438,7 +437,7 @@ function registerServiceWorker() {
       if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
       else reloadOnce();
     });
-    document.body.appendChild(toast);
+    noticeHost().prepend(toast);
   };
   window.addEventListener('hashchange', () => setTimeout(flushDeferred, 0));
   sw.register('./sw.js').then((reg) => {

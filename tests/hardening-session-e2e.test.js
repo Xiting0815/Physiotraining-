@@ -42,6 +42,7 @@ const w0 = (id) => content.workouts.find((x) => x.id === id);
 function baseData() {
   const d = defaults();
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   d.settings.restDefault = 12;
   return d;

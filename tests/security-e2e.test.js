@@ -26,6 +26,7 @@ function poisoned() {
   d.settings.bands = d.settings.bands.map((b, i) => (i === 0 ? { ...b, label: P, color: `red;background-image:url(${LEAK})` } : b));
   d.settings.sync = { ...d.settings.sync, deviceName: P, clientId: P, lastError: P };
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   d.state.seatNotice = 'seen';
   d.state.equipmentNotice = 'seen';
@@ -58,7 +59,7 @@ function poisoned() {
 }
 
 const ROUTES = ['#/heute', '#/plan', '#/uebungen', `#/uebung/${encodeURIComponent(P)}`, '#/uebung/quad-set', '#/verlauf', '#/mehr',
-  '#/mehr?focus=sync', '#/ausruestung', '#/eigene', '#/eigene/cw-evil', `#/eigene/${encodeURIComponent(P)}`, '#/auswertung', '#/profil',
+  '#/mehr?focus=sync', '#/mehr/training', '#/mehr/geraete', '#/mehr/op', '#/mehr/stimme', '#/mehr/darstellung', '#/mehr/daten', '#/ausruestung', '#/eigene', '#/eigene/cw-evil', `#/eigene/${encodeURIComponent(P)}`, '#/auswertung', '#/profil',
   '#/folgetag', '#/session?workout=cw-evil', `#/session?workout=${encodeURIComponent(P)}`];
 
 test('poisoned data renders inertly on every screen; CSP causes no violations', { skip: !process.env.PW_E2E, timeout: 240_000 }, async () => {

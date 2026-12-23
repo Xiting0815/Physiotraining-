@@ -26,7 +26,7 @@ test('session timer: few DOM writes per second, no leaks across trainings', { sk
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     const d = defaults();
-    Object.assign(d.state, { welcomeDone: true, bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
+    Object.assign(d.state, { welcomeDone: true, whatsNew: '6.0.0', bandsConfirmed: true, seatNotice: 'seen', equipmentNotice: 'seen' });
     Object.assign(d.settings, { surgeryDate: '2027-01-19', rowWarmupDefault: false, voiceEnabled: false, sound: false });
     await page.addInitScript((x) => {
       if (!localStorage.getItem('pt.v1')) localStorage.setItem('pt.v1', JSON.stringify(x));

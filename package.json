@@ -1,7 +1,7 @@
 {
   "name": "physiotraining",
   "private": true,
-  "version": "0.1.0",
+  "version": "6.0.0",
   "description": "Offline-PWA Trainingsbegleiter (Knie-Prehab + Bogenschießen). Keine Abhängigkeiten, kein Build.",
   "type": "module",
   "scripts": {

@@ -150,7 +150,7 @@ export function render(root, { store, content, navigate }) {
       <section class="nd-result${doctor ? ' is-doctor' : ''}" ${doctor ? raw('role="alert"') : ''}>
         <span class="traffic traffic--${light} traffic--lg">${LIGHT_LABELS[light]}</span>
         <h2>${m.title}</h2><p>${m.text}</p>
-        ${out ? html`<p class="muted">+${out.xpGained} XP</p>` : ''}
+        ${out ? html`<p class="muted">+${out.xpGained} Punkte</p>` : ''}
       </section>
       <section class="card"><h3 class="card__title">Begründung</h3><ul class="ses-reasons mb-0">${reasons.map((r) => html`<li>${r}</li>`)}</ul></section>
       ${badges.length ? html`<section class="card"><h3 class="card__title">Neue Abzeichen</h3><ul class="badge-grid">${badges.map((b) => badgeTile(b, { hint: 'heute' }))}</ul></section>` : ''}

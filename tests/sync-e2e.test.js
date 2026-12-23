@@ -23,6 +23,7 @@ const CID = '1234-test.apps.googleusercontent.com';
 function seed({ sync = {}, state = {} } = {}) {
   const d = defaults();
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   Object.assign(d.settings.sync, sync);
   Object.assign(d.state, state);
@@ -115,17 +116,17 @@ test('sync UI in the browser (dark, 412×915)', { skip: !process.env.PW_E2E, tim
     {
       const { ctx, page } = await open(seed({ sync: { enabled: true, clientId: CID, deviceId: 'dev-x', deviceName: 'Handy', lastSyncAt: new Date(Date.now() - 3 * 60e3).toISOString() } }), { blockGoogle: true });
       await page.goto(URL0);
-      await page.waitForSelector('.pv-greet');
+      await page.waitForSelector('.hd-top');
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.reload();
-      await page.waitForSelector('.pv-greet');
+      await page.waitForSelector('.hd-top');
       await ctx.setOffline(true);
       await page.reload();
-      await page.waitForSelector('.pv-greet', { timeout: 10_000 });
+      await page.waitForSelector('.hd-top', { timeout: 10_000 });
       await page.waitForSelector('[data-sync-dot]', { timeout: 5_000 });
       assert.match(await page.locator('[data-sync-dot]').getAttribute('aria-label'), /Offline|Anmeldung/);
       assert.equal(await page.locator('[data-fatal]').count(), 0);
-      await page.goto(`${URL0}#/mehr`);
+      await page.goto(`${URL0}#/mehr/daten`);
       await page.waitForSelector('[data-sync-card]');
       assert.match(await page.locator('[data-sync-status]').innerText(), /Offline|Anmeldung/);
       await page.screenshot({ path: join(SHOTS, 'sync-offline-mehr.png') });
@@ -142,7 +143,10 @@ test('sync UI in the browser (dark, 412×915)', { skip: !process.env.PW_E2E, tim
       await page.goto(URL0);
       await page.waitForSelector('[data-remote-active]');
       assert.match(await page.locator('[data-remote-active]').innerText(), /Training läuft gerade auf Tablet/);
-      assert.match(await page.locator('[data-remote-active]').innerText(), /Kraft A/);
+      await page.locator('[data-remote-active]').click();
+      assert.match(await page.locator('dialog[open] [data-note="remote"]').innerText(), /Kraft A/);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog[open]'));
       await page.screenshot({ path: join(SHOTS, 'sync-heute-remote.png') });
       // token missing (cold start) → one-tap „Abgleichen“; Google blocked → handled German error, no crash
       await page.waitForSelector('[data-sync-reauth-quick]');

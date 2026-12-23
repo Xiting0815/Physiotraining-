@@ -21,7 +21,7 @@ a.card { display: block; color: inherit; text-decoration: none; }
   border: 1px solid transparent; border-radius: var(--radius);
   background: var(--surface-2); color: var(--text);
   font-weight: var(--fw-semibold); font-size: var(--fs-md); line-height: 1.2; letter-spacing: 0;
-  text-decoration: none; white-space: nowrap; user-select: none;
+  text-decoration: none; white-space: normal; text-align: center; overflow-wrap: break-word; max-width: 100%; user-select: none;
   transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease), filter var(--dur) var(--ease);
 }
 .btn:hover { text-decoration: none; filter: brightness(1.04); }
@@ -296,8 +296,8 @@ a.list-item:active, button.list-item:active { background: var(--surface-2); }
 .stepper--session .stepper__btn { width: var(--tap-session); height: var(--tap-session); }
 
 /* Segmented control (radios): <div class="segmented" role="radiogroup"><label><input type="radio" name="sw" value="0"><span>keine</span></label>…</div> */
-.segmented { display: flex; padding: 4px; gap: 4px; border-radius: var(--radius-sm); background: var(--surface-2); }
-.segmented > label { flex: 1 1 0; position: relative; }
+.segmented { display: flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.segmented > label { flex: 1 1 auto; position: relative; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .segmented span {
   display: grid; place-items: center; min-height: var(--tap); padding: 0 var(--s-2); border-radius: 4px;

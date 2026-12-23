@@ -12,32 +12,25 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
 
 ## Funktionen
 
-- **Heute** – Willkommenskarte beim ersten Start (OP-Termin, Bänder bestätigen, Sicherheitshinweis),
-  nächstes Training (A/B/C) mit großem Start-Button, OP-Countdown, Wochenziel-Ring, Serie,
-  XP-Level mit Bogenschützen-Titeln, Gedanke des Tages, Vorschläge zum Übernehmen, Folgetag-Hinweis.
-- **Training** – Vor-Check (Schmerz, Schwellung, Warnzeichen) → Aufwärmen → Knie-Block → Bogen-/Rücken-Block
-  → Cool-down → Nach-Check. Animierte Strichfigur je Übung, Timer für Halten/Zeit/Tempo und Satzpausen
-  (mit Ton, Vibration und Wake Lock), Schmerz- bzw. RPE-Skala, „Stechender Schmerz“-Knopf, Überspringen,
-  Satz anpassen (lange drücken). Unterbrechen und später fortsetzen ist jederzeit möglich.
-- **Abschluss einer Einheit** – Ampel (Grün/Gelb/Rot/Stopp, immer mit Symbol + Text), Trefferbild als Zielscheibe,
-  XP, neue Abzeichen und Bestwerte, geschätzte kcal, Empfehlungen (Steigern / Halten / Zurückgehen) zum Bestätigen.
-- **Folgetag-Check** – 30 Sekunden am Tag danach: Schmerz, Schwellung, Steifigkeit → finale Ampel.
-- **Plan** – aktuelle Phase, Ausstiegskriterien zum Abhaken, Workouts A/B/C mit aktueller Stufe je Übung,
-  alle Phasen.
-- **Übungen** – Bibliothek mit Suche und Filtern (Block, Ausrüstung, im Plan); Detail mit Animation,
-  Anleitung, Hinweisen fürs Knie, allen Stufen und manuellem Stufenwechsel.
-- **Verlauf** – Kalender mit Ampelfarben, Schmerzverlauf, Einheiten pro Woche, persönliche Rekorde,
-  Abzeichen und alle Einheiten mit Detailansicht; Link zur Auswertung.
-- **Auswertung** (`#/auswertung`, erreichbar über Heute, Verlauf und Mehr) – **OP-Bereitschaft** (Heuristik aus
-  Ausstiegskriterien, Kraftstufen, Schwellungsfreiheit und Regelmäßigkeit – keine medizinische Beurteilung),
-  **Wochenbericht** zum Durchblättern (Kraft- und Rudereinheiten, Strecke, kcal-Schätzung, Trainingslast, Knie am
-  Folgetag, Ampeln, Tipp) und **Trainingslast ↔ Knie am Folgetag** (vorsichtige Tendenz ab 8 Einheiten mit
-  Folgetag-Check, „kein Beweis für Ursache und Wirkung“, Trainingslast pro Woche als Diagramm).
-- **Mehr** – OP-Termin, Wochenziel, Auswertung, Trainingsziele (Rudern pro Woche, Körpergewicht für die
-  Kalorienschätzung), Design (Auto/Hell/Dunkel), Schriftgröße, Satzpause, Ton, Vibration,
-  Schmerzgrenzen, Reihenfolge der Bänder, Sicherung exportieren/importieren (JSON), alles löschen.
-- **Meine Ausrüstung** – abhaken, was du hast (Rudergerät, Schlingentrainer, Türanker, Bandgriffe …); der Plan passt
-  sich automatisch an. Darunter Einkaufsideen mit Budget für das, was noch fehlt.
+- **Heute** – eine Empfehlung für den Tag mit kurzer Begründung und einem Knopf. Die Woche ist eine Passe: ein Pfeil je
+  Einheit auf der Scheibe. Unter „Etwas anderes machen“ steht alles, was heute möglich ist. Am Tag nach dem Training
+  kommt zuerst die kurze Knie-Frage.
+- **Training** – Knie-Frage, dann Übung für Übung: Vorbereiten, Läuft, Pause, jeweils auf einem Bildschirm mit großer
+  Figur, Stichwort und Zahl. Nach dem letzten Satz geht es von selbst weiter (abschaltbar). Ansagen, Ton, Vibration.
+  Unterbrechen und später fortsetzen ist jederzeit möglich.
+- **Plan** – der Weg bis zur OP: letzte Einheiten, heute, Vorschlag für die nächsten Tage, Phasen mit Kriterien. Von hier
+  geht es zu allen Übungen (Suche und Filter) und zu eigenen Workouts.
+- **Fortschritt** – Schießzettel mit einer Zeile je Woche, dazu OP-Bereitschaft (Faustregel, keine medizinische
+  Beurteilung), Wochenbericht, Belastung und Knie am Folgetag, Schmerzverlauf, Bestwerte, Abzeichen und alle Einheiten.
+- **Einstellungen** (Zahnrad) – Training und Plan, Geräte und Bänder, OP/Knie/Schulter, Stimme und Töne, Darstellung, Sync und Daten.
+- **Tablet** – Navigation links, zwei Spalten.
+
+### Neu in Version 6.0 – „Volle Passe“
+
+- Neue Gestaltung für Handy auf dem Boden und Tablet, weniger Tippen, kaum Scrollen (SPEC §22 und §23, Entwürfe in `docs/design`).
+- Drei Bereiche statt fünf: Heute, Plan, Fortschritt. Android-Zurück schließt zuerst offene Fenster.
+- Nach der OP keine Wochenziele, und nach sechs Wochen wird kein Training von vor der OP mehr angeboten.
+- Alle Daten aus 5.6.1 bleiben erhalten, der Abgleich mit einem Gerät auf 5.6.1 funktioniert weiter.
 
 ### Neu in Version 2
 
@@ -52,7 +45,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
   Cool-down), sortieren, Live-Dauer „ca. N Min“, Hinweise bei Übungen außerhalb der aktuellen Phase; als Kopie eines
   Plan-Workouts starten, duplizieren, löschen.
 - **Kalorien pro Einheit** – Rudergerät-Display, Watt-Formel oder MET × Körpergewicht × Dauer. Das Körpergewicht
-  stellst du unter **Mehr → Trainingsziele** ein (ohne Angabe 80 kg) – **ausdrücklich eine Schätzung**.
+  stellst du unter **Einstellungen → Training und Plan** ein (ohne Angabe 80 kg) – **ausdrücklich eine Schätzung**.
 - **Phasen-Zeitplan bis zur OP am 19.01.2027** (verschoben vom 05.01.2027) – Plan und Heute zeigen, in welcher Phase
   du laut Zeitplan sein solltest (Phase 1 bis 04.12., Phase 2 – jetzt 4 Wochen – bis 01.01., Phase 3 mit OP-Woche ab
   12.01.). Ein bereits eingetragener OP-Termin 05.01.2027 wird beim Update einmalig auf den 19.01.2027 gesetzt. Der OP-Termin wird in der

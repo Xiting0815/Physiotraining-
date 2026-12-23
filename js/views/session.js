@@ -1420,7 +1420,7 @@ export function render(root, ctx) {
       <section class="tr-sec ses-summary">
         <div class="summary-head">
           <h1 class="tr-name is-mid summary-head__title">${headline}</h1>
-          <p class="tr-tags">${kindText ? `${kindText} · ` : ''}<span class="xp-gain">+${gained} XP</span>${improved ? html` · ${improved} ${improved === 1 ? 'neuer Rekord' : 'neue Rekorde'}` : ''}${badges.length ? html` · ${badges.length} Abzeichen` : ''}</p>
+          <p class="tr-tags">${kindText ? `${kindText} · ` : ''}<span class="xp-gain">+${gained} Punkte</span>${improved ? html` · ${improved} ${improved === 1 ? 'neuer Rekord' : 'neue Rekorde'}` : ''}${badges.length ? html` · ${badges.length} Abzeichen` : ''}</p>
           <p class="tr-lightrow"><span class="traffic traffic--${light} traffic--lg">${LIGHT_LABELS[light]}</span><span>${provisional ? 'Vorläufig, morgen kommt der kurze Folgetag-Check' : 'Endgültig'}</span></p>
         </div>
         ${cardio ? '' : html`<div class="target" data-slot="target"></div>`}

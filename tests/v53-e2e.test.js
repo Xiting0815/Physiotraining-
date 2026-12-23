@@ -48,6 +48,7 @@ function legacyUser() {
   d.settings.surgeryDate = '2027-01-05';
   d.settings.restDefault = 5;
   d.state.welcomeDone = true;
+  d.state.whatsNew = '6.0.0';
   d.state.bandsConfirmed = true;
   delete d.state.seatNotice;
   d.sessions = [{ id: 's-old', workoutId: 'p1-a', phaseId: 'p1-basis', kind: 'strength', status: 'done', startedAt: '2026-11-09T17:00:00.000Z', endedAt: '2026-11-09T17:30:00.000Z',
@@ -91,23 +92,27 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
     // ---- 1. migration + Heute: seat notice, relief quick start
     {
       const { page, ctx } = await open(legacyUser(), '#/heute');
-      await page.waitForSelector('.pv-seat-banner');
-      assert.match(await page.textContent('.pv-seat-banner'), /Sitzgelegenheit angeben – fester Stuhl oder PC-Stuhl mit Rollen\?/);
+      await page.waitForSelector('.hd-hint[data-seat-notice]');
+      await page.click('.hd-hint');
+      assert.match(await page.textContent('dialog[open] [data-note="seat"]'), /Sitzgelegenheit angeben – fester Stuhl oder PC-Stuhl mit Rollen\?/);
       const d = await stored(page);
       assert.ok(d.settings.ownedEquipment.includes('office-chair') && !d.settings.ownedEquipment.includes('chair-fixed'));
       assert.equal(d.settings.shoulderImpingement, true);
       assert.ok(d.settings._updatedAt.shoulderImpingement, 'migrated setting carries a sync stamp');
-      assert.ok(await page.locator('[data-relief-start]').isVisible());
+      assert.equal((await stored(page)).state.seatNotice, 'pending', 'opening the hints does not answer them');
       await page.screenshot({ path: join(SHOTS, 'v53-heute.png'), fullPage: true });
       await page.click('[data-seat-dismiss]');
       await page.waitForTimeout(200);
       assert.equal((await stored(page)).state.seatNotice, 'seen');
+      if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
+      await page.click('[data-act="other"]');
+      assert.ok(await page.locator('dialog[open] a[data-start="relief"]').isVisible(), 'relief one tap away');
       // plan: no unsafe chair exercise, no overhead exercise; relief card
       await page.goto(URL0 + '#/plan');
-      await page.waitForSelector('.pv-workout');
-      await page.$$eval('details.pv-workout', (els) => els.forEach((e) => { e.open = true; }));
+      await page.waitForSelector('.unit');
+      await page.$$eval('details.unit', (els) => els.forEach((e) => { e.open = true; }));
       await page.waitForTimeout(200);
-      const names = await page.$$eval('.pv-ex-row__name', (els) => els.map((e) => e.textContent.trim()));
+      const names = await page.$$eval('.ex-row__name', (els) => els.map((e) => e.textContent.trim()));
       assert.ok(names.length > 30, `plan rows: ${names.length}`);
       for (const n of names) {
         assert.ok(!UNSAFE_CHAIR.includes(n), `unsafe chair exercise in the plan: ${n}`);
@@ -116,10 +121,10 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       assert.match(await page.textContent('main, body'), /Knie-Entlastung/);
       await page.screenshot({ path: join(SHOTS, 'v53-plan.png'), fullPage: true });
       // profile: shoulder switch on
-      await page.goto(URL0 + '#/profil');
-      await page.waitForSelector('[data-shoulder-card]');
+      await page.goto(URL0 + '#/mehr/op');
+      await page.waitForSelector('input[name="shoulderImpingement"]', { state: 'attached' });
       assert.equal(await page.isChecked('input[name="shoulderImpingement"]'), true);
-      await page.locator('[data-shoulder-card]').screenshot({ path: join(SHOTS, 'v53-profil-schulter.png') });
+      await page.screenshot({ path: join(SHOTS, 'v53-profil-schulter.png') });
       await ctx.close();
     }
 

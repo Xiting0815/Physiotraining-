@@ -434,7 +434,7 @@ export function render(root, { store, content, query, params }) {
     if (e.target.closest('[data-whats-new]')) { openWhatsNew(); return; }
     if (e.target.closest('[data-safety]')) { openSheet(SAFETY, { label: 'Sicherheit und Hinweise' }); return; }
     if (e.target.closest('[data-reset]')) {
-      const first = await confirmDialog({ title: 'Alle Daten löschen?', text: 'Einheiten, Stufen, XP, Abzeichen und Einstellungen werden von diesem Gerät entfernt.', confirm: 'Weiter', danger: true });
+      const first = await confirmDialog({ title: 'Alle Daten löschen?', text: 'Einheiten, Stufen, Punkte, Abzeichen und Einstellungen werden von diesem Gerät entfernt.', confirm: 'Weiter', danger: true });
       if (!first) return;
       const second = await confirmDialog({ title: 'Wirklich endgültig?', text: 'Das kann nicht rückgängig gemacht werden. Hast du eine Sicherung exportiert?', confirm: 'Ja, alles löschen', cancel: 'Nein, behalten', danger: true });
       if (!second) return;

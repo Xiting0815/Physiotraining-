@@ -342,25 +342,6 @@ export function progressRing(o) {
 
 let flameId = 0;
 /**
- * Streak flame block markup (.streak). weeks = 0 renders a calm grey flame (no shaming copy).
- * @param {{weeks: number, label?: string}} o
- * @returns {string}
- */
-export function streakFlame(o) {
-  const id = `fl${++flameId}`;
-  const cold = !o.weeks;
-  const label = o.label ?? (cold ? 'Neuer Anlauf – diese Woche zählt.' : (o.weeks === 1 ? 'Woche in Folge' : 'Wochen in Folge'));
-  const svg = `<svg viewBox="0 0 48 56" aria-hidden="true"><defs>`
-    + `<linearGradient id="${id}o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E0531F"/><stop offset="0.55" stop-color="#F28A24"/><stop offset="1" stop-color="#F7B23B"/></linearGradient>`
-    + `<linearGradient id="${id}i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD15C"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient></defs>`
-    + `<path class="flame-outer" fill="url(#${id}o)" style="fill:url(#${id}o)" d="M24 2c2 9 12 14 14 26 2 12-6 26-14 26S8 46 9 34c1-8 6-11 7-18 4 4 5 8 5 11 3-6 4-15 3-25z"/>`
-    + `<path class="flame-inner" fill="url(#${id}i)" style="fill:url(#${id}i)" d="M24 26c1 5 7 8 7 15 0 6-3 11-7 11s-7-4-7-10c0-4 3-6 4-10 1 2 2 4 2 6 1-3 2-7 1-12z"/></svg>`;
-  return `<div class="streak${cold ? ' streak--cold' : ''}"><span class="streak__flame">${svg}</span><div>`
-    + (cold ? '' : `<div class="streak__count">${o.weeks}</div>`)
-    + `<div class="streak__label">${esc(label)}</div></div></div>`;
-}
-
-/**
  * XP bar markup (.xp). Pass the result of motivation.levelFor(xp) plus xp.
  * @param {{xp: number, level: {index: number, title: string, min: number, next: number|null, progress: number}, nextTitle?: string}} o
  * @returns {string}

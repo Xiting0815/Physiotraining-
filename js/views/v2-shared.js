@@ -81,12 +81,6 @@ export function availability(ex, state, phases) {
   return { kind: 'ok', text: '', tone: 'ok' };
 }
 
-/** Short text for availability (empty for 'ok'). */
-export function availabilityChip(info) {
-  if (!info || info.kind === 'ok') return '';
-  return html`<span class="av is-${info.tone}">${info.text}</span>`;
-}
-
 /* ------------------------------------------------------------------ */
 /* Badges                                                              */
 /* ------------------------------------------------------------------ */
