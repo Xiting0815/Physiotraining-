@@ -7,6 +7,8 @@
 //   highlight="legL,armR"    parts drawn in the highlight colour: legL legR legs armL armR arms trunk kneeL none
 //   highlight-color="accent" "primary" | "accent" | any CSS colour (default primary)
 //   aspect="1.333"           frame aspect ratio w/h (default 4:3)
+//   stage                    fill the parent: full-width ground/wall, no arrows, `follow(u)` for the session timer (§22.3);
+//                            with `ghost` the start pose stays visible behind the figure
 //   arrows="off"             hide the v5.3 motion arrows / prop labels ("on" forces them; default: shown unless
 //                            `static` or size < 120 px). Reduced motion: start/end pair, arrows on the end pose.
 //
@@ -262,6 +264,30 @@ export function poseAt(keyframes, tempo, ms, { loop = false } = {}) {
   return keyframes[0];
 }
 
+/** Pose at progress `u` 0…1 on the way from the first to the last keyframe (pure; used by the timer-synced stage). */
+export function poseAlong(keyframes, u) {
+  const steps = keyframes.length - 1;
+  if (steps < 1) return keyframes[0];
+  const x = Math.max(0, Math.min(1, u)) * steps;
+  const i = Math.min(steps - 1, Math.floor(x));
+  return x - i === 0 ? keyframes[i] : x >= steps ? keyframes[steps] : interpolatePose(keyframes[i], keyframes[i + 1], x - i);
+}
+
+/** Limbs that travel between the keyframes, seen from the trunk (pure) – the working limbs when the content names none. */
+export function movingParts(keyframes, segments = DEFAULT_SEGMENTS, min = 6) {
+  const out = new Set();
+  if (keyframes.length < 2) return out;
+  const Ps = keyframes.map((k) => computePoints(k, segments));
+  const rel = (P, pt, from) => ({ x: P[pt].x - P[from].x, y: P[pt].y - P[from].y });
+  for (const s of ['L', 'R']) {
+    for (const [part, pts, from] of [['arm' + s, ['elbow' + s, 'hand' + s], 'neck'], ['leg' + s, ['knee' + s, 'foot' + s, 'toe' + s], 'hip']]) {
+      const travel = Math.max(...pts.map((pt) => Math.max(...Ps.map((P) => dist(rel(P, pt, from), rel(Ps[0], pt, from))))));
+      if (travel >= min) out.add(part);
+    }
+  }
+  return out;
+}
+
 /** Cyclic playback: k0 → … → k[half] (con), hold, k[half] → … → k0 (ecc); one easing per phase. */
 function loopAt(keyframes, con, pause, ecc, ms) {
   const n = keyframes.length;
@@ -451,7 +477,7 @@ function bowGeom(P) {
   return { h, top, bot };
 }
 
-function propSvg(p, frame, front) {
+function propSvg(p, frame, front, stage = false) {
   switch (p.type) {
     case 'chair': {
       const s = p.facing; // backrest on the -facing side
@@ -476,6 +502,17 @@ function propSvg(p, frame, front) {
         return `<rect class="fig-wall-bg" x="${f(frame.x)}" y="${f(frame.y)}" width="${f(frame.w)}" height="${f(h)}"/>`;
       }
       const xs = p.away;
+      if (stage) { // one calm slab from the wall line to the edge of the stage
+        if (p.orient === 'h') {
+          const y0 = xs < 0 ? frame.y : p.y;
+          const y1 = xs < 0 ? p.y : frame.y + frame.h;
+          return `<rect class="fig-wall-slab" x="${f(frame.x)}" y="${f(y0)}" width="${f(frame.w)}" height="${f(Math.max(0, y1 - y0))}"/><path class="fig-wall-edge" d="M${f(frame.x)} ${f(p.y)}H${f(frame.x + frame.w)}"/>`;
+        }
+        const x0 = xs < 0 ? frame.x : p.x;
+        const x1 = xs < 0 ? p.x : frame.x + frame.w;
+        const yb = p.top ? frame.y + frame.h : FLOOR;
+        return `<rect class="fig-wall-slab" x="${f(x0)}" y="${f(frame.y)}" width="${f(Math.max(0, x1 - x0))}" height="${f(yb - frame.y)}"/><path class="fig-wall-edge" d="M${f(p.x)} ${f(yb)}V${f(frame.y)}"/>`;
+      }
       if (p.orient === 'h') {
         let hh = '';
         for (let x = frame.x + 4; x < frame.x + frame.w; x += 12) hh += `M${f(x)} ${f(p.y)}l${-6} ${f(xs * 6)}`;
@@ -1065,6 +1102,7 @@ export function buildScene(spec) {
   if (!top) bb.maxY = Math.max(bb.maxY, FLOOR + 2);
 
   // frame with fixed aspect, centred on content
+  const stage = spec.stage?.w > 0 && spec.stage?.h > 0 ? spec.stage : null;
   const aspect = spec.aspect > 0 ? spec.aspect : 4 / 3;
   const pad = 10;
   let w = bb.maxX - bb.minX + pad * 2;
@@ -1074,7 +1112,7 @@ export function buildScene(spec) {
   const cx = (bb.minX + bb.maxX) / 2;
   const contentH = bb.maxY - bb.minY;
   const extra = h - contentH;
-  const frame = { x: cx - w / 2, y: bb.minY - extra * (top ? 0.5 : 0.58), w, h };
+  const frame = stage ? stageFrame(bb, stage, top) : { x: cx - w / 2, y: bb.minY - extra * (top ? 0.5 : 0.58), w, h };
 
   // band rest length = shortest distance over keyframes
   let rest = 0;
@@ -1088,10 +1126,12 @@ export function buildScene(spec) {
 
   const groundSvg = top ? '' : `<rect class="fig-ground" x="${f(frame.x)}" y="${FLOOR}" width="${f(frame.w)}" height="${f(Math.max(0, frame.y + frame.h - FLOOR))}"/>
     <path class="fig-floor" d="M${f(frame.x)} ${FLOOR}H${f(frame.x + frame.w)}"/>`;
-  const wallSvg = props.filter((p) => p.type === 'wall').map((p) => propSvg(p, frame, front)).join('');
-  const otherSvg = props.filter((p) => !['wall', 'mat', 'bow', 'stick'].includes(p.type)).map((p) => propSvg(p, frame, front)).join('');
+  const wallSvg = props.filter((p) => p.type === 'wall').map((p) => propSvg(p, frame, front, !!stage)).join('');
+  const otherSvg = props.filter((p) => !['wall', 'mat', 'bow', 'stick'].includes(p.type)).map((p) => propSvg(p, frame, front, !!stage)).join('');
   const staticBack = `${groundSvg}${wallSvg}${hasMat ? matSvg(frame, bodyBox, top) : ''}${otherSvg}`;
-  const opts = { highlightLeftKnee: !!spec.highlightLeftKnee, highlight: spec.highlight || [], mirror };
+  const work = normalizeHighlight(spec.highlight);
+  const opts = { highlightLeftKnee: !!spec.highlightLeftKnee && !stage, highlight: work.size ? [...work] : [...movingParts(poses, segments)], mirror };
+  const plain = !opts.highlight.length; // nothing works more than the rest: draw the whole body light
   const altArrow = spec.highlightColor === 'accent' ? ' fig-motion-layer--alt' : '';
   const arrowsLayer = arrowSvg ? `<g class="fig-motion-layer${altArrow}" aria-hidden="true">${arrowSvg}</g>` : '';
   const cxm = frame.x + frame.w / 2;
@@ -1129,10 +1169,10 @@ export function buildScene(spec) {
   }
 
   return {
-    frame, props, mirror, keyframes: poses, loop,
+    frame, props, mirror, keyframes: poses, loop, plain,
     /** full frame markup (in viewBox coordinates of `frame`) for a pose; `overlay` adds arrows + labels */
     render(pose = pose0, { overlay = false } = {}) {
-      return `<g class="fig-frame"${mirrorT}>${staticBack}<g class="fig-body">${figure(pose)}</g>${overlay ? arrowsLayer : ''}</g>${overlay ? labelsLayer : ''}`;
+      return `<g class="fig-frame${plain ? ' fig-plain' : ''}"${mirrorT}>${staticBack}<g class="fig-body">${figure(pose)}</g>${overlay ? arrowsLayer : ''}</g>${overlay ? labelsLayer : ''}`;
     },
     arrowsLayer,
     labelsLayer,
@@ -1141,6 +1181,25 @@ export function buildScene(spec) {
     staticBack,
     mirrorT,
   };
+}
+
+/**
+ * Frame of a full-bleed stage of `w` × `h` px (SPEC §22.3): complete content with a margin, the ground near the lower
+ * edge (lying figures sit a little higher), capped scale so that small poses do not become giants.
+ */
+function stageFrame(bb, { w, h }, top) {
+  const cw = bb.maxX - bb.minX;
+  const ch = bb.maxY - bb.minY;
+  const small = Math.min(w, h);
+  const padX = Math.max(8, Math.min(40, w * 0.045));
+  const padT = Math.max(6, Math.min(48, small * 0.05));
+  const strip = top ? padT : Math.max(6, Math.min(64, h * 0.075));
+  const s = Math.min((w - 2 * padX) / cw, (h - padT - strip) / ch, small / (top ? 84 : 118));
+  const W = w / s;
+  const H = h / s;
+  const free = H - ch - (padT + strip) / s;
+  const y = bb.maxY + strip / s + free * (top ? 0.5 : 0.38) - H;
+  return { x: (bb.minX + bb.maxX) / 2 - W / 2, y, w: W, h: H };
 }
 
 const viewBoxOf = (fr) => `${f(fr.x)} ${f(fr.y)} ${f(fr.w)} ${f(fr.h)}`;
@@ -1164,8 +1223,15 @@ export function figureSvg(spec, { pair = false, label = 'Übungsabbildung', pose
 }
 
 export const FIGURE_CSS = `
-  pt-figure{display:block;color:var(--fig-color,var(--text,#14181F));--fig-bg:var(--fig-surface,var(--surface,#fff));contain:content}
+  pt-figure{display:block;color:var(--fig-color,#858E95);--fig-bg:var(--fig-surface,var(--surface,#fff));contain:content}
   pt-figure .fig-svg{display:block;width:100%;height:auto;overflow:visible}
+  pt-figure[stage]{height:100%;contain:strict}
+  pt-figure[stage] .fig-svg{height:100%}
+  pt-figure[stage] .fig-ground,pt-figure[stage] .fig-shadow{display:none}
+  pt-figure[stage] .fig-floor,pt-figure[stage] .fig-wall-edge{stroke:var(--muted,#5B6573);stroke-width:3;stroke-linecap:butt;vector-effect:non-scaling-stroke;fill:none}
+  pt-figure .fig-wall-slab{fill:var(--surface-2,#EEF1F4)}
+  pt-figure .fig-plain .fig-body{color:var(--fig-hl,var(--text,#16181A))}
+  pt-figure .fig-ghost{opacity:.22}
   pt-figure .fig-ground{fill:var(--surface-2,#EEF1F4);opacity:.55}
   pt-figure .fig-floor{stroke:var(--border,#E1E5EA);stroke-width:2;stroke-linecap:round;fill:none}
   pt-figure .fig-shadow{fill:currentColor;opacity:.09}
@@ -1176,8 +1242,8 @@ export const FIGURE_CSS = `
   pt-figure .fig-head{fill:currentColor;stroke:var(--fig-bg);stroke-width:2.5}
   pt-figure .fig-far{opacity:.5}
   pt-figure .fig-far.fig-hl{opacity:.8}
-  pt-figure .fig-hl{color:var(--fig-hl,var(--primary,#0E7C86))}
-  pt-figure .fig-knee-hl{fill:none;stroke:var(--fig-hl,var(--primary,#0E7C86));stroke-width:2.5;opacity:.9}
+  pt-figure .fig-hl{color:var(--fig-hl,var(--text,#16181A))}
+  pt-figure .fig-knee-hl{fill:none;stroke:var(--fig-hl,var(--text,#16181A));stroke-width:2.5;opacity:.9}
   pt-figure .fig-prop{color:var(--fig-prop,var(--muted,#5B6573))}
   pt-figure .fig-prop-line{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.75}
   pt-figure .fig-prop-solid{fill:currentColor;opacity:.75}
@@ -1185,38 +1251,38 @@ export const FIGURE_CSS = `
   pt-figure .fig-prop-soft{fill:currentColor;opacity:.16}
   pt-figure .fig-prop-ring{fill:none;stroke:currentColor;stroke-width:2.2;opacity:.6}
   pt-figure .fig-strap{fill:none;stroke:var(--fig-prop,var(--muted,#5B6573));stroke-width:1.6;stroke-linecap:round;opacity:.9}
-  pt-figure .fig-sling-strap{fill:none;stroke:var(--fig-sling,var(--accent,#E07A1F));stroke-width:2.4;stroke-linecap:round;opacity:.9}
-  pt-figure .fig-sling-handle{fill:var(--fig-sling,var(--accent,#E07A1F));stroke:var(--fig-bg);stroke-width:1.2}
+  pt-figure .fig-sling-strap{fill:none;stroke:var(--fig-sling,var(--muted,#5B6573));stroke-width:2.4;stroke-linecap:round;opacity:.9}
+  pt-figure .fig-sling-handle{fill:var(--fig-sling,var(--muted,#5B6573));stroke:var(--fig-bg);stroke-width:1.2}
   pt-figure .fig-handle{fill:var(--fig-prop,var(--muted,#5B6573));stroke:var(--fig-bg);stroke-width:1}
   pt-figure .fig-prop-wall{stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.7}
   pt-figure .fig-prop-hatch{stroke:currentColor;stroke-width:1.4;opacity:.35;fill:none}
   pt-figure .fig-wall-bg{fill:var(--surface-2,#EEF1F4);opacity:.8}
   pt-figure .fig-knot{fill:var(--fig-prop,var(--muted,#5B6573));stroke:var(--fig-bg);stroke-width:1.5}
-  pt-figure .fig-mat{fill:var(--fig-mat,var(--primary,#0E7C86));opacity:.22}
-  pt-figure .fig-towel{fill:var(--fig-towel,var(--accent,#E07A1F));opacity:.55}
+  pt-figure .fig-mat{fill:var(--fig-mat,var(--muted,#5B6573));opacity:.4}
+  pt-figure .fig-towel{fill:var(--fig-towel,var(--muted,#5B6573));opacity:.55}
   pt-figure .fig-towel-in{fill:none;stroke:var(--fig-bg);stroke-width:1.2;opacity:.8}
-  pt-figure .fig-pad{fill:var(--fig-pad,var(--primary,#0E7C86));opacity:.38}
+  pt-figure .fig-pad{fill:var(--fig-pad,var(--muted,#5B6573));opacity:.6}
   pt-figure .fig-pad-nub{fill:var(--fig-bg);opacity:.7}
   pt-figure .fig-spring{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;opacity:.8}
   pt-figure .fig-swing-grip{fill:none;stroke:currentColor;stroke-width:4.6;stroke-linecap:round;opacity:.9}
-  pt-figure .fig-cushion{fill:var(--fig-towel,var(--accent,#E07A1F));opacity:.4}
+  pt-figure .fig-cushion{fill:var(--fig-towel,var(--muted,#5B6573));opacity:.4}
   pt-figure .fig-band-out{fill:none;stroke:var(--fig-bg);stroke-width:6;stroke-linecap:round;opacity:.9}
   pt-figure .fig-band-line{fill:none;stroke:var(--band);stroke-width:3.4;stroke-linecap:round}
   pt-figure .fig-band-end{fill:var(--band)}
   pt-figure .fig-stick-rod{fill:none;stroke:var(--fig-bow,var(--muted,#5B6573));stroke-width:3;stroke-linecap:round}
-  pt-figure .fig-stick-roll{fill:var(--accent,#E07A1F);opacity:.85}
+  pt-figure .fig-stick-roll{fill:var(--muted,#5B6573);opacity:.85}
   pt-figure .fig-bow-limb{fill:none;stroke:var(--fig-bow,var(--muted,#5B6573));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
   pt-figure .fig-bow-string{fill:none;stroke:var(--fig-bow,var(--muted,#5B6573));stroke-width:1;opacity:.85}
-  pt-figure .fig-arrow{fill:none;stroke:var(--fig-arrow,var(--accent,#E07A1F));stroke-width:1.8;stroke-linecap:round}
+  pt-figure .fig-arrow{fill:none;stroke:var(--fig-arrow,var(--accent,#59636A));stroke-width:1.8;stroke-linecap:round}
   pt-figure .fig-pair-arrow{fill:none;stroke:var(--muted,#5B6573);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   pt-figure .fig-knee-skin{opacity:.22}
-  pt-figure .fig-patella{fill:var(--fig-hl,var(--primary,#0E7C86));stroke:var(--fig-bg);stroke-width:1.5}
+  pt-figure .fig-patella{fill:var(--fig-hl,var(--text,#16181A));stroke:var(--fig-bg);stroke-width:1.5}
   pt-figure .fig-motion-halo{fill:none;stroke:var(--fig-bg);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-  pt-figure .fig-motion-line{fill:none;stroke:var(--fig-arrow,var(--accent,#E07A1F));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  pt-figure .fig-motion-head{fill:var(--fig-arrow,var(--accent,#E07A1F));stroke:var(--fig-arrow,var(--accent,#E07A1F));stroke-width:.8;stroke-linejoin:round}
-  pt-figure .fig-motion-ring{fill:var(--fig-bg);stroke:var(--fig-arrow,var(--accent,#E07A1F));stroke-width:1.6}
+  pt-figure .fig-motion-line{fill:none;stroke:var(--fig-arrow,var(--accent,#59636A));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  pt-figure .fig-motion-head{fill:var(--fig-arrow,var(--accent,#59636A));stroke:var(--fig-arrow,var(--accent,#59636A));stroke-width:.8;stroke-linejoin:round}
+  pt-figure .fig-motion-ring{fill:var(--fig-bg);stroke:var(--fig-arrow,var(--accent,#59636A));stroke-width:1.6}
   pt-figure .fig-motion-layer{opacity:.9}
-  pt-figure .fig-motion-layer--alt{--fig-arrow:var(--primary,#0E7C86)}
+  pt-figure .fig-motion-layer--alt{--fig-arrow:var(--accent,#59636A)}
   pt-figure .fig-label{fill:var(--muted,#5B6573);font-family:var(--font,system-ui,sans-serif);font-weight:600;letter-spacing:.02em;paint-order:stroke;stroke:var(--fig-bg);stroke-width:2.4px;stroke-linejoin:round}
   pt-figure .fig-placeholder{color:var(--muted,#5B6573);text-align:center;padding:1rem}
 `;
@@ -1247,8 +1313,8 @@ export function applyFigureOverride(figure, ov) {
 
 /**
  * Figure spec for an exercise (pure): figure block + highlight + band/tempo of the given level.
- * Knee block: operated (left) leg in --primary, ring on the left knee when side === "left".
- * Archery block: arms in --accent. Others: no highlight.
+ * Knee block: operated (left) leg light, ring on the left knee when side === "left".
+ * Archery block: arms. Others: the limbs that move (movingParts). The rest of the body is grey (SPEC §22.3).
  */
 export function figureSpecForExercise(ex, level = 0, overrides) {
   const knee = ex.block === 'knee';
@@ -1268,12 +1334,16 @@ export function figureSpecForExercise(ex, level = 0, overrides) {
 }
 
 const parseJSON = (s, d) => { if (s == null || s === '') return d; try { return JSON.parse(s); } catch { return d; } };
-const HL_COLORS = { primary: 'var(--primary,#0E7C86)', accent: 'var(--accent,#E07A1F)', petrol: 'var(--primary,#0E7C86)', orange: 'var(--accent,#E07A1F)' };
+/** Working limbs always use the light text colour; only a custom colour overrides it. */
+const HL_COLORS = { primary: '', accent: '', petrol: '', orange: '' };
 
 export class PtFigure extends Base {
   static get observedAttributes() {
-    return ['exercise-id', 'poses', 'props', 'band', 'band-id', 'level', 'tempo', 'mirror', 'static', 'size', 'highlight', 'highlight-color', 'aspect', 'loop', 'arrows'];
+    return ['exercise-id', 'poses', 'props', 'band', 'band-id', 'level', 'tempo', 'mirror', 'static', 'size', 'highlight', 'highlight-color', 'aspect', 'loop', 'arrows', 'stage', 'ghost'];
   }
+
+  _held = null;
+  _frozen = false;
 
   connectedCallback() {
     injectStyle(this.ownerDocument);
@@ -1283,7 +1353,7 @@ export class PtFigure extends Base {
     if (globalThis.IntersectionObserver) {
       this._io = new IntersectionObserver((entries) => {
         this._visible = entries.some((e) => e.isIntersecting);
-        this._visible ? this._play() : this._stop();
+        if (!this._visible) this._stop(); else if (!this._mq?.matches) this._play();
       });
       this._io.observe(this);
     } else this._visible = true;
@@ -1294,6 +1364,8 @@ export class PtFigure extends Base {
     this._stop();
     this._io?.disconnect();
     this._mq?.removeEventListener?.('change', this._onMq);
+    this._ro?.disconnect();
+    this._ro = null;
   }
 
   attributeChangedCallback() { if (this.isConnected) this._render(); }
@@ -1338,7 +1410,7 @@ export class PtFigure extends Base {
     const size = parseFloat(this.getAttribute('size'));
     if (size > 0) { this.style.width = `${size}px`; this._sized = true; } else if (this._sized) { this.style.width = ''; this._sized = false; }
     const hc = spec.highlightColor;
-    if (hc) this.style.setProperty?.('--fig-hl', HL_COLORS[hc] || hc); else this.style.removeProperty?.('--fig-hl');
+    if (hc && HL_COLORS[hc] !== '') this.style.setProperty?.('--fig-hl', hc); else this.style.removeProperty?.('--fig-hl');
     const band = spec.band ? { ...spec.band } : null;
     const sceneSpec = {
       poses: keyframes, segments: posesFile.segments, props: spec.props, band,
@@ -1346,15 +1418,18 @@ export class PtFigure extends Base {
       highlight: spec.highlight, highlightLeftKnee: spec.highlightLeftKnee, mirror: spec.mirror, loop: !!spec.loop,
       aspect: parseFloat(this.getAttribute('aspect')),
     };
+    const stage = this.hasAttribute('stage') ? this._stageSize() : null;
+    if (stage) sceneSpec.stage = stage;
     const label = this.getAttribute('aria-label') || 'Übungsabbildung';
     const reduced = !!this._mq?.matches;
     const isStatic = this.hasAttribute('static');
     // motion arrows + labels: off for static thumbnails, small sizes and arrows="off"
     const arrowsAttr = this.getAttribute('arrows');
-    const overlay = arrowsAttr === 'on' || (!isStatic && arrowsAttr !== 'off' && arrowsAttr !== 'none' && !(size > 0 && size < 120) && this.getAttribute('size') !== 'sm');
+    const overlay = arrowsAttr === 'on' || (!isStatic && arrowsAttr !== 'off' && arrowsAttr !== 'none' && !stage && !(size > 0 && size < 120) && this.getAttribute('size') !== 'sm');
     sceneSpec.arrows = spec.arrows;
     sceneSpec.labels = spec.labels;
     sceneSpec.highlightColor = spec.highlightColor;
+    if (stage) { this._renderStage(sceneSpec, keyframes, spec, label, reduced || isStatic); return; }
     if (keyframes.length >= 2 && (reduced || isStatic)) {
       this.innerHTML = figureSvg(sceneSpec, { pair: true, label, overlay });
       return;
@@ -1362,15 +1437,66 @@ export class PtFigure extends Base {
     const scene = buildScene(sceneSpec);
     const fr = scene.frame;
     const ov = overlay ? { a: scene.arrowsLayer, l: scene.labelsLayer } : { a: '', l: '' };
-    this.innerHTML = `<svg class="fig-svg" viewBox="${viewBoxOf(fr)}" role="img" aria-label="${esc(label)}"><g class="fig-frame"${scene.mirrorT}>${scene.staticBack}<g class="fig-body">${scene.renderBody(keyframes[0])}</g>${ov.a}</g>${ov.l}</svg>`;
+    this.innerHTML = `<svg class="fig-svg" viewBox="${viewBoxOf(fr)}" role="img" aria-label="${esc(label)}"><g class="fig-frame${scene.plain ? ' fig-plain' : ''}"${scene.mirrorT}>${scene.staticBack}<g class="fig-body">${scene.renderBody(keyframes[0])}</g>${ov.a}</g>${ov.l}</svg>`;
     if (keyframes.length < 2) return;
     this._anim = { scene, keyframes, tempo: parseTempo(spec.tempo), body: this.querySelector('.fig-body'), t0: null };
     if (this._visible !== false) this._play();
   }
 
+  /** Size of the stage in px; re-renders when it changes. */
+  _stageSize() {
+    if (!this._ro && globalThis.ResizeObserver) {
+      this._ro = new ResizeObserver(() => {
+        const r = this._stageSize();
+        if (r && (Math.abs(r.w - this._stageW) > 1 || Math.abs(r.h - this._stageH) > 1)) this._render();
+      });
+      this._ro.observe(this);
+    }
+    const w = this.clientWidth;
+    const h = this.clientHeight;
+    return { w: w > 0 ? w : 400, h: h > 0 ? h : 300 };
+  }
+
+  /**
+   * Full-bleed stage (SPEC §22.3): ground and wall across the whole area, no arrows. `ghost` shows the start pose
+   * behind the figure; with reduced motion the figure rests in the end pose until the timer drives it.
+   */
+  _renderStage(sceneSpec, keyframes, spec, label, still) {
+    const scene = buildScene(sceneSpec);
+    this._stageW = sceneSpec.stage.w;
+    this._stageH = sceneSpec.stage.h;
+    const last = scene.loop ? Math.ceil(keyframes.length / 2) : keyframes.length - 1;
+    const ghost = this.hasAttribute('ghost') && last > 0 ? `<g class="fig-ghost">${scene.renderBody(keyframes[0])}</g>` : '';
+    const first = this._held !== null ? poseAlong(keyframes, this._held) : keyframes[still ? last : 0];
+    this.innerHTML = `<svg class="fig-svg" viewBox="${viewBoxOf(scene.frame)}" role="img" aria-label="${esc(label)}"><g class="fig-frame${scene.plain ? ' fig-plain' : ''}"${scene.mirrorT}>${scene.staticBack}${ghost}<g class="fig-body">${scene.renderBody(first)}</g></g></svg>`;
+    if (keyframes.length < 2) return;
+    this._anim = { scene, keyframes, tempo: parseTempo(spec.tempo), body: this.querySelector('.fig-body'), t0: null };
+    if (!still && this._visible !== false) this._play();
+  }
+
+  /**
+   * Let the session timer drive the figure: `u` 0 = start pose … 1 = end pose; null = own animation again.
+   */
+  follow(u) {
+    const v = typeof u === 'number' && Number.isFinite(u) ? Math.max(0, Math.min(1, u)) : null;
+    if (v === this._held) return;
+    this._held = v;
+    const a = this._anim;
+    if (v === null) { if (this._visible !== false && !this._mq?.matches) this._play(); return; }
+    this._stop();
+    if (a) a.body.innerHTML = a.scene.renderBody(poseAlong(a.keyframes, v));
+  }
+
+  /** Freeze the own animation (paused timer) or let it run again. */
+  freeze(on) {
+    this._frozen = !!on;
+    if (on) this._stop(); else if (this._held === null && this._visible !== false && !this._mq?.matches) this._play();
+  }
+
   _play() {
     const a = this._anim;
-    if (!a || this._raf) return;
+    if (!a || this._raf || this._frozen) return;
+    if (this._held !== null) return; // the session timer sets the pose (follow)
     const step = (now) => {
       if (a.t0 === null) a.t0 = now - (a.elapsed || 0);
       a.elapsed = now - a.t0;
