@@ -1899,3 +1899,39 @@ the board. Tests accept `pad`/`swing` as support like a step.
   old entry on any device (the moved date wins in `mergeSync`, also against a device still on the old app or with an untracked
   value), older than any later real change (which always wins and is never migrated back), identical on every device (no
   ping-pong). `store.load` writes the migrated data back once.
+
+## 21. v5.6.1 — safety and honesty fixes in the training
+
+### 21.1 Pain stop
+`logic/pain-stop.js` + `views/pain-card.js`. An entry whose light is red (`traffic-light.entryPainLight`, the same rule as the
+session light: pain > `yellowMax` or sharp pain) holds the big button until one of `painOptions` is chosen (easier variant,
+leave out, end, continue; after the operation only end / leave out; sharp pain never „easier“). The choice is stored as
+`entry.painChoice`, survives reload and resume, can be undone, and a worse value asks again.
+
+### 21.2 Honest pain costs nothing
+XP `perSet` 3 for every done set, independent of pain; the target face shows done sets as hits. Badge `greenWeek` →
+`checkedWeek` „Ehrliche Woche“ (weekly goal + next-day checks answered, whatever the colour).
+
+### 21.3 No pressure after the operation
+`schedule.restWindow` / `restPhase`: from the surgery day until the six weeks are over **and** the clearance is confirmed.
+Heute, Verlauf, Auswertung and reminders show no goals; the streak is frozen (`stats.streak(…, {pause})`).
+
+### 21.4 Texts per level
+`levels[i].text` `{short?, setup?, steps?}` (source: `tools/exercise-level-texts.mjs`) overrides the base text where band, range,
+support or leg differ. `shortFor/stepsFor/setupFor/setupHeadline` take the 0-based level. Names are level-neutral.
+`tests/level-texts.test.js` compares name, texts and dose of every exercise × level and the pad/swing figures.
+
+### 21.5 Trained side
+`logic/side.js` is the only source: `sidesFor(exercise, level)` → `[{key, label, big, say}]` in training order (right first where
+the text says so; „Einbeinig links“ levels of two-sided exercises count as left), `sideLabels` for the chips. Cue phases carry
+`sideKey`; `pt-timer` shows it as LINKS / RECHTS (`.pt-timer__side`, ≥ 44 px, 64 px on tablets), the switch phase already shows the new
+side. Voice: „Bereit machen, linkes Bein: …“, „Seite wechseln, rechts“ (Bein / Arm / Seite / „Nach rechts“ by `sidePart`). The side
+comes before the name so that a long name cannot push it into the countdown. Self-counted sets show the side in the timer card.
+
+### 21.6 Contrast
+`--set-archery` keeps the text on orange buttons ≥ 4.5:1 in light, dark and both system themes.
+
+### 21.7 The Tempo-Coach counts
+`logic/rep-count.js` `repStartSay`: movement word first (on time), then the number: „Hoch, eins“. If both do not fit into the phase at the
+chosen voice rate (`speakMs`), only the number is spoken; the banner keeps the movement word. Numbers > 20 that do not fit shrink
+to the last digit. Uses the existing voice settings (no new switch); without voice the phase tones stay as before.
