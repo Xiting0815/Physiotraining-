@@ -68,31 +68,31 @@ test('voice cues in the browser: hold + tempo exercise, gaps ≥ 5 s, no console
     await page.addInitScript(MOCK);
     await page.addInitScript((data) => { if (!localStorage.getItem('pt.v1')) localStorage.setItem('pt.v1', JSON.stringify(data)); }, seed());
     await page.goto(`http://127.0.0.1:${PORT}/#/session`);
-    await page.waitForSelector('pt-timer[data-role="work"]');
+    await page.waitForSelector('pt-timer[data-role="work"]', { state: 'attached' });
     await page.waitForTimeout(400); // "Willkommen zurück" toast etc.
 
     // ---- hold exercise: tap Start (prep 5 s → holds with 5 s relax), rest, second set auto-starts
     await page.click('[data-act="cta"]'); // v5.3: „Satz starten“
     await page.clock.runFor(1500);
-    assert.equal(await page.$eval('pt-timer[data-role="work"] .pt-timer__cue', (e) => e.textContent), 'Bereit machen');
-    await page.$eval('[data-slot="timer"]', (e) => e.scrollIntoView({ block: 'center' }));
+    assert.equal(await page.textContent('[data-cue]'), 'Bereit machen');
     await page.waitForTimeout(350); // let the color transition finish
-    await page.locator('[data-slot="timer"]').screenshot({ path: join(SHOTS, 'phase-prep-light.png') });
+    await page.screenshot({ path: join(SHOTS, 'phase-prep-light.png') });
     await page.clock.runFor(5000); // in hold 1
     assert.equal(await page.getAttribute('pt-timer[data-role="work"]', 'data-cue'), 'hold');
+    assert.equal(await page.textContent('[data-cue]'), 'Anspannen', 'the big word follows the voice');
     await page.waitForTimeout(350); // let the color transition finish
-    await page.locator('[data-slot="timer"]').screenshot({ path: join(SHOTS, 'phase-hold-light.png') });
+    await page.screenshot({ path: join(SHOTS, 'phase-hold-light.png') });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
     await page.waitForTimeout(350); // let the color transition finish
-    await page.locator('[data-slot="timer"]').screenshot({ path: join(SHOTS, 'phase-hold-dark.png') });
+    await page.screenshot({ path: join(SHOTS, 'phase-hold-dark.png') });
     await page.clock.runFor(5000); // relax
     assert.equal(await page.getAttribute('pt-timer[data-role="work"]', 'data-cue'), 'relax');
     await page.waitForTimeout(350); // let the color transition finish
-    await page.locator('[data-slot="timer"]').screenshot({ path: join(SHOTS, 'phase-relax-dark.png') });
+    await page.screenshot({ path: join(SHOTS, 'phase-relax-dark.png') });
     await page.emulateMedia({ colorScheme: 'light' });
-    for (let i = 0; i < 60; i++) await page.clock.runFor(1000);
-    await page.waitForSelector('[data-slot="done"]:not([hidden])');
+    for (let i = 0; i < 45; i++) await page.clock.runFor(1000); // before the 20 s of the change are over
+    await page.waitForSelector('.tr[data-mode="rest"] [data-slot="pain"]'); // question after the last set
 
     const hold = await page.evaluate(() => window.__utter);
     const texts = hold.map((u) => u.text);
@@ -111,14 +111,15 @@ test('voice cues in the browser: hold + tempo exercise, gaps ≥ 5 s, no console
     const restAt = at('Loslassen. Satz geschafft. Pause, 12 Sekunden');
     assert.ok(restAt - at('Anspannen', 6) >= 5000, 'last hold of set 1 lasts its 5 s');
     assert.ok(hold[i2].t - restAt >= 12000, 'rest unchanged (12 s)');
-    const sets = await page.$$eval('.set-check[aria-pressed="true"]', (b) => b.length);
-    assert.equal(sets, 2);
+    const active = () => page.evaluate(() => JSON.parse(localStorage.getItem('pt.v1')).state.activeSession);
+    assert.equal((await active()).exercises[0].sets.filter((x) => x.done).length, 2);
 
     // ---- knee pain → next exercise (tempo coach 3-0-3 × 3) – v5.4: the coach is on by default (warm-up reps too)
     await page.click('[data-slot="pain"] pt-pain-scale button >> nth=0');
-    await page.click('[data-act="cta"]'); // „Nächste Übung“
-    await page.waitForSelector('[data-act="tempo-manual"]');
     await page.clock.runFor(1000); // CTA double-tap guard
+    await page.click('[data-act="cta"]'); // „Weiter“
+    await page.waitForSelector('.tr[data-mode="prep"]');
+    await page.clock.runFor(1000);
     assert.equal((await page.textContent('[data-act="cta"]')).trim(), 'Satz starten');
     await page.evaluate(() => { window.__utter = []; });
     await page.click('[data-act="cta"]'); // „Satz starten“

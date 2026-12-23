@@ -96,24 +96,22 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
       const { page, ctx } = await open(baseData(), '#/session?workout=p1-a');
       await page.waitForSelector('pt-pain-scale');
       const pain = await page.locator('pt-pain-scale').boundingBox();
-      const cta = await page.locator('.sticky-cta').boundingBox();
-      assert.ok(pain.y + 140 < cta.y, `„Schmerz jetzt“ visible above the CTA (${pain.y} vs ${cta.y})`);
+      const cta = await page.locator('.tr-foot').boundingBox();
+      assert.ok(pain.y + pain.height <= cta.y, `„Schmerz jetzt“ visible above the CTA (${pain.y} vs ${cta.y})`);
       await page.screenshot({ path: join(SHOTS, 'hs-pre.png') });
       await page.click('pt-pain-scale button >> nth=0');
       await tapTwice(page, '[data-act="pre-go"]');
-      await page.waitForSelector('.ses-ex');
+      await page.waitForSelector('.tr[data-mode="prep"], .tr[data-mode="row"]');
       await page.waitForTimeout(300);
       let d = await stored(page);
       const a = d.state.activeSession;
       assert.equal(a.cursor.step, 'exercise');
       assert.equal(a.exercises[a.cursor.index].skipped, false, 'exercise 1 not skipped by the 2nd tap');
-      assert.ok(await page.locator('.ses-top__ex').isVisible());
+      assert.ok(await page.locator('.tr-name').isVisible());
       // v5.3: the big button never skips an unfinished exercise – a double tap on it only starts the set
       const first = a.cursor.index;
       await page.waitForTimeout(1200);
       // double tap on the small „Übung überspringen“ link: skips exercise 1 (intended), never exercise 2
-      await page.$eval('[data-act="skip"]', (e) => e.scrollIntoView({ block: 'center' }));
-      await page.waitForTimeout(300);
       await tapTwice(page, '[data-act="skip"]');
       await page.waitForTimeout(400);
       d = await stored(page);
@@ -127,24 +125,29 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
     // ---- 2. double tap on a set button: stays ticked, „Rückgängig“ toast undoes it
     {
       const { page, ctx } = await open(withActive('p1-a', { entries: [['band-pull-apart', 'archery'], ['quad-set', 'knee']] }), '#/session');
-      await page.waitForSelector('.set-check');
+      await page.waitForSelector('.tr[data-mode="prep"]');
       await page.waitForTimeout(700);
-      // v5.3: short + steps sit below the figure – the set buttons are reached by scrolling
-      await page.$eval('.set-check[data-set="0"]', (e) => e.scrollIntoView({ block: 'center' }));
-      await page.waitForTimeout(200);
-      await tapTwice(page, '.set-check[data-set="0"]', 160);
-      await page.waitForTimeout(200);
-      assert.equal(await page.getAttribute('.set-check[data-set="0"]', 'aria-pressed'), 'true');
-      await page.waitForSelector('.ses-toast-action');
-      await page.click('.ses-toast-action');
-      await page.waitForTimeout(150);
-      assert.equal(await page.getAttribute('.set-check[data-set="0"]', 'aria-pressed'), 'false');
-      // v5.4: rep exercises with a tempo start with the Tempo-Coach („Satz starten“) in every section;
-      // „Lieber selbst zählen“ → the big bottom button reads „Satz fertig“, double tap = one set
+      const done = async () => (await stored(page)).state.activeSession.exercises[0].sets.filter((x) => x?.done).length;
+      const box = 'dialog[open] [data-act="set"][data-set="0"]';
+      // §22: sets are corrected in the sheet, in place: ticking and unticking, no way to skip anything by a double tap
+      await page.click('[data-act="more"]');
+      await page.click(box);
+      assert.equal(await page.getAttribute(box, 'aria-pressed'), 'true');
+      assert.equal(await done(), 1);
+      await page.click(box);
+      assert.equal(await page.getAttribute(box, 'aria-pressed'), 'false');
+      assert.equal(await done(), 0, 'unticking takes the set back');
+      await page.click('dialog[open] [data-value="close"]');
+      await page.waitForTimeout(900);
+      // v5.4: rep exercises with a tempo start with the coach („Satz starten“) in every section;
+      // „Lieber selbst zählen“ → the big button reads „Satz fertig“, double tap = one set
       assert.match(await page.textContent('[data-act="cta"]'), /Satz starten/);
-      await page.click('[data-act="tempo-manual"]');
+      await page.click('[data-act="more"]');
+      await page.click('dialog[open] [data-value="manual"]');
       await page.waitForTimeout(800);
       assert.equal((await stored(page)).state.activeSession.exercises[0].manualTempo, true, 'manual choice stored on the entry');
+      await page.click('[data-act="cta"]');
+      await page.waitForTimeout(800);
       assert.match(await page.textContent('[data-act="cta"]'), /Satz fertig/);
       await tapTwice(page, '[data-act="cta"]', 150);
       await page.waitForTimeout(300);
@@ -163,7 +166,7 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
         lastActiveAt: new Date(now - 3 * 3600e3).toISOString(),
       });
       const { page, ctx } = await open(data, '#/session');
-      await page.waitForSelector('.ses-ex');
+      await page.waitForSelector('.tr[data-mode]');
       await page.waitForTimeout(300);
       const a = (await stored(page)).state.activeSession;
       assert.ok(Math.abs(a.pausedMs - 3 * 3600e3) < 60e3, `pausedMs ≈ 3 h (${a.pausedMs})`);
@@ -204,7 +207,7 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
       assert.ok(dur <= 10 * 60 + 5, `duration ≈ 10 min, not 13 h (${dur} s)`);
       const rowed = s.exercises.flatMap((e) => e.sets || []).reduce((x, y) => x + (y?.seconds || 0), 0);
       assert.ok(rowed <= 8 * 60 + 5, `rowing counts no dead time (${rowed} s)`);
-      assert.ok(await page.getByText('Fertig – zu Heute').isVisible());
+      assert.ok(await page.locator('[data-act="done"]').isVisible());
       await ctx.close();
     }
 
@@ -216,7 +219,7 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
       assert.match(txt, /Du hast noch „.+“ offen\./);
       await page.click('dialog.ses-dlg [data-value="discard"]');
       await page.waitForSelector('[data-act="pre-go"]');
-      assert.match(await page.textContent('.ses-top'), /B/);
+      assert.match(await page.textContent('.tr'), /B – /);
       assert.equal((await stored(page)).state.activeSession, null);
       await ctx.close();
     }
@@ -224,7 +227,7 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
       const { page, ctx } = await open(withActive('p1-a'), '#/session?workout=p1-b');
       await page.waitForSelector('dialog.ses-dlg');
       await page.click('dialog.ses-dlg [data-value="keep"]');
-      await page.waitForSelector('.ses-ex');
+      await page.waitForSelector('.tr[data-mode]');
       assert.equal((await stored(page)).state.activeSession.workoutId, 'p1-a');
       await ctx.close();
     }
@@ -247,53 +250,49 @@ test('session hardening in the browser (dark, 412×915)', { skip: !process.env.P
     // ---- 5. readability: hold / tempo / rest / breathing (screenshots) – timer card above the sticky CTA
     {
       const { page, ctx } = await open(withActive('p1-a', { entries: [['quad-set', 'knee', { plannedSets: 2 }], ['mini-squat', 'knee'], ['breathing-reset', 'cooldown']] }), '#/session');
-      await page.waitForSelector('pt-timer[data-role="work"]');
-      await page.waitForTimeout(500);
+      await page.waitForSelector('.tr[data-mode="prep"]');
+      await page.waitForTimeout(800);
+      const px = (sel) => page.locator(sel).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
       const fitCheck = async (name) => {
-        await page.waitForTimeout(900); // smooth scroll
-        const card = await page.locator('[data-slot="timer"] .pt-timer__dial').boundingBox();
-        const cue = await page.locator('[data-slot="timer"] .pt-timer__cue').boundingBox();
-        const cta = await page.locator('.sticky-cta').boundingBox();
-        const top = await page.locator('.ses-top').boundingBox();
-        assert.ok(cue.y >= top.y + top.height - 2 && card.y + card.height <= cta.y + 2, `${name}: cue + dial between header and CTA (${cue.y}/${card.y + card.height}/${cta.y})`);
+        await page.waitForTimeout(300);
+        const cue = await page.locator('.tr-cue').boundingBox();
+        const num = await page.locator('.tr-count').boundingBox();
+        const cta = await page.locator('[data-act="cta"]').boundingBox();
+        const top = await page.locator('.tr-top').boundingBox();
+        assert.ok(cue.y >= top.y + top.height - 2 && num.y + num.height <= cta.y + 2, `${name}: cue + number between header and button (${cue.y}/${num.y + num.height}/${cta.y})`);
+        assert.equal(await page.evaluate(() => scrollY), 0, `${name}: nothing scrolled`);
+        assert.ok(await px('[data-num]') >= 120, `${name}: number ≥ 120 px`);
         await page.screenshot({ path: join(SHOTS, `hs-${name}.png`) });
       };
-      assert.ok(await page.locator('.ses-top__ex').evaluate((e) => parseFloat(getComputedStyle(e).fontSize) >= 20));
-      assert.ok(await page.locator('.ses-setno').evaluate((e) => parseFloat(getComputedStyle(e).fontSize) >= 20));
-      await page.$eval('[data-slot="timer"]', (e) => e.scrollIntoView({ block: 'end' }));
-      await page.click('[data-act="cta"]');
+      assert.ok(await px('.tr-name') >= 20);
+      const cta = async (label) => { assert.match(await page.textContent('[data-act="cta"]'), label); await page.click('[data-act="cta"]'); };
+      const tick = async (i) => { await page.click('[data-act="more"]'); await page.click(`dialog[open] [data-act="set"][data-set="${i}"]`); await page.click('dialog[open] [data-value="close"]'); await page.waitForTimeout(900); };
+      await cta(/Satz starten/);
       await page.waitForTimeout(6000);
       await fitCheck('hold');
-      // finish the hold sets by ticking, check the rest card
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(300);
-      await page.click('.set-check[data-set="0"]');
-      await page.waitForSelector('.ses-rest');
-      await page.waitForTimeout(800);
+      await tick(0);
+      await tick(1);
+      await page.waitForSelector('.tr[data-mode="rest"] [data-slot="pain"]');
       await page.screenshot({ path: join(SHOTS, 'hs-rest-hold.png') });
-      await page.click('.set-check[data-set="1"]');
-      await page.waitForSelector('[data-slot="pain"]');
-      await page.click('[data-slot="pain"] pt-pain-scale button >> nth=1');
-      await page.waitForTimeout(1100);
-      await page.click('[data-act="cta"]'); // „Nächste Übung“
-      await page.waitForSelector('[data-act="tempo-manual"]'); // knee reps: Tempo-Coach is the default
-      await page.waitForSelector('[data-act="pain-same"]');
-      assert.match(await page.textContent('[data-act="pain-same"]'), /Wie eben \(1\)/);
-      await page.waitForTimeout(600);
-      await page.$eval('[data-slot="timer"]', (e) => e.scrollIntoView({ block: 'end' }));
-      await page.click('[data-act="cta"]');
+      await page.click('[data-slot="pain"] pt-pain-scale button[data-v="1"]');
+      await page.waitForTimeout(800);
+      await cta(/Weiter/);
+      await page.waitForSelector('.tr[data-mode="prep"]'); // knee reps: the coach is the default
+      await page.waitForTimeout(800);
+      await cta(/Satz starten/);
       await page.waitForTimeout(7000);
       await fitCheck('tempo');
-      await page.click('[data-act="pain-same"]');
-      const e1 = (await stored(page)).state.activeSession.exercises[1];
-      assert.equal(e1.painDuring, 1);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(1100);
-      await page.click('[data-act="skip"]'); // tempo set still running → leave it via the small skip link
-      await page.waitForSelector('.ses-top__ex');
-      await page.waitForTimeout(600);
-      await page.$eval('[data-slot="timer"]', (e) => e.scrollIntoView({ block: 'end' }));
-      await page.click('[data-act="cta"]');
+      await tick(0);
+      await page.click('[data-act="more"]');
+      await page.click('dialog[open] [data-value="pain"]');
+      await page.click('dialog[open] pt-pain-scale button[data-v="1"]');
+      await page.click('dialog[open] [data-value="close"]');
+      assert.equal((await stored(page)).state.activeSession.exercises[1].painDuring, 1);
+      await page.waitForTimeout(900);
+      await page.click('[data-act="skip"]'); // remaining sets are left out
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('pt.v1')).state.activeSession.cursor.index === 2);
+      await page.waitForTimeout(900);
+      await cta(/Satz starten/);
       await page.waitForTimeout(7000);
       await fitCheck('breathing');
       await ctx.close();

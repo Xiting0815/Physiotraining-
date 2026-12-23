@@ -123,33 +123,42 @@ export function runPainter(root, timer, { free = false } = {}) {
   const q = (s) => /** @type {HTMLElement|null} */ (root.querySelector(s));
   const el = { cue: q('[data-cue]'), num: q('[data-num]'), of: q('[data-of]'), part: q('[data-part]'), bar: q('[data-bar]'), row: q('[data-side-row]'), side: q('[data-side]'), after: q('[data-side-next]'), fig: /** @type {any} */ (q('pt-figure')) };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cls = (e, name, on) => { if (e && e.classList.contains(name) !== on) e.classList.toggle(name, on); };
   let raf = 0;
+  let last = -1e9;
+  let bar = -1;
+  let state = '';
   const paint = () => {
     const p = timer.position;
     const paused = p.state === 'paused';
-    root.toggleAttribute('data-paused', paused);
     const r = readout(p.phase ?? p.phases.at(-1), p.remainingMs);
+    const n = paused ? 0 : r.cue.length;
     put(el.cue, paused ? 'Angehalten' : r.cue);
-    el.cue?.classList.toggle('is-mid', !paused && r.cue.length > 10);
-    el.cue?.classList.toggle('is-long', !paused && r.cue.length > 13);
-    el.cue?.classList.toggle('is-xlong', !paused && r.cue.length > 22);
-    if (el.cue) el.cue.dataset.tone = paused ? 'paused' : r.tone;
+    cls(el.cue, 'is-mid', n > 10);
+    cls(el.cue, 'is-long', n > 13);
+    cls(el.cue, 'is-xlong', n > 22);
+    const tone = paused ? 'paused' : r.tone;
+    if (el.cue && el.cue.dataset.tone !== tone) el.cue.dataset.tone = tone;
+    if (state !== p.state) { state = p.state; root.toggleAttribute('data-paused', paused); el.fig?.freeze?.(paused); }
     put(el.num, r.num);
-    el.num?.classList.toggle('is-long', r.num.length > 2);
+    cls(el.num, 'is-long', r.num.length > 2);
     put(el.of, r.of);
     put(el.part, r.part);
-    if (el.bar) el.bar.style.transform = `scaleX(${setProgress(p.phases, p.elapsed).toFixed(3)})`;
+    const done = setProgress(p.phases, p.elapsed);
+    // coarse steps with a CSS transition: few writes, still smooth
+    if (el.bar && (Math.abs(done - bar) >= 0.01 || done === 1) && done !== bar) { bar = done; el.bar.style.transform = `scaleX(${done.toFixed(3)})`; }
     const side = SIDE[p.phase?.side] || '';
     if (el.row && el.row.hidden === !!side) el.row.hidden = !side;
     put(el.side, side);
     const after = sideAfter(p.phases, p.index);
     put(el.after, side && after ? `danach ${SIDE[after].toLowerCase()}` : '');
-    if (el.fig?.follow) {
-      el.fig.follow(poseAt(p.phase, p.u, { free, still }));
-      el.fig.freeze(paused);
-    }
+    el.fig?.follow?.(poseAt(p.phase, p.u, { free, still }));
   };
-  const loop = () => { paint(); raf = timer.running ? requestAnimationFrame(loop) : 0; };
+  // 25 pictures per second are enough for slow movements and keep an older tablet cool
+  const loop = (now = 0) => {
+    if (!now || now - last >= 39) { last = now; paint(); }
+    raf = timer.running ? requestAnimationFrame(loop) : 0;
+  };
   loop();
   return { paint: () => { if (raf) cancelAnimationFrame(raf); loop(); }, stop: () => { if (raf) cancelAnimationFrame(raf); raf = 0; } };
 }

@@ -40,7 +40,7 @@ test('PWA: subpath install, offline start, update flow', { skip: !process.env.PW
   const tmp = mkdtempSync(join(tmpdir(), 'pt-pwa-'));
   const site = join(tmp, SUB);
   execFileSync('mkdir', ['-p', site]);
-  for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'css', 'js', 'data', 'icons']) execFileSync('cp', ['-r', join(ROOT, f), site]);
+  for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'css', 'fonts', 'js', 'data', 'icons']) execFileSync('cp', ['-r', join(ROOT, f), site]);
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: tmp, stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
   const browser = await chromium.launch();

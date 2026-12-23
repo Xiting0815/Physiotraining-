@@ -479,12 +479,13 @@ export function render(root, ctx) {
         paint(slot, runMarkup({ ...base, done: H.doneCount(entry), sets: screen.dose.sets, manual: mode === 'manual', sides: sidesFor(ex, entry.level ?? 0) }));
         if (mode === 'run') screen.painter = runPainter(tr, workTimer(), { free });
       } else if (view === 'rest') {
-        const question = entry.painChoice ? '' : knee ? painQuestion({ value: entry.painDuring, sharp: entry.sharpPain, same: H.prevKneePain(session, idx, content) })
+        // after a decision about red pain the question comes back only after the last set (it may have got worse)
+        const question = entry.painChoice && mode === 'rest' ? '' : knee ? painQuestion({ value: entry.painDuring, sharp: entry.sharpPain, same: H.prevKneePain(session, idx, content) })
           : mode === 'change' && entry.section === 'archery' ? effortQuestion({ value: entry.rpe }) : noQuestion();
         const nxt = mode === 'rest'
           ? { label: 'Gleich', name: `Satz ${H.doneCount(entry) + 1} von ${screen.dose.sets}`, ex, level: entry.level, dose: base.dose }
           : nextView(idx);
-        paint(slot, restMarkup({ title: mode === 'rest' || clock ? 'Pause' : 'Geschafft', clock, question, next: nxt, chosen: chosenHtml(idx) }));
+        paint(slot, restMarkup({ title: mode === 'rest' || clock ? 'Pause' : 'Geschafft', clock, question, next: nxt, chosen: mode === 'rest' ? chosenHtml(idx) : '' }));
       } else {
         paint(slot, html`<div class="tr-b tr-stop"><div data-slot="painstop">${painCardHtml(session, idx, settings(), content)}</div>
           <div class="tr-links"><button type="button" class="tr-link" data-act="pain-open">Vertippt? Wert ändern ${raw(TR_ICON.chev)}</button></div></div>`);
@@ -547,7 +548,7 @@ export function render(root, ctx) {
 
     screen.onPain = (pending) => {
       if (pending) { stopRestTimer(); screen.setMode('stop'); return; }
-      if (screen.mode !== 'stop') { const c = root.querySelector('[data-slot="painstop"]'); if (c) paint(c, html`${chosenHtml(idx)}`); screen.refreshCta(); return; }
+      if (screen.mode !== 'stop') { const c = root.querySelector('[data-slot="painstop"]'); if (c && screen.mode !== 'change') paint(c, html`${chosenHtml(idx)}`); screen.refreshCta(); return; }
       screen.goOn();
     };
     /** Back from the warning: paused set → stays paused, else before the next set. */
@@ -994,7 +995,7 @@ export function render(root, ctx) {
       <div class="tr-body">${pending ? html`<div class="tr-b tr-stop"><div data-slot="painstop">${painCardHtml(session, mainIdx, settings(), content)}</div>
           <div class="tr-links"><button type="button" class="tr-link" data-act="pain-open">Vertippt? Wert ändern ${raw(TR_ICON.chev)}</button></div></div>`
         : html`<div class="tr-a">
-          <h1 class="tr-name ${planMin > 9 ? 'is-mid' : 'is-mid'}">${segName}</h1>
+          <h1 class="tr-name is-mid">${segName}</h1>
           <p class="tr-dose"><strong class="tr-blue">${planMin} Min</strong> · ${how}</p>
           ${parts.length ? html`<ul class="tr-parts">${parts.map((x) => html`<li>${x}</li>`)}</ul>` : ''}
         </div>

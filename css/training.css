@@ -329,6 +329,6 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
   .tr .tr-links { min-height: 48px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tr[data-mode="rest"] .tr-bar i { transition: transform 200ms linear; }
+  .tr[data-mode="rest"] .tr-bar i, .tr[data-mode="run"]:not([data-paused]) .tr-bar i { transition: transform 240ms linear; }
 }
 @media (forced-colors: active) { .tr-bar i, .tr-dots i.is-on { background: CanvasText; } .tr-cta { border: 2px solid ButtonText; } }

@@ -133,7 +133,7 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await page.waitForSelector('[data-act="cta"]');
       await page.clock.runFor(1200);
       assert.equal(await ctaText(page), 'Satz starten');
-      assert.ok(await page.locator('[data-shoulder-note]').isVisible(), 'shoulder hint on shoulder exercises');
+      assert.ok(/Schulter tief/.test(await page.textContent('[data-tags]')), 'shoulder hint on shoulder exercises');
       await page.screenshot({ path: join(SHOTS, 'v53-cta-start.png') });
       await cta(page).click();
       await page.clock.runFor(1500);
@@ -147,7 +147,8 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await page.clock.runFor(800);
       assert.equal(await ctaText(page), 'Anhalten');
       for (let i = 0; i < 9; i++) await page.clock.runFor(1000); // prep 5 s + hold 4 s → set done → rest 5 s
-      assert.equal(await ctaText(page), 'Pause überspringen');
+      assert.equal(await page.getAttribute('.tr', 'data-mode'), 'rest');
+      assert.equal(await ctaText(page), 'Weiter');
       await page.screenshot({ path: join(SHOTS, 'v53-cta-rest.png') });
       const before = (await stored(page)).state.activeSession.exercises[0].sets.filter((x) => x?.done).length;
       assert.equal(before, 1, 'first set ticked by the timer');
@@ -155,10 +156,11 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await page.clock.runFor(1200);
       assert.equal(await ctaText(page), 'Anhalten', 'skipping the rest starts the next set (prep)');
       for (let i = 0; i < 12; i++) await page.clock.runFor(1000);
-      assert.equal(await ctaText(page), 'Nächste Übung');
-      await page.click('[data-slot="rpe"] pt-pain-scale button >> nth=3');
+      assert.equal(await page.getAttribute('.tr', 'data-mode'), 'rest', 'question after the last set');
+      await page.click('[data-slot="rpe"] pt-pain-scale button[data-v="7"]');
+      assert.equal((await stored(page)).state.activeSession.exercises[0].rpe, 7);
       await page.clock.runFor(900);
-      // a fast double tap on „Nächste Übung“ must not skip the next exercise
+      // a fast double tap on „Weiter“ must not skip the next exercise
       const box = await cta(page).boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await page.clock.runFor(150);
@@ -171,7 +173,10 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       // starts with its prep; „Lieber selbst zählen“ mid-set → „Satz fertig“ → „Zum Abschluss“
       await page.clock.runFor(1200);
       assert.equal(await ctaText(page), 'Satz starten');
-      assert.ok(await page.locator('[data-act="tempo-manual"]').isVisible(), '„Lieber selbst zählen“ offered');
+      await page.click('[data-act="more"]');
+      assert.ok(await page.locator('dialog[open] [data-value="manual"]').isVisible(), '„Lieber selbst zählen“ offered');
+      await page.click('dialog[open] [data-value="close"]');
+      await page.clock.runFor(900);
       await page.screenshot({ path: join(SHOTS, 'v53-cta-reps.png') });
       await cta(page).click();
       await page.clock.runFor(1500);
@@ -179,24 +184,25 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       for (let i = 0; i < 5 + 3 * REP_SEC; i++) await page.clock.runFor(1000); // prep 5 s + 3 reps × tempo
       a = (await stored(page)).state.activeSession;
       assert.equal(a.exercises[1].sets.filter((x) => x?.done).length, 1, 'Tempo-Coach ticks the set');
-      assert.equal(await ctaText(page), 'Pause überspringen');
+      assert.equal(await page.getAttribute('.tr', 'data-mode'), 'rest');
+      assert.equal(await ctaText(page), 'Weiter');
       await cta(page).click();
       await page.clock.runFor(1200);
       assert.equal(await ctaText(page), 'Anhalten', 'next coached set starts after the rest');
-      await page.click('[data-act="tempo-manual"]');
+      await page.click('[data-act="more"]');
+      await page.click('dialog[open] [data-value="manual"]');
+      await page.clock.runFor(900);
+      await cta(page).click(); // before the set again, now counted by the user
       await page.clock.runFor(900);
       assert.equal(await ctaText(page), 'Satz fertig');
       await cta(page).click();
       await page.clock.runFor(900);
-      assert.equal(await ctaText(page), 'Zum Abschluss');
+      assert.equal(await page.getAttribute('.tr', 'data-mode'), 'rest');
       assert.equal((await stored(page)).state.activeSession.exercises[1].manualTempo, true);
       a = (await stored(page)).state.activeSession;
       assert.equal(a.exercises[1].sets.filter((x) => x?.done).length, 2);
-      // RPE nudge first, then to the post-check
-      await cta(page).click();
-      await page.clock.runFor(900);
-      await page.click('[data-slot="rpe"] pt-pain-scale button >> nth=3');
-      await page.clock.runFor(900);
+      // the unanswered effort question does not block (§22.5), it comes back in the final check
+
       await cta(page).click();
       await page.clock.runFor(900);
       // green knee + rowing machine → the finisher offer comes first, else the post-check
@@ -204,25 +210,22 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await ctx.close();
     }
 
-    // ---- 3. rowing warm-up: card without timer, „Gerudert ✓“ needs the knee pain, saves minutes
+    // ---- 3. rowing warm-up: one screen without timer, saves minutes; knee pain is asked on the same screen
     {
       const data = withActive([entry('row-warmup-10', 'cardio', { plannedSets: 1 }), entry('scapula-setting', 'archery')]);
       const { page, ctx } = await open(data, '#/session');
-      await page.waitForSelector('.row-card');
-      assert.match(await page.textContent('.row-card__title'), /10 Min\. locker rudern, Schlagzahl 18–22/);
-      assert.equal(await page.locator('.row-card pt-timer, .row-timer').count(), 0, 'no rowing timer');
-      assert.equal(await ctaText(page), 'Gerudert ✓');
+      await page.waitForSelector('.tr[data-mode="row"]');
+      assert.match(await page.textContent('.tr-dose'), /10 Min · Locker rudern, Schlagzahl 18–22/);
+      assert.equal(await page.locator('pt-timer').count(), 0, 'no rowing timer');
+      assert.equal(await ctaText(page), 'Fertig gerudert');
       assert.equal(await page.inputValue('[data-row="minutes"]'), '10');
       await page.screenshot({ path: join(SHOTS, 'v53-row-card.png'), fullPage: true });
       await page.click('[data-act="row-plus"]');
       await page.waitForTimeout(800);
-      await cta(page).click(); // pain missing → nudge, stays
-      await page.waitForTimeout(300);
-      assert.equal((await stored(page)).state.activeSession.cursor.index, 0);
-      await page.click('[data-slot="pain"] pt-pain-scale button >> nth=1');
+      await page.click('[data-slot="pain"] pt-pain-scale button[data-v="1"]');
       await page.waitForTimeout(800);
       await cta(page).click();
-      await page.waitForSelector('.ses-ex');
+      await page.waitForSelector('.tr[data-mode="prep"]');
       const a = (await stored(page)).state.activeSession;
       assert.equal(a.warmupRowing.durationSec, 660);
       assert.ok(a.exercises[0].sets.some((x) => x.done));
@@ -240,13 +243,13 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await page.waitForSelector('[data-relief-start] a');
       await page.click('[data-relief-start] a');
       await page.waitForSelector('[data-act="pre-go"]');
-      assert.match(await page.textContent('.ses-intro'), /Knie-Entlastung/);
+      assert.match(await page.textContent('.tr-a'), /Knie-Entlastung/);
       await page.click('pt-pain-scale button >> nth=2');
       await page.click('[data-act="pre-go"]');
       await page.waitForSelector('[data-act="cta"]');
       await page.waitForTimeout(1100);
-      assert.match(await page.textContent('.ses-top__ex'), /Kniependel/);
-      assert.ok(await page.locator('[data-chair-note]').isVisible(), 'office chair note on seated exercises');
+      assert.match(await page.textContent('.tr-name'), /Kniependel/);
+      assert.ok(/Stuhl an die Wand/.test(await page.textContent('[data-tags]')), 'office chair note on seated exercises');
       assert.equal(await ctaText(page), 'Satz starten');
       await cta(page).click();
       await page.waitForTimeout(1500);
@@ -260,11 +263,13 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       await page.waitForSelector('[data-act="pre-go"]');
       await page.click('pt-pain-scale button >> nth=0');
       await page.click('[data-act="pre-go"]');
-      await page.waitForSelector('.row-card');
-      assert.equal(await page.locator('.row-card__detail li').count(), 3, 'technique warm-up, main part, cool-down');
+      await page.waitForSelector('.tr[data-mode="row"]');
+      assert.equal(await page.locator('.tr-parts li').count(), 3, 'technique warm-up, main part, cool-down');
       await page.fill('[data-row="minutes"]', '18');
-      await page.click('.row-card details summary');
-      await page.fill('[data-row="distanceM"]', '3600');
+      await page.click('[data-act="row-display"]');
+      await page.fill('dialog[open] [data-row="distanceM"]', '3600');
+      await page.click('dialog[open] [data-act="row-apply"], dialog[open] [data-value="apply"]');
+      await page.waitForTimeout(400);
       await page.click('[data-slot="pain"] pt-pain-scale button >> nth=0');
       await page.waitForTimeout(800);
       await cta(page).click();
@@ -282,40 +287,36 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       const { page, ctx } = await open(data, '#/session', { clock: true });
       await page.waitForSelector('[data-steps]');
       await page.clock.runFor(1200);
-      const fig = await page.locator('.ses-fig').boundingBox();
+      const fig = await page.locator('.tr-fig').boundingBox();
       const howto = await page.locator('[data-howto]').boundingBox();
-      assert.ok(howto.y >= fig.y + fig.height - 1 && howto.y - (fig.y + fig.height) < 40, `howto directly below the figure (${fig.y + fig.height} → ${howto.y})`);
+      assert.ok(howto.y >= fig.y + fig.height - 1 && howto.y - (fig.y + fig.height) < 60, `howto directly below the figure (${fig.y + fig.height} → ${howto.y})`);
       assert.ok(await page.locator('[data-short]').isVisible());
       const steps = await page.$$eval('[data-steps] li', (els) => els.map((e) => ({ t: e.textContent.trim(), fs: parseFloat(getComputedStyle(e).fontSize) })));
       const wsit = exercises.find((e) => e.id === 'wall-sit');
       assert.deepEqual(steps.map((x) => x.t), (wsit.levels[0].text?.steps ?? wsit.steps));
       assert.ok(steps.every((x) => x.fs >= 18), `step font ≥ 18 px (${steps.map((x) => x.fs)})`);
       assert.ok(parseFloat(await page.$eval('[data-short]', (e) => getComputedStyle(e).fontSize)) >= 18);
-      assert.equal(await page.$eval('details[data-more]', (e) => e.open), false, 'Mehr Details collapsed');
-      assert.match(await page.textContent('[data-setup]'), /Rücken an die Wand/);
-      await page.screenshot({ path: join(SHOTS, 'v53-howto.png'), fullPage: true });
-      await page.click('details[data-more] > summary');
+      await page.screenshot({ path: join(SHOTS, 'v53-howto.png') });
+      await page.click('[data-act="howto"]');
       await page.clock.runFor(300);
-      assert.ok(await page.locator('[data-setup-list]').isVisible());
-      assert.match(await page.textContent('[data-setup-list]'), /30–40 cm \(gut zwei Fußlängen\) vor der Wand/);
-      assert.match(await page.textContent('[data-feel]'), /Du spürst/);
-      await page.screenshot({ path: join(SHOTS, 'v53-howto-details.png'), fullPage: true });
+      assert.match(await page.textContent('dialog[open] [data-setup-list]'), /30–40 cm \(gut zwei Fußlängen\) vor der Wand/);
+      assert.match(await page.textContent('dialog[open] [data-feel]'), /Du spürst/);
+      await page.screenshot({ path: join(SHOTS, 'v53-howto-details.png') });
+      await page.click('dialog[open] [data-value="close"]');
+      await page.clock.runFor(900);
       const inView = async (sel) => {
         const b = await page.locator(sel).boundingBox();
-        const c = await page.locator('.sticky-cta .ses-cta').boundingBox();
+        const c = await cta(page).boundingBox();
         return b && b.y >= 0 && b.y + b.height <= c.y + 1 ? true : `${sel}: ${b?.y}+${b?.height} vs CTA ${c.y}`;
       };
       await cta(page).click();
       await page.clock.runFor(1500);
-      await page.waitForTimeout(800); // smooth scroll to the timer card runs on real time
       assert.equal(await ctaText(page), 'Anhalten');
-      assert.equal(await page.$eval('details[data-more]', (e) => e.open), false, 'details auto-collapsed on start');
-      assert.equal(await inView('[data-slot="timer"] pt-timer'), true);
-      assert.ok(await page.locator('[data-slot="timer"] [data-setup]').isVisible(), 'setup line visible during prep');
+      for (const sel of ['.tr-cue', '.tr-count', '.tr-fig']) assert.equal(await inView(sel), true);
       await page.screenshot({ path: join(SHOTS, 'v53-howto-timer.png') });
       for (let i = 0; i < 9; i++) await page.clock.runFor(1000); // prep 5 s + hold 4 s → rest
-      assert.equal(await ctaText(page), 'Pause überspringen');
-      assert.equal(await inView('[data-slot="rest"] pt-timer'), true);
+      assert.equal(await page.getAttribute('.tr', 'data-mode'), 'rest');
+      for (const sel of ['[data-clock]', '[data-slot="pain"]', '.tr-name--next']) assert.equal(await inView(sel), true);
       // exercise detail: Ausgangsposition first, then the steps
       await page.goto(URL0 + '#/uebung/wall-sit');
       // hash navigation: the session screen also has [data-howto] [data-steps] – wait for the detail's setup list
