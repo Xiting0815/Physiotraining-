@@ -88,7 +88,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
   und sanftes Verlängern in Bauchlage (Knie nur bis ca. 60–70°). Jederzeit über Heute → Schnellstart oder den Plan,
   zählt nicht fürs Wochenziel. Ehrlich: ersetzt keine Behandlung – bei stärkerem Schmerz oder Schwellung Physio fragen.
   Jedes Krafttraining in Phase 1–3 beginnt mit einer kurzen Kniescheiben-Mobilisation.
-- **Schulter-Schutz bei Impingement** (Mehr → Trainingsziele): keine Übungen mit Armhebung über 65° (einstellbar). Wall
+- **Schulter-Schutz bei Impingement** (Einstellungen → OP, Knie und Schulter): keine Übungen mit Armhebung über 65° (einstellbar). Wall
   Slide, Y-Heben, Latzug, Band-Dislocates, Arme-über-Kopf-Dehnungen usw. werden ersetzt – z. B. durch Wand-Liegestütz mit
   Plus, Low Row, Pull-Apart tief, Low Face Pull auf Brusthöhe, Schulterblätter setzen. Jedes Krafttraining enthält
   Rotatorenmanschetten-Training (isometrisch am Türrahmen, Außenrotation mit Handtuchrolle, Seitlage, Innenrotation).
@@ -104,7 +104,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
 
 ### Neu in Version 5.2 – Handy und Tablet synchron
 
-- **Synchronisierung über Google Drive** (Mehr → Synchronisierung) – Einheiten, Stufen, XP, Abzeichen, eigene
+- **Synchronisierung über Google Drive** (Einstellungen → Sync und Daten) – Einheiten, Stufen, XP, Abzeichen, eigene
   Workouts, Ausrüstung und Einstellungen werden zwischen deinen Geräten abgeglichen. Gelöschte Einheiten
   verschwinden auch auf dem anderen Gerät. Ein Training, das gerade auf dem anderen Gerät läuft, wird auf Heute nur
   angezeigt („Training läuft gerade auf Tablet“) – nie übernommen. Details siehe unten.
@@ -128,7 +128,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
 
 ### Neu in Version 5 – Deine Ausrüstung steuert den Plan
 
-- **Meine Ausrüstung** (Mehr → Meine Ausrüstung) – oben die Schalter mit Symbol für alles, was über die
+- **Meine Ausrüstung** (Einstellungen → Geräte und Bänder) – oben die Schalter mit Symbol für alles, was über die
   Grundausstattung (TheraBänder, Loops, Matte, Stufe, Wand, Tür; ab 5.3 ist der Stuhl abhakbar) hinausgeht: Rudergerät, Schlingentrainer,
   Türanker, Bandgriffe, Gewichtsmanschetten, Balance-Pad (seit 5.5 „Balance-Kissen / Balance-Pad“), Kurzhanteln, Pedaltrainer, Release-Trainer, Kühlpack,
   Maßband. Darunter Einkaufsideen nur noch für das, was fehlt. Nach jedem Umschalten sagt die App, was sich ändert:
@@ -155,7 +155,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
 
 - **Sprachansagen** – eine deutsche Stimme führt durch jede Übung: „Bereit machen: Übungsname … Drei, Zwei, Eins –
   Anspannen“, „Loslassen“, „Seite wechseln“, „Pause, 45 Sekunden“, „Übung fertig. Nächste Übung: …“ – ohne
-  Wiederholungen laut mitzuzählen. Unter **Mehr → Sprachansagen** stellst du Tempo und Lautstärke ein und kannst mit
+  Wiederholungen laut mitzuzählen. Unter **Einstellungen → Stimme und Töne** stellst du Tempo und Lautstärke ein und kannst mit
   **„Stimme testen“** prüfen, ob dein Handy eine deutsche Stimme hat (sonst gibt es unterschiedliche Signaltöne).
 - **5 Sekunden „Bereit machen“** vor jedem Satz und **mindestens 5 Sekunden „Loslassen/Entspannen“** zwischen zwei
   Halte-Wiederholungen – Zeit, um in Position zu kommen und kurz zu lockern.
@@ -169,7 +169,7 @@ Gewicht und Gesundheitswerte bleiben in Samsung Health.
 - **Rudern als Aufwärmen** – in Phase 1–3 kann das Krafttraining mit 10 Minuten lockerem Rudern beginnen (2 Minuten
   Technik: nur Arme → Arme + Oberkörper → halber Beinweg → ganzer Schlag, dann 8 Minuten locker). Vor jedem Start
   umschaltbar („Mit 10 Min. Rudern aufwärmen“, Dauer „ca. N Min“ passt sich live an), Standard unter
-  **Mehr → Darstellung & Training**. Danach optional Zeit, Strecke und kcal vom Display eintragen.
+  **Einstellungen → Training und Plan**. Danach optional Zeit, Strecke und kcal vom Display eintragen.
 - **Ruder-Finisher bei grüner Ampel** – nach dem Kraftteil fragt die App „Noch 5–10 Min. rudern?“, aber nur, wenn
   dein Knie heute im grünen Bereich war (kein Schmerz über 2/10, keine Schwellung, kein Blockieren/Wegknicken, kein
   stechender Schmerz). Aufwärm- und Finisher-Minuten zählen für Ruder-Minuten, Strecke und Kalorien, aber nicht als
@@ -203,7 +203,7 @@ Die App einmal online öffnen (z. B. `https://<user>.github.io/Physiotraining-/`
 - **Android (Chrome):** Menü ⋮ → **„App installieren“** bzw. „Zum Startbildschirm hinzufügen“ → „Installieren“.
   Alternativ erscheint der Installationshinweis automatisch in der Adressleiste.
 
-Tipp: Regelmäßig unter **Mehr → Daten → Sicherung exportieren** ein Backup speichern – Browserdaten können
+Tipp: Regelmäßig unter **Einstellungen → Sync und Daten → Sicherung speichern** ein Backup speichern – Browserdaten können
 beim Löschen des Verlaufs oder bei wenig Speicher verloren gehen.
 
 ## Synchronisierung zwischen Geräten (Google Drive)
@@ -214,7 +214,7 @@ auf demselben Stand halten. Das ist optional – ohne Synchronisierung funktioni
 **Einrichten (einmalig, ca. 15 Minuten):** Schritt-für-Schritt-Anleitung ohne Vorkenntnisse:
 [`docs/SYNC_SETUP.md`](docs/SYNC_SETUP.md). Kurz: In der Google Cloud Console ein Projekt mit „Google Drive API“
 und einer OAuth-Client-ID (Typ „Webanwendung“, JavaScript-Quelle `https://xiting0815.github.io`) anlegen, die
-Client-ID unter **Mehr → Synchronisierung** einfügen und auf **beiden** Geräten **Verbinden** tippen.
+Client-ID unter **Einstellungen → Sync und Daten** einfügen und auf **beiden** Geräten **Verbinden** tippen.
 
 **So funktioniert es**
 

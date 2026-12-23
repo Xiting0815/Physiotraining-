@@ -17,6 +17,8 @@ const PRIORITY_INFO = {
   nice: { text: 'Schön zu haben, aber kein Muss.' },
 };
 
+/** „15–30 (Paar) / 40“ → „15–30 € (Paar) / 40 €“ */
+const withEuro = (t) => String(t).split(' / ').map((p) => (/\d/.test(p) ? p.replace(/^((?:ca\. )?\d+(?:–\d+)?)/, '$1 €') : p)).join(' / ');
 const euro = ([lo, hi]) => (lo === hi ? `${lo} €` : `${lo}–${hi} €`);
 
 /** Group items by normalised priority, in order muss → sinnvoll → nice. */
@@ -93,7 +95,7 @@ export function render(root, { content, store }) {
           ${g.items.map((it) => {
             const range = parsePriceRange(it.priceEur);
             const extra = range && String(it.priceEur).replace(/\s/g, '') !== `${range[0]}–${range[1]}` && String(it.priceEur).trim() !== String(range[0]);
-            return html`<details class="fold" data-buy="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><span class="grow"><span class="unit__name">${it.name ?? it.label ?? it.id}</span>${range ? html`<span class="row-link__sub">${extra ? `${it.priceEur} €` : euro(range)}</span>` : ''}</span></summary>
+            return html`<details class="fold" data-buy="${it.id}" ${open.has(it.id) ? 'open' : ''}><summary><span class="grow"><span class="unit__name">${it.name ?? it.label ?? it.id}</span>${range ? html`<span class="row-link__sub">${extra ? withEuro(it.priceEur) : euro(range)}</span>` : ''}</span></summary>
               ${it.why || it.description ? html`<p>${it.why ?? it.description}</p>` : ''}
               ${(it.enables || []).length ? html`<p>Damit möglich: ${it.enables.join(', ')}.</p>` : ''}
               ${it.tips ? html`<p class="muted">Kauftipp: ${it.tips}</p>` : ''}

@@ -245,8 +245,8 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
     {
       const d = legacyUser();
       const { page, ctx } = await open(d, '#/heute');
-      await page.waitForSelector('[data-relief-start] a');
-      await page.click('[data-relief-start] a');
+      await page.click('[data-act="other"]');
+      await page.click('dialog[open] a[data-start="relief"]');
       await page.waitForSelector('[data-act="pre-go"]');
       assert.match(await page.textContent('.tr-a'), /Knie-Entlastung/);
       await page.click('pt-pain-scale button >> nth=2');

@@ -1,7 +1,7 @@
 // Google-Drive sync – constants (SPEC §17). No DOM, no storage.
 //
 // DEFAULT_CLIENT_ID: optional build-time OAuth client id. Leave empty – the user enters their own client id in
-// Mehr → Synchronisierung (docs/SYNC_SETUP.md). A value here is only used when settings.sync.clientId is empty.
+// Einstellungen → Sync und Daten (docs/SYNC_SETUP.md). A value here is only used when settings.sync.clientId is empty.
 export const DEFAULT_CLIENT_ID = '';
 
 /** The only scope the app ever asks for: the hidden per-app folder in the user's own Drive. */

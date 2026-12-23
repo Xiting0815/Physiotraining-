@@ -16,7 +16,7 @@ in der Google Cloud Console geht am bequemsten am Computer (oder am Tablet im Br
   und die Datei erscheint nicht in „Meine Ablage“.
 - Es gibt keinen Server dazwischen: Die App spricht direkt mit Google. Die Anmeldung (ein Zugangs-Token, ca. 1 Stunde
   gültig) bleibt **nur auf dem Gerät** und wird nicht mit gespeichert oder exportiert.
-- Du kannst jederzeit trennen und die Datei in Google Drive löschen (Mehr → Synchronisierung → Trennen).
+- Du kannst jederzeit trennen und die Datei in Google Drive löschen (Einstellungen → Sync und Daten → Trennen).
 
 ---
 
@@ -77,7 +77,7 @@ nicht geheim, sie funktioniert nur zusammen mit deinem Google-Konto auf der oben
 
 Zuerst auf dem Gerät mit den **meisten Daten** (meist das Handy), danach auf dem zweiten:
 
-1. PhysioBogen öffnen → **Mehr** → **Synchronisierung**.
+1. PhysioBogen öffnen → Zahnrad → **Sync und Daten**.
 2. **Gerätename** prüfen (z. B. „Handy“ bzw. „Tablet“).
 3. **Client-ID** einfügen.
 4. **Verbinden** tippen → Google-Konto wählen → bei „Google hat diese App nicht überprüft“ **Weiter** →
@@ -108,6 +108,6 @@ Fertig. Beim zweiten Gerät werden die Daten beider Geräte zusammengeführt –
 | „Google-Anmeldung nicht erreichbar“ | Internetverbindung prüfen, später erneut. |
 | „Ein anderes Gerät nutzt eine neuere App-Version“ | Auf diesem Gerät die App aktualisieren („Update verfügbar – neu laden“). |
 
-Trennen: Mehr → Synchronisierung → **Trennen**. Alle Daten bleiben auf dem Gerät. Mit dem Haken „Beim Trennen auch
+Trennen: Einstellungen → Sync und Daten → **Trennen**. Alle Daten bleiben auf dem Gerät. Mit dem Haken „Beim Trennen auch
 die Daten in Google Drive löschen“ wird zusätzlich die Sync-Datei gelöscht. Den Zugriff kannst du auch unter
 <https://myaccount.google.com/permissions> entfernen.

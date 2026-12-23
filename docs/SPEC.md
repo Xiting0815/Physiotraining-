@@ -2042,11 +2042,11 @@ page instead of a toast over buttons, and no longer appears on the very first vi
 | Heute: first-run steps, clearance, start and early end of the relief phase | Heute, same steps |
 | Heute: sync dot, one-tap reconciliation | Heute, next to the gear |
 | Plan: phases, exit criteria, change of phase, dates, exercise switches | Plan, in the phases |
-| Plan: units with exercises, balance hint | Plan, today and „Alle Einheiten“ |
+| Plan: units with exercises, balance hint | Plan, lists Kraft, Rudern, Leicht und locker below the line |
 | Übungen (tab) | Plan → Alle Übungen |
 | Exercise: levels, own use, history, related, shoulder and phase notes | exercise page |
 | Own workouts: create, copy, edit, duplicate, delete | Plan → Eigene Workouts |
-| Verlauf: calendar | Fortschritt: score sheet and list of all units |
+| Verlauf: calendar with month arrows | Fortschritt → Alle Einheiten; the score sheet above shows the weeks |
 | Verlauf: units, details, note, next-day check later, delete, records, pain curve, badges | Fortschritt |
 | Auswertung: readiness, weekly report, load and knee, load per week | Fortschritt → Auswertung |
 | Mehr: all settings, backup, import, damaged copies, delete everything, safety | gear → pages of §23.7 |
@@ -2054,7 +2054,7 @@ page instead of a toast over buttons, and no longer appears on the very first vi
 | Ausrüstung incl. shopping ideas and budget | gear → Geräte und Bänder → Meine Ausrüstung |
 | Training, warnings, voice, rowing, summary | unchanged since §22 |
 
-Removed on purpose: greeting by time of day, icons as emoji, month arrows of the calendar.
+Removed on purpose: greeting by time of day, emoji as icons, the ring and flame graphics, goal stars in charts. Goals show as arrows.
 
 ### 23.11 Checks
 `tests/recommend.test.js`, `tests/score-sheet.test.js`, `tests/v6-e2e.test.js` (states of Heute, navigation, every setting, layout 360/412/800/1280 and 200 %
