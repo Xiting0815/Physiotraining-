@@ -1057,7 +1057,9 @@ const CSS = `
 .ses-top__title strong{font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .ses-top__title .ses-top__eyebrow{font-size:15px;font-weight:var(--fw-semibold);color:var(--muted);letter-spacing:0;text-transform:none}
 .ses-top__title strong.ses-top__ex{font-size:clamp(20px,5.6vw,24px);font-weight:var(--fw-black,700);line-height:1.15;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-variant-numeric:normal;hyphens:auto;-webkit-hyphens:auto}
-.ses-top__side{display:inline-block;vertical-align:.12em;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:16px;font-weight:var(--fw-bold);background:var(--primary-soft);color:var(--primary-ink);white-space:nowrap}
+.ses-top__row{display:flex;align-items:center;gap:6px;min-width:0;margin-bottom:2px}
+.ses-top__row .ses-top__eyebrow{min-width:0}
+.ses-top__side{flex:none;padding:1px 10px;border-radius:999px;font-size:16px;font-weight:var(--fw-bold);background:var(--primary-soft);color:var(--primary-ink);white-space:nowrap}
 .ses-top__side--left{background:var(--accent-soft);color:var(--accent-ink)}
 .ses-top .btn--icon{width:var(--tap);height:var(--tap);border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1)}
 .ses-top .btn--icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -1096,6 +1098,10 @@ body.is-session .block-header{font-size:15px}
 .ses-edit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ses-sets{position:relative}
 .ses-sets .set-check{width:72px;height:72px;font-size:var(--fs-xl);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ses-sides{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px var(--s-2);margin:0}
+.ses-sides__one{display:inline-flex;align-items:center;gap:var(--s-2)}
+.ses-sides .pt-timer__side{margin:0}
+.ses-sides small{font-size:20px;font-weight:var(--fw-bold)}
 .ses-hint{text-align:center;font-size:16px;color:var(--muted);margin:var(--s-3) 0 0}
 .ses-timer .ses-hint{font-size:16px}
 .ses-setno{text-align:center;font-size:24px;font-weight:var(--fw-black,700);color:var(--text);margin:0 0 var(--s-3);font-variant-numeric:tabular-nums}

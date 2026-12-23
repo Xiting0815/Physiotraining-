@@ -177,6 +177,8 @@ const sayLabel = (say) => {
   const t = String(say || '').replace(/\s*[–-]\s*\d+\s*$/, '').trim();
   return t && t.length <= 16 && !/[.:,!?]/.test(t) ? t : null;
 };
+/** Trained side of a plan phase (SPEC §21.5): big line above the cue banner; the switch phase already shows the new side. */
+const SIDE_BIG = { left: 'LINKS', right: 'RECHTS' };
 /** Internal kind → cue name (attribute mode, so the banner works without a plan too). */
 const KIND_CUE = { prep: 'prep', hold: 'hold', work: 'work', pause: 'relax', setrest: 'rest', rest: 'rest', ecc: 'rep-down', iso: 'rep-hold', con: 'rep-up', inhale: 'inhale', bhold: 'breath-hold', exhale: 'exhale' };
 export const cueOfKind = (kind) => KIND_CUE[kind] || 'rest';
@@ -222,6 +224,7 @@ export function phasesFromPlan(plan) {
       setKey,
       repKey,
       repIndex: st.repIndex ?? null,
+      side: st.sideKey ?? null,
       endsRep: false,
     });
   });
@@ -267,6 +270,10 @@ const CSS = `
 :where(pt-timer) :where(.pt-timer__secondary .btn){min-height:var(--tap,48px);background:transparent;color:var(--muted,#5B6573)}
 pt-timer[data-adjust="off"] .pt-timer__adj{display:none}
 pt-timer[data-minimal="on"] .pt-timer__adj,pt-timer[data-minimal="on"] .pt-timer__reset{display:none}
+.pt-timer__side{display:block;width:fit-content;margin:0 auto var(--s-2,8px);padding:0 .4em;border-radius:var(--radius-sm,12px);font-size:max(44px,12vw);max-width:100%;font-weight:900;line-height:1.15;letter-spacing:.02em;white-space:nowrap;background:var(--primary-soft,#D9EEF0);color:var(--text,#14181F)}
+.pt-timer__side[data-side="left"]{background:var(--accent-soft,#FBE9DA)}
+.pt-timer__side[hidden]{display:none}
+@media (min-width:600px){.pt-timer__side{font-size:64px}}
 :where(pt-timer) :where(.pt-timer__cue){display:block;margin:0 0 var(--s-4,16px);padding:.18em .4em;border-radius:var(--radius,16px);font-size:var(--pt-cue-size,clamp(44px,14vw,80px));font-weight:900;line-height:1.08;letter-spacing:-.01em;background:var(--surface-2,#EEF1F4);color:var(--text,#14181F);transition:background-color .2s ease-out,color .2s ease-out;overflow-wrap:anywhere;hyphens:auto}
 pt-timer{--pt-cue-work:var(--block-knee,var(--primary,#0E7C86));--pt-cue-on:var(--on-primary,#fff)}
 pt-timer[block="archery"]{--pt-cue-work:var(--block-archery,var(--accent,#E07A1F));--pt-cue-on:var(--on-accent,#fff)}
@@ -408,7 +415,7 @@ export class PtTimer extends Base {
     if (this._plan) {
       const loc = locate(this._phases, this._elapsed());
       if (fresh) this._phaseCue(this._phases[0]);
-      else if (loc.phase) this._say(`Weiter. ${loc.phase.label}`, { priority: 'high', interrupt: true });
+      else if (loc.phase) this._say(`Weiter${SIDE_BIG[loc.phase.side] ? `, ${SIDE_BIG[loc.phase.side].toLowerCase()}` : ''}. ${loc.phase.label}`, { priority: 'high', interrupt: true });
       this._announce(fresh ? this._describe(this._phases[0], true) : 'Weiter');
     } else if (fresh) {
       const first = this._phases[0];
@@ -687,6 +694,7 @@ export class PtTimer extends Base {
   _renderShell() {
     if (this._display) return;
     this.innerHTML = `
+      <div class="pt-timer__side" aria-hidden="true" hidden></div>
       <div class="pt-timer__cue" aria-hidden="true"></div>
       <div class="pt-timer__dial">
         <svg class="pt-timer__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
@@ -716,6 +724,7 @@ export class PtTimer extends Base {
     this._btn = this.querySelector('.pt-timer__toggle');
     this._live = this.querySelector('.pt-timer__live');
     this._cueEl = this.querySelector('.pt-timer__cue');
+    this._sideEl = this.querySelector('.pt-timer__side');
   }
 
   _paint(loc = locate(this._phases, this._elapsed())) {
@@ -744,6 +753,12 @@ export class PtTimer extends Base {
     setText(this._phaseEl, this._done ? 'Fertig' : phase ? phase.label : '');
     const cue = this._done ? 'done' : phase ? (phase.cue || cueOfKind(phase.kind)) : 'rest';
     setData('cue', cue);
+    if (this._sideEl) {
+      const big = (!this._done && SIDE_BIG[phase?.side]) || '';
+      setText(this._sideEl, big);
+      setAttr(this._sideEl, 'data-side', big ? phase.side : '');
+      if (this._sideEl.hidden !== !big) this._sideEl.hidden = !big;
+    }
     if (this._cueEl) {
       const first = phases[0];
       const text = this._done ? (phases.at(-1)?.kind === 'rest' ? 'Weiter geht’s' : 'Geschafft')

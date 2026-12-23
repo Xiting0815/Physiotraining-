@@ -63,7 +63,10 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pt
 
 /** Worst contrast of an element's text against its background colour / gradient stops. */
 const contrastOf = (page, sel) => page.$eval(sel, (el) => {
-  const nums = (c) => c.match(/[\d.]+/g).map(Number);
+  const parse = (c) => c.match(/[\d.]+/g).map(Number);
+  // translucent colours are blended over the nearest opaque ancestor
+  const solid = (e) => { for (let n = e.parentElement; n; n = n.parentElement) { const v = parse(getComputedStyle(n).backgroundColor); if ((v[3] ?? 1) === 1) return v; } return [255, 255, 255]; };
+  const nums = (c) => { const v = parse(c); const a = v[3] ?? 1; if (a === 1) return v; const b = solid(el); return [0, 1, 2].map((k) => v[k] * a + b[k] * (1 - a)); };
   const lum = ([r, g, b]) => { const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const cs = getComputedStyle(el);
   const stops = cs.backgroundImage.match(/rgba?\([^)]+\)/g) || [cs.backgroundColor];
@@ -247,4 +250,55 @@ test('after the operation: no goals, no "Neuer Anlauf", streak frozen on Heute, 
     assert.deepEqual(page.errors, [], tag);
     await ctx.close();
   }
+});
+
+test('trained side: LINKS / RECHTS ≥ 44 px in the running set, spoken, never cut off; reps are counted', E2E, async () => {
+  const visibleBox = (page, sel) => page.$eval(sel, (el) => {
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent, px: parseFloat(getComputedStyle(el).fontSize), cut: el.scrollWidth > el.clientWidth + 1 || r.left < 0 || r.right > innerWidth, top: r.top, bottom: r.bottom };
+  });
+  const side = 'pt-timer[data-role="work"] .pt-timer__side';
+  for (const [scheme, width] of [['light', 412], ['dark', 412], ['light', 344]]) {
+    const { page, ctx } = await open(active([entry('straight-leg-raise', 'knee', { plannedSets: 1, override: { reps: 2 } }), entry('quad-set', 'knee', { plannedSets: 1 })]), '#/session', { scheme, width });
+    const shot = (n) => page.screenshot({ path: join(SHOTS, `v561-side-${n}-${scheme}-${width}.png`) });
+    await page.waitForSelector('[data-top-side]');
+    for (const sel of ['[data-top-side]', '[data-top-ex]']) assert.equal((await visibleBox(page, sel)).cut, false, sel);
+    await page.waitForTimeout(700);
+    await page.click('[data-act="cta"]');
+    await page.waitForTimeout(1200);
+    let b = await visibleBox(page, side);
+    assert.equal(b.text, 'LINKS');
+    assert.ok(b.px >= 44 && !b.cut, JSON.stringify(b));
+    assert.ok(b.top > 0 && b.bottom < 760, `in view: ${JSON.stringify(b)}`);
+    assert.ok(await contrastOf(page, side) >= 4.5);
+    await shot('prep');
+    await page.waitForFunction((s) => document.querySelector(s).textContent === 'RECHTS', side, { timeout: 40_000 });
+    b = await visibleBox(page, side);
+    assert.ok(b.px >= 44 && !b.cut, JSON.stringify(b));
+    assert.ok(await contrastOf(page, side) >= 4.5);
+    await shot('switch');
+    await page.waitForFunction(() => document.querySelector('pt-timer[data-role="work"]').dataset.cue === 'rep-up', null, { timeout: 20_000 });
+    await shot('right');
+    const said = await page.evaluate(() => window.__utter.map((u) => u.text));
+    assert.ok(said.includes('Bereit machen, linkes Bein: Gestrecktes Beinheben'), said.join(' | '));
+    assert.ok(said.includes('Seite wechseln, rechts'), said.join(' | '));
+    assert.deepEqual(said.filter((t) => /Bein heben/.test(t)).slice(0, 2), ['Bein heben, eins', 'Bein heben, zwei']);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  }
+  // one-sided exercise and self-counted sets show the side too
+  const { page, ctx } = await open(active([entry('quad-set', 'knee', { plannedSets: 1 }), entry('er-towel', 'archery', { plannedSets: 2 })]), '#/session');
+  await page.waitForSelector(side);
+  assert.equal((await visibleBox(page, side)).text, 'LINKS');
+  assert.equal(await page.textContent('[data-top-side]'), 'Links');
+  await ctx.close();
+  const second = await open((() => { const d = active([entry('er-towel', 'archery', { plannedSets: 2 })]); return d; })(), '#/session');
+  await second.page.waitForSelector('[data-act="tempo-manual"]');
+  await second.page.waitForTimeout(700);
+  await second.page.click('[data-act="tempo-manual"]');
+  await second.page.waitForSelector('[data-sides]');
+  assert.deepEqual(await second.page.$$eval('[data-sides] .pt-timer__side', (els) => els.map((e) => [e.textContent, parseFloat(getComputedStyle(e).fontSize) >= 44])), [['RECHTS', true], ['LINKS', true]]);
+  await second.page.$eval('[data-sides]', (e) => e.scrollIntoView({ block: 'center' }));
+  await second.page.screenshot({ path: join(SHOTS, 'v561-side-manual.png') });
+  await second.ctx.close();
 });

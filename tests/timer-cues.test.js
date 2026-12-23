@@ -128,7 +128,7 @@ test('hold set: spoken sequence and timing gaps (prep ≥ 5 s, relax ≥ 5 s)', 
   t.advance(31_000);
   assert.equal(t.done, true);
   assert.deepEqual(t.said(), [
-    'Bereit machen. Satz 2 von 2', 'Drei', 'Zwei', 'Eins',
+    'Bereit machen, linkes Bein. Satz 2 von 2', 'Drei', 'Zwei', 'Eins',
     'Anspannen', 'Loslassen', 'Anspannen', 'Loslassen', 'Anspannen',
   ]);
   const times = t.spoken.map((x) => x.t);
@@ -163,15 +163,15 @@ test('long holds announce "Noch 5 Sekunden"; ticks only without voice', () => {
   assert.equal(q.tones.filter((x) => x.kind === 'tick').length, 9, '3 ticks before the end of each hold and of the relax');
 });
 
-test('tempo coach: prep first, then short movement words in the tempo, reps not counted', () => {
+test('tempo coach: prep first, then the rep number and short movement words in the tempo', () => {
   const t = new CueTimer({ mode: 'set', reps: 3, tempo: '2-1-1' });
   t.plan = timerCuePlan(cuePlanFor({ level: 0 }, TEMPO_EX, SETTINGS), 0);
   t.start();
   t.advance(17_100);
   assert.equal(t.done, true);
-  assert.deepEqual(t.said().slice(0, 7), ['Bereit machen: Kniebeuge', 'Drei', 'Zwei', 'Eins', 'Hoch', 'Halten', 'Runter']);
+  assert.deepEqual(t.said().slice(0, 7), ['Bereit machen: Kniebeuge', 'Drei', 'Zwei', 'Eins', 'Eins', 'Halten', 'Runter']); // v5.6.1: 1 s „Hoch“ is too short for word + number
   assert.equal(t.spoken[4].t, 5, 'first movement after 5 s prep');
-  assert.ok(!t.said().slice(4).some((x) => /\d|Eins|Zwei|Drei/.test(x)), 'no counting');
+  assert.deepEqual(t.said().slice(4).filter((x) => /^(Eins|Zwei|Drei)$/.test(x)), ['Eins', 'Zwei', 'Drei'], 'counted once per rep');
   assert.deepEqual(t.of('rep').map((e) => e.rep), [1, 2, 3]);
 });
 
@@ -206,7 +206,7 @@ test('pause / resume and background catch-up with a plan', () => {
   t.pause();
   t.clock += 60_000;
   t.start();
-  assert.equal(t.said().at(-1), 'Weiter. Anspannen');
+  assert.equal(t.said().at(-1), 'Weiter, links. Anspannen');
   // a big jump (screen locked) catches up quietly: no burst of stale cues
   const n = t.spoken.length;
   t.clock += 60_000;

@@ -24,6 +24,7 @@ import { cueWordsFor } from '../logic/cues.js';
 import { painPending, applyPainChoice, undoPainChoice } from '../logic/pain-stop.js';
 import { entryPainLight } from '../logic/traffic-light.js';
 import { painCardHtml } from './pain-card.js';
+import { sidesFor, sideLabels } from '../logic/side.js';
 import * as H from './session-helpers.js';
 
 export const title = 'Training';
@@ -127,7 +128,7 @@ export function render(root, ctx) {
   const topBar = (eyebrow, strong, { menu = true, xp = true, ex = null } = {}) => html`
     <header class="ses-top">
       ${menu ? html`<button type="button" class="btn btn--icon" data-act="menu" aria-label="Pausieren oder abbrechen">${raw(ICON.close)}</button>` : ''}
-      ${ex ? html`<div class="ses-top__title"><span class="eyebrow truncate ses-top__eyebrow">${eyebrow}</span><strong class="ses-top__ex" data-top-ex>${ex.name}${ex.side ? html` <span class="ses-top__side ${ex.side === 'Links' ? 'ses-top__side--left' : ''}">${ex.side}</span>` : ''}</strong></div>`
+      ${ex ? html`<div class="ses-top__title"><span class="ses-top__row">${ex.side ? html`<span class="ses-top__side ${ex.side === 'Links' ? 'ses-top__side--left' : ''}" data-top-side>${ex.side}</span>` : ''}<span class="eyebrow truncate ses-top__eyebrow">${eyebrow}</span></span><strong class="ses-top__ex" data-top-ex>${ex.name}</strong></div>`
         : html`<div class="ses-top__title"><span class="eyebrow truncate">${eyebrow}</span><strong>${strong}</strong></div>`}
       ${xp ? html`<span class="chip chip--gold ses-xp" title="XP in dieser Einheit">⚡ <span class="num" data-xp>${H.liveXp(session)}</span> XP</span>` : ''}
     </header>`;
@@ -438,7 +439,7 @@ export function render(root, ctx) {
   /** v5.4 (SPEC §19.1): every rep exercise with a tempo runs with the Tempo-Coach unless „Lieber selbst zählen“. */
   const tempoCoachOn = (dose, entry) => H.tempoCoachActive(dose, entry);
 
-  function timerMarkup(dose, entry) {
+  function timerMarkup(dose, entry, ex) {
     const blk = H.timerBlock(entry?.section);
     if (dose.type === 'hold') {
       const reps = (dose.reps ?? 1) * (dose.perSide ? 2 : 1);
@@ -459,7 +460,8 @@ export function render(root, ctx) {
         <button type="button" class="ses-link" data-act="tempo-manual">Lieber selbst zählen</button></div>`;
     }
     // plain reps (or manual tempo): v5.3 – the big bottom button reads „Satz fertig“ (SPEC §18.2)
-    return html`<p class="ses-hint ses-hint--big">Nach jedem Satz unten auf <strong>„Satz fertig“</strong> tippen – die Satzpause startet automatisch.</p>
+    const sides = sidesFor(ex, entry?.level ?? 0);
+    return html`${sides.length ? html`<p class="ses-sides" data-sides>${sides.map((x, i) => html`<span class="ses-sides__one">${i ? html`<small>dann</small> ` : ''}<span class="pt-timer__side" data-side="${x.key}">${x.big}</span></span>`)}</p>` : ''}<p class="ses-hint ses-hint--big">Nach jedem Satz unten auf <strong>„Satz fertig“</strong> tippen – die Satzpause startet automatisch.</p>
       ${dose.tempo ? html`<button type="button" class="btn btn--soft btn--block btn--session mt-3" data-act="tempo">Tempo-Coach · ${dose.tempo}</button>
         <p class="ses-hint">Gibt den Takt vor (Hoch–Halten–Runter) – mit 5 s „Bereit machen“ und Ansage.</p>` : ''}`;
   }
@@ -515,9 +517,8 @@ export function render(root, ctx) {
     const next = H.nextIndex(session, idx);
     const allDone = H.doneCount(entry) >= dose.sets;
     screen = { rpeNudged: false, pressTimer: 0, longPressed: false, plan: H.cuePlanFor(entry, ex, settings()), openedAt: perfNow(), lastDoneAt: -1e9 };
-    const sideLabel = { left: 'Links (OP-Seite)', right: 'Rechts', perSide: 'Je Seite', alternate: 'Abwechselnd' }[dose.side];
-    const sideShort = { left: 'Links', right: 'Rechts', perSide: 'je Seite', alternate: 'abwechselnd' }[dose.side];
-    const timer = timerMarkup(dose, entry);
+    const { long: sideLabel = '', short: sideShort = '' } = sideLabels(ex, entry.level ?? 0) ?? {};
+    const timer = timerMarkup(dose, entry, ex);
     const compactFig = dose.type === 'hold' || dose.type === 'timed' || tempoCoachOn(dose, entry);
     const hasWorkTimer = compactFig;
     const cta0 = H.ctaState({ allDone, hasNext: next >= 0, timerLed: hasWorkTimer, timerState: 'idle' });

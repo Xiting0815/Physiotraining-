@@ -45,6 +45,7 @@
  * @property {number|null} setIndex
  * @property {number|null} repIndex
  * @property {1|2|null} side
+ * @property {'left'|'right'|null} [sideKey]  side trained in this phase (logic/side.js); the switch phase has the new side
  * @property {number} [sets]
  * @property {number} [reps]
  * @property {string} [label]       timed flows / rowing drills: display label

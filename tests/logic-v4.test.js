@@ -196,7 +196,7 @@ test('v4 cue plan: durations match the estimate (minus setup) for every exercise
 test('v4 cue plan: hold (isometric) — prep, Anspannen, Loslassen, rest between sets', () => {
   const plan = exerciseCuePlan({ level: 0, plannedSets: 2 }, ex('quad-set'), {});
   assert.deepEqual(plan.slice(0, 4).map((p) => [p.phase, p.seconds]), [['prep', 5], ['hold', 5], ['relax', 5], ['hold', 5]]);
-  assert.match(plan[0].say, /^Bereit machen: /);
+  assert.match(plan[0].say, /^Bereit machen, linkes Bein: /);
   assert.equal(plan[1].say, 'Anspannen', 'no rep numbers in say');
   assert.equal(plan[3].say, 'Anspannen');
   assert.equal(plan[2].say, 'Loslassen');
@@ -217,7 +217,7 @@ test('v4 cue plan: stretch per side — Dehnen, Seite wechseln', () => {
   assert.deepEqual(plan.map((p) => p.phase), ['prep', 'hold', 'switch', 'hold', 'set-done', 'exercise-done']);
   assert.equal(plan[1].say, 'Dehnen');
   assert.equal(plan[1].side, 1);
-  assert.equal(plan[2].say, 'Lösen. Seite wechseln');
+  assert.equal(plan[2].say, 'Lösen. Seite wechseln, rechts');
   assert.equal(plan[3].side, 2);
   assert.equal(cueKind(ex('hip-flexor-stretch-standing')), 'stretch');
 });
@@ -226,10 +226,10 @@ test('v4 cue plan: reps with tempo — figure order con → pause → ecc, exerc
   assert.deepEqual(tempoParts('3-1-2'), { up: 2, hold: 1, down: 3 });
   const plan = exerciseCuePlan({ level: 0 }, ex('sit-to-stand'), {});
   const rep = plan.filter((p) => p.setIndex === 0 && p.repIndex === 0);
-  assert.deepEqual(rep.map((p) => [p.phase, p.seconds, p.say]), [['rep-up', 2, 'Aufstehen'], ['rep-hold', 1, 'Stehen'], ['rep-down', 3, 'Hinsetzen']]);
+  assert.deepEqual(rep.map((p) => [p.phase, p.seconds, p.say]), [['rep-up', 2, 'Aufstehen, eins'], ['rep-hold', 1, 'Stehen'], ['rep-down', 3, 'Hinsetzen']]);
   // band default words, pull-apart override
   assert.equal(cueKind(ex('seated-row')), 'band');
-  assert.deepEqual(exerciseCuePlan({ level: 0 }, ex('band-pull-apart'), {}).filter((p) => p.repIndex === 0 && p.setIndex === 0).map((p) => p.say), ['Auseinanderziehen', 'Halten', 'Zurück']);
+  assert.deepEqual(exerciseCuePlan({ level: 0 }, ex('band-pull-apart'), {}).filter((p) => p.repIndex === 0 && p.setIndex === 0).map((p) => p.say), ['Auseinanderziehen, eins', 'Halten', 'Zurück']);
   // no tempo (v5.4: no content exercise left without one): one work block with the rep count
   const noTempo = { ...ex('lateral-band-walk'), side: 'both', levels: ex('lateral-band-walk').levels.map((l) => ({ ...l, tempo: null })) };
   const walk = exerciseCuePlan({ level: 0 }, noTempo, {});
@@ -238,8 +238,8 @@ test('v4 cue plan: reps with tempo — figure order con → pause → ecc, exerc
   assert.match(walk[1].say, /10 Wiederholungen/);
   // v5.4: lateral band walk with tempo, per direction: step words + „Richtung wechseln“
   const walk2 = exerciseCuePlan({ level: 0 }, ex('lateral-band-walk'), {});
-  assert.deepEqual(walk2.filter((p) => p.setIndex === 0 && p.repIndex === 0 && p.side === 1).map((p) => p.say), ['Schritt zur Seite', 'Nachziehen']);
-  assert.ok(walk2.some((p) => p.phase === 'switch' && p.say === 'Richtung wechseln'));
+  assert.deepEqual(walk2.filter((p) => p.setIndex === 0 && p.repIndex === 0 && p.side === 1).map((p) => p.say), ['Eins', 'Nachziehen']);
+  assert.ok(walk2.some((p) => p.phase === 'switch' && p.say === 'Richtung wechseln, links'));
 });
 
 test('v4 cue plan: timed flows speak each part; rowing phases carry targets', () => {

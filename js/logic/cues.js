@@ -4,6 +4,8 @@
 // list, speaks `say` at the START of each phase ('' = silent) and waits `seconds` (0 = marker only).
 // The phase durations add up to estimateExerciseSeconds() minus the setup time (asserted in tests).
 import { effectiveDose, tempoSeconds, prepSeconds, DEFAULT_REP_SEC, SIDE_SWITCH_SEC } from './duration.js';
+import { sidesFor, switchSay } from './side.js';
+import { repStartSay } from './rep-count.js';
 
 /** Phase kinds of a cue plan. */
 export const CUE_PHASES = ['prep', 'work', 'hold', 'relax', 'switch', 'rep-up', 'rep-hold', 'rep-down', 'inhale', 'breath-hold', 'exhale', 'rest', 'set-done', 'exercise-done'];
@@ -56,6 +58,9 @@ export function tempoParts(tempo) {
 
 const join = (...parts) => parts.filter(Boolean).join('. ');
 
+/** „Bereit machen, linkes Bein: Beinheben“ – the side comes first so that a long name cannot push it into the countdown. */
+const prepSay = (side, rest, sep) => (side ? `Bereit machen, ${side.say.charAt(0).toLowerCase()}${side.say.slice(1)}${sep}${rest}` : null);
+
 /**
  * Cue plan for one exercise entry.
  * @param {{level?: number, plannedSets?: number, override?: object}|null|undefined} entry session entry or `{level}`
@@ -80,12 +85,18 @@ export function exerciseCuePlan(entry, exercise, settings, opts = {}) {
   const sides = exercise.side === 'perSide' ? 2 : 1;
   const from = Math.max(0, Math.min(d.sets - 1, opts.fromSet ?? 0));
   const isHold = exercise.type === 'hold';
+  const sideOf = sidesFor(exercise, entry?.level ?? 0); // [] | [one] | [first, second] – SPEC §21.5
+  const rate = typeof settings?.voiceRate === 'number' ? settings.voiceRate : undefined;
   for (let s = from; s < d.sets; s++) {
     const base = { setIndex: s, sets: d.sets };
-    if (prep && d.prep > 0) push('prep', d.prep, s === 0 ? `Bereit machen: ${name}` : `Bereit machen. Satz ${s + 1} von ${d.sets}`, base);
+    if (prep && d.prep > 0) {
+      const say = s === 0 ? prepSay(sideOf[0], name, ': ') ?? `Bereit machen: ${name}` : prepSay(sideOf[0], `Satz ${s + 1} von ${d.sets}`, '. ') ?? `Bereit machen. Satz ${s + 1} von ${d.sets}`;
+      push('prep', d.prep, say, { ...base, sideKey: sideOf[0]?.key ?? null });
+    }
     for (let side = 1; side <= sides; side++) {
-      const sb = { ...base, side: sides > 1 ? side : null };
-      if (side === 2) push('switch', SIDE_SWITCH_SEC, isHold ? join(w.release, w.switch) : w.switch, sb);
+      const sb = { ...base, side: sides > 1 ? side : null, sideKey: sideOf[side - 1]?.key ?? null };
+      const sideAt = out.length;
+      if (side === 2) push('switch', SIDE_SWITCH_SEC, join(isHold ? w.release : '', switchSay(w.switch, sideOf[1])), sb);
       if (isHold) {
         const reps = Math.max(1, d.reps ?? 1);
         for (let r = 0; r < reps; r++) {
@@ -112,12 +123,15 @@ export function exerciseCuePlan(entry, exercise, settings, opts = {}) {
         else {
           for (let r = 0; r < reps; r++) {
             const rb = { ...sb, repIndex: r, reps };
-            if (t.up > 0) push('rep-up', t.up, w.up, rb);
-            if (t.hold > 0) push('rep-hold', t.hold, w.hold, rb);
-            if (t.down > 0) push('rep-down', t.down, w.down, rb);
+            const parts = [['rep-up', t.up, w.up], ['rep-hold', t.hold, w.hold], ['rep-down', t.down, w.down]].filter((x) => x[1] > 0);
+            // the first phase of a rep carries its number (SPEC §21.7); the banner keeps the movement word
+            parts.forEach(([phase, sec, word], i) => push(phase, sec, i === 0 ? repStartSay({ n: r + 1, word, seconds: sec, rate }) : word, { ...rb, ...(i === 0 && word ? { label: word } : {}) }));
           }
         }
       }
+      // without a „Bereit machen“ phase the first cue of the set names the side
+      const first = out[sideAt];
+      if (side === 1 && sideOf[0] && !(prep && d.prep > 0) && first) first.say = first.phase === 'rep-up' || first.phase === 'rep-hold' || first.phase === 'rep-down' ? sideOf[0].say : join(sideOf[0].say, first.say);
     }
     const last = s === d.sets - 1;
     push('set-done', 0, last ? '' : join(isHold ? w.release : '', `Satz ${s + 1} geschafft`), base);
