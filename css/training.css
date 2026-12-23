@@ -272,7 +272,16 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
 }
 
 /* two columns: figure left, everything else right */
+/* the finished exercise only fills the left half when nothing comes after it */
+.tr .tr-fig--done { display: none; }
+@media (min-width: 600px) and (orientation: portrait) and (min-height: 900px) {
+  .tr[data-mode="rest"][data-question] .tr-fig--done { display: block; grid-column: 1 / -1; margin: 24px 0 0; background: var(--surface); }
+  .tr .tr-parts { font-size: 1.25rem; }
+}
 @media (min-width: 840px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  .tr:not(.tr--form) .tr-fig--done { display: block; }
+  .tr .tr-fig--done pt-figure { opacity: 0.35; }
+  body.is-training:has(.tr:not(.tr--form)) .toast-region { left: 55%; right: 60px; padding-left: clamp(8px, 2vw, 28px); align-items: flex-start; }
   .tr:not(.tr--form) {
     --pad: clamp(16px, 3vw, 40px);
     --fs-num: min(21.5rem, 42dvh, 22vw); --fs-cue: min(7rem, 14dvh, 8.6vw); --fs-of: min(4rem, 9dvh, 5vw); --fs-side: min(7rem, 15dvh, 9vw);
@@ -339,6 +348,38 @@ body.is-training .toast-region { top: calc(var(--safe-top) + 6px); bottom: auto;
   .tr-run { padding-top: 4px; }
   .tr:not(.tr--form) .tr-top { min-height: 48px; }
   .tr .tr-links { min-height: 48px; }
+  /* Vorbereiten: one sentence; the numbered steps are one tap away under „Mehr zur Übung“ */
+  .tr[data-mode="prep"] .tr-steps { display: none; }
+  .tr[data-mode="prep"]:not(.tr--form) .tr-b { align-self: end; }
+  .tr[data-mode="prep"] .tr-short { font-size: 1.0625rem; }
+  /* Pause and Rudern use the height of the top line; what comes next stands under the figure */
+  .tr:is([data-mode="rest"], [data-mode="row"]) .tr-top__title { visibility: hidden; }
+  .tr:not(.tr--form):is([data-mode="rest"], [data-mode="row"]) .tr-top { min-height: 48px !important; z-index: 6; pointer-events: none; }
+  .tr:is([data-mode="rest"], [data-mode="row"]) .tr-top .tr-icon { pointer-events: auto; }
+  .tr:not(.tr--form)[data-mode="rest"] { background: var(--bg); }
+  .tr:not(.tr--form)[data-mode="rest"] .tr-a { margin-top: -48px; padding-top: 10px; }
+  .tr[data-mode="rest"] .tr-resthead__row { padding-right: 52px; min-height: 36px; align-items: center; }
+  .tr[data-mode="rest"] .tr-resthead__word { font-size: 2.25rem; }
+  .tr[data-mode="rest"] .tr-clock { font-size: 2.75rem; line-height: 1; }
+  .tr:not(.tr--form)[data-mode="rest"] .tr-fig { height: calc(100dvh - 88px); align-self: start; }
+  .tr:not(.tr--form)[data-mode="rest"] .tr-next { grid-column: 1; grid-row: 1 / -1; align-self: end; height: 88px; padding: 10px var(--pad); overflow: hidden; }
+  .tr[data-mode="rest"] .tr-next__label { padding-top: 0; font-size: 1rem; }
+  .tr[data-mode="rest"] .tr-next .tr-name { font-size: 1.5rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .tr[data-mode="rest"] .tr-next__dose { font-size: 1rem; }
+  .tr:not(.tr--form)[data-mode="row"] .tr-fig { height: calc(100dvh - 212px); min-height: 0; align-self: start; }
+  .tr:not(.tr--form)[data-mode="row"] .tr-a { grid-column: 1; grid-row: 1 / -1; align-self: end; margin: 0; padding: 8px var(--pad) 52px; }
+  .tr[data-mode="row"] .tr-name { font-size: 1.75rem; margin: 0; }
+  .tr:not(.tr--form)[data-mode="row"] .tr-b { grid-row: 2 / 4; margin-top: -48px; }
+  .tr[data-mode="row"] .tr-min { flex-wrap: nowrap; gap: 4px; padding-right: 52px; padding-block: 0; min-height: 48px; font-size: 1.0625rem; }
+  .tr[data-mode="row"] .tr-min__btn { width: 48px; height: 48px; }
+  .tr[data-mode="row"] .tr-min__val { min-height: 48px; font-size: 2.25rem; }
+  .tr[data-mode="row"] .tr-parts { font-size: .9375rem; gap: 2px; margin-top: 4px; }
+  .tr[data-mode="row"] .tr-q { padding-top: 6px; }
+  .tr[data-mode="row"] .tr-b > .tr-links { min-height: 48px; }
+  body.is-training:has(.tr:not(.tr--form)) .toast-region { left: 64px; right: 47%; top: calc(var(--safe-top) + 4px); }
+  body.is-training .toast { min-height: 40px; padding-block: 4px; }
+  .tr[data-mode="row"] .tr-b > .tr-links { position: absolute; left: var(--pad); bottom: 4px; width: calc(55% - 2 * var(--pad)); padding: 0; }
+  .tr:not(.tr--form):is([data-mode="rest"], [data-mode="row"]) .tr-foot { padding-bottom: calc(10px + var(--safe-bottom)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tr[data-mode="rest"] .tr-bar i, .tr[data-mode="run"]:not([data-paused]) .tr-bar i { transition: transform 240ms linear; }

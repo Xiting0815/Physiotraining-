@@ -486,7 +486,7 @@ export function render(root, ctx) {
         const nxt = mode === 'rest'
           ? { label: 'Gleich', name: `Satz ${H.doneCount(entry) + 1} von ${screen.dose.sets}`, ex, level: entry.level, dose: base.dose }
           : nextView(idx);
-        paint(slot, restMarkup({ title: mode === 'rest' || clock ? 'Pause' : 'Geschafft', clock, question, next: nxt, chosen: mode === 'rest' ? chosenHtml(idx) : '' }));
+        paint(slot, restMarkup({ title: mode === 'rest' || clock ? 'Pause' : 'Geschafft', clock, question, next: nxt, chosen: mode === 'rest' ? chosenHtml(idx) : '', done: { ex, level: entry.level } }));
       } else {
         paint(slot, html`<div class="tr-b tr-stop"><div data-slot="painstop">${painCardHtml(session, idx, settings(), content)}</div>
           <div class="tr-links"><button type="button" class="tr-link" data-act="pain-open">Vertippt? Wert ändern ${raw(TR_ICON.chev)}</button></div></div>`);
@@ -1716,7 +1716,7 @@ export function render(root, ctx) {
     }
     H.applyResume(session);
     persist();
-    if (['exercise', 'post', 'row', 'rowlog', 'finisher'].includes(session.cursor?.step)) {
+    if (['exercise', 'post', 'row', 'rowlog', 'finisher'].includes(session.cursor?.step) && !(session.cursor.step === 'exercise' && isPainPending(session.cursor.index))) {
       setTimeout(() => { if (!disposed && !leaving) H.toast('Hier geht’s weiter', { kind: '' }); }, 300);
     }
     show();

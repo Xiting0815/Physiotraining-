@@ -80,7 +80,7 @@ export const runMarkup = ({ ex, level, dose, done, sets, manual, sides = [] }) =
   </div>`;
 
 /** Pause (between sets and after the last set of an exercise). `clock` false = waits for the button. */
-export const restMarkup = ({ title, clock, question, next, chosen }) => html`
+export const restMarkup = ({ title, clock, question, next, chosen, done = null }) => html`
   <div class="tr-a tr-resthead">
     <div class="tr-resthead__row"><h1 class="tr-resthead__word" data-rest-title>${title}</h1>${clock ? html`<span class="tr-clock" data-clock role="timer" aria-live="off"></span>` : ''}</div>
     ${clock ? html`<div class="tr-bar"><i data-bar></i></div>` : ''}
@@ -92,7 +92,7 @@ export const restMarkup = ({ title, clock, question, next, chosen }) => html`
       ${nameHtml(next.name, 'p')}
       ${next.dose ? doseLine(next.dose, 'tr-next__dose') : html`<span></span>`}` : ''}
   </div>
-  ${next?.ex ? figure({ ex: next.ex, level: next.level, band: next.dose?.band?.id, still: false }) : ''}`;
+  ${next?.ex ? figure({ ex: next.ex, level: next.level, band: next.dose?.band?.id, still: false }) : done ? html`<div class="tr-fig tr-fig--done"><pt-figure stage static exercise-id="${done.ex.id}" level="${done.level ?? 0}" aria-hidden="true"></pt-figure></div>` : ''}`;
 
 /** The one question of a pause. */
 export const painQuestion = ({ value, sharp, label = 'Wie weh tut das Knie?', same = null }) => html`<section class="tr-q" data-slot="pain">
