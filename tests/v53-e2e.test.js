@@ -288,7 +288,7 @@ test('v5.3 QA in the browser (dark, 412×915, user equipment + shoulder protecti
       assert.ok(await page.locator('[data-short]').isVisible());
       const steps = await page.$$eval('[data-steps] li', (els) => els.map((e) => ({ t: e.textContent.trim(), fs: parseFloat(getComputedStyle(e).fontSize) })));
       const wsit = exercises.find((e) => e.id === 'wall-sit');
-      assert.deepEqual(steps.map((x) => x.t), wsit.steps);
+      assert.deepEqual(steps.map((x) => x.t), (wsit.levels[0].text?.steps ?? wsit.steps));
       assert.ok(steps.every((x) => x.fs >= 18), `step font ≥ 18 px (${steps.map((x) => x.fs)})`);
       assert.ok(parseFloat(await page.$eval('[data-short]', (e) => getComputedStyle(e).fontSize)) >= 18);
       assert.equal(await page.$eval('details[data-more]', (e) => e.open), false, 'Mehr Details collapsed');

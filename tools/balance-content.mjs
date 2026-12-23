@@ -15,7 +15,7 @@ const SWAY = [
   { kind: 'arrow', from: { at: 'swing', dx: -5, dy: 10 }, to: { at: 'swing', dx: -19, dy: 10 } },
   { kind: 'arrow', from: { at: 'swing', dx: 5, dy: 10 }, to: { at: 'swing', dx: 19, dy: 10 } },
 ];
-const PAD_LABEL = { text: 'Kissen', at: 'pad', dx: -18, dy: 3, anchor: 'end' };
+const PAD_LABEL = { text: 'Kissen', at: 'pad', dx: -23, dy: 3, anchor: 'end' };
 const WALL_LABEL = { text: 'Wand', at: 'wall', dx: 4, dy: -40, anchor: 'start' };
 const FOOT_LIFT = { kind: 'arrow', from: { at: 'footR', dx: -9, dy: 8 }, to: { at: 'footR', dx: -9, dy: -12 } };
 const fig = (poses, extra = {}) => ({ poses, props: [], band: null, mirror: false, ...extra });

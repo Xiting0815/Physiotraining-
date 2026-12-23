@@ -111,3 +111,35 @@ test('level texts are complete, short and used by the setup headline', () => {
   }
   assert.deepEqual(stepsFor({ steps: ['a', 'b', 'c'], levels: [{}] }, 0), ['a', 'b', 'c']);
 });
+
+/* ------------------------------------------------------------------ figures: cushion, swing platform, wall */
+import { computePoints } from '../js/components/pt-figure.js';
+const { poses, segments } = JSON.parse(readFileSync(new URL('../data/poses.json', import.meta.url), 'utf8'));
+const balancePoses = Object.entries(poses).filter(([id]) => /^(pad|swing)-/.test(id));
+
+test('balance figures: feet stand on the cushion / board, arms never go through the wall, hands reach the frame', () => {
+  assert.ok(balancePoses.length >= 14);
+  for (const [id, p] of balancePoses) {
+    const P = computePoints(p, segments);
+    const base = p.props.find((x) => x.type === 'pad' || x.type === 'swing');
+    for (const s of ['L', 'R']) {
+      const f = P[`foot${s}`];
+      if (f.y > base.top + 1 || f.y < base.top - 12 || (id === 'pad-side-step-on' && s === 'R')) continue; // lifted, or on the floor
+      const foot = p.view === 'side' ? [f.x, P[`toe${s}`].x] : [f.x - 4, f.x + 4];
+      for (const x of foot) assert.ok(Math.abs(x - base.x) <= base.w / 2 + 1, `${id}: foot ${s} at ${x.toFixed(1)} beside ${base.type} ${base.x} ± ${base.w / 2}`);
+    }
+    const wall = p.props.find((x) => x.type === 'wall');
+    if (wall) for (const k of ['elbowL', 'elbowR', 'handL', 'handR']) assert.ok(P[k].x <= wall.x - 2, `${id}: ${k} ${P[k].x.toFixed(1)} behind the wall ${wall.x}`);
+    if (base.type === 'swing' && !/free|band/.test(id)) {
+      const near = ['handL', 'handR'].some((k) => [-1, 1].some((s) => Math.hypot(P[k].x - (base.x + s * (base.w / 2 + 7)), P[k].y - base.rail) < 8));
+      assert.ok(near, `${id}: no hand on the frame`);
+    }
+  }
+});
+
+test('the cushion does not jump between the two poses of an exercise', () => {
+  for (const e of exercises.filter((x) => /^(pad|swing)-/.test(x.id))) {
+    const props = e.figure.poses.map((id) => poses[id].props.find((x) => x.type === 'pad' || x.type === 'swing')).map((x) => `${x.x}/${x.w}`);
+    assert.equal(new Set(props).size, 1, `${e.id}: ${props}`);
+  }
+});

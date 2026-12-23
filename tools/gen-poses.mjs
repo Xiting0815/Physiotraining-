@@ -1741,13 +1741,13 @@ add('band-dislocate-high', ground(front('standing', { shoulderL: 158, shoulderR:
       aim(p, 'legL', FL, (k) => k >= 0);
       return flat(p);
     };
-    const sw = { type: 'swing', x: fx + 3, w: 40, top: SWTOP, open: -1 };
-    const a = mk(78, 83.5, FR);
-    sw.rail = r1(a.root.y + 4);
+    const sw = { type: 'swing', x: fx - 1, w: 36, top: SWTOP, open: -1 };
+    const a = mk(78, 83.5, FR, { trunk: 9 });
+    sw.rail = r1(a.root.y - 14); // within reach of the hand
     const gx = sw.x + sw.w / 2 + 7 - 1.5;
     aim(a, 'armL', { x: gx, y: sw.rail }, (j2) => j2 >= 0); a.shoulderR = a.shoulderL; a.elbowR = a.elbowL;
     add('swing-side-split-back', withP(a, [sw]));
-    const b = mk(81, 83.8, { x: FR.x + 3, y: FR.y - 5 }, { trunk: 5 });
+    const b = mk(81, 83.8, { x: FR.x + 3, y: FR.y - 5 }, { trunk: 11 });
     b.ankleR = r1(b.hipR - b.kneeR + 32); // back heel lifted, toes on the floor
     solve(b, 'ankleR', 0, 70, (q) => pts(q).toeR.y + 3 - FLOOR);
     aim(b, 'armL', { x: gx, y: sw.rail }, (j2) => j2 >= 0); b.shoulderR = b.shoulderL; b.elbowR = b.elbowL;
@@ -1756,27 +1756,29 @@ add('band-dislocate-high', ground(front('standing', { shoulderL: 158, shoulderR:
   // ---- balance cushion, front view: left hand at the wall (wall at the person's left), both feet / left leg on the cushion
   {
     const mk = (lift, o) => {
-      const p = frontOn(PADTOP, lift, o);
-      return p;
+      // feet a little closer than on the floor, so that both stand fully on the cushion
+      return frontOn(PADTOP, lift, { hipL: 0.5, hipR: 0.5, ...o });
     };
     const a = mk(false);
     const P = pts(a);
-    const wx = r1(P.hipJL.x + 26);
+    // v5.6.1: the wall stands one reach away (nearly straight arm) – the elbow never crosses it, not even with the band
+    const wx = r1(P.shoulderL.x + 44);
     const wall = { type: 'wall', x: wx, facing: -1 };
-    const pad = { type: 'pad', x: r1(P.hip.x), w: 30, top: PADTOP };
-    aim(a, 'armL', { x: wx - 4, y: P.hip.y + 2 }, (j2, e) => e.x > P.shoulderL.x);
+    // the same cushion in every pose (it must not jump while animating), wide enough for both feet
+    const pad = { type: 'pad', x: r1((P.footL.x + P.footR.x) / 2), w: r1(P.footL.x - P.footR.x + 22), top: PADTOP };
+    const reach = (p) => { const q = pts(p); aim(p, 'armL', { x: wx - 4, y: q.shoulderL.y + 38 }, (j2, e) => e.x < wx - 6 && e.y > q.shoulderL.y); };
+    reach(a);
     add('pad-front-stand', withP(a, [pad, wall]));
     const b = mk(true);
     b.root.x = a.root.x;
-    const Q = pts(b);
-    aim(b, 'armL', { x: wx - 4, y: Q.hip.y + 2 }, (j2, e) => e.x > Q.shoulderL.x);
-    add('pad-front-single', withP(b, [{ ...pad, x: r1(Q.footL.x) , w: 24 }, wall]));
+    reach(b);
+    add('pad-front-single', withP(b, [pad, wall]));
     const bandIn = mk(true, { shoulderL: 18, shoulderR: 18, upperArmLenL: 0.55, upperArmLenR: 0.55, forearmLenL: 0.55, forearmLenR: 0.55, elbowL: 0, elbowR: 0 });
     bandIn.root.x = a.root.x;
-    add('pad-front-band-in', withP(bandIn, [{ ...pad, x: r1(Q.footL.x), w: 24 }, wall]));
+    add('pad-front-band-in', withP(bandIn, [pad, wall]));
     const bandOut = mk(true, { shoulderL: 34, shoulderR: 34, elbowL: 0, elbowR: 0 });
     bandOut.root.x = a.root.x;
-    add('pad-front-band-out', withP(bandOut, [{ ...pad, x: r1(Q.footL.x), w: 24 }, wall]));
+    add('pad-front-band-out', withP(bandOut, [pad, wall]));
   }
   // ---- balance cushion, side view: mini squat facing the wall (fingertips on the wall), 0–30°
   {
