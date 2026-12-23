@@ -1479,7 +1479,7 @@ export function render(root, ctx) {
       done: () => {
         if (!warnedLeave && root.querySelector('[data-slot="savewarn"]') && !savedOk()) {
           warnedLeave = true;
-          H.toast('Noch nicht gespeichert – erst „Erneut speichern“ oder Sicherung exportieren. Nochmal tippen zum Verlassen.', { icon: '!', kind: '', ms: 4000 });
+          H.toast('Noch nicht gespeichert – erst „Erneut speichern“ oder Sicherung exportieren. Nochmal tippen zum Verlassen.', { kind: '', ms: 4000 });
           return;
         }
         navigate('/heute');
@@ -1489,7 +1489,7 @@ export function render(root, ctx) {
         if (savedOk()) {
           root.querySelector('[data-slot="savewarn"]')?.remove();
           H.toast('Gespeichert', { kind: 'success' });
-        } else H.toast('Speichern klappt noch nicht – bitte Sicherung exportieren.', { icon: '!', kind: '', ms: 3600 });
+        } else H.toast('Speichern klappt noch nicht – bitte Sicherung exportieren.', { kind: '', ms: 3600 });
       },
       'rec-accept': (b) => decide(id, Number(b.dataset.i), true),
       'rec-dismiss': (b) => decide(id, Number(b.dataset.i), false),
@@ -1664,7 +1664,7 @@ export function render(root, ctx) {
         // droppedActiveSession is shown and reset by app.js (WP-1) – only acknowledge it locally
         brokenAck = true;
         if (active) store.update((d) => { d.state.activeSession = null; });
-        H.toast('Verworfen', { icon: '🗑', kind: '' });
+        H.toast('Verworfen', { kind: '' });
         boot();
       },
       'broken-home': () => navigate('/heute'),
@@ -1708,7 +1708,7 @@ export function render(root, ctx) {
         session = null;
         saved = false;
         store.update((d) => { d.state.activeSession = null; });
-        H.toast('Training verworfen', { icon: '🗑', kind: '' });
+        H.toast('Training verworfen', { kind: '' });
         navigate('/heute');
         return;
       }

@@ -7,9 +7,9 @@ import { restPhase } from '../logic/schedule.js';
 import { currentPhase } from '../logic/progression.js';
 import { doneSessions } from '../logic/stats.js';
 import { barChart, progressRing } from '../components/charts.js';
-import { ICON, ensureViewStyles, applyFontScale, pageHeader, shortDate, trafficPill, safeData, fmtMinutes
+import { ICON, applyFontScale, pageHeader, shortDate, trafficPill, safeData, fmtMinutes
 } from './ui.js';
-import { ensureV2Styles, ICON2, fmtNum, fmtDistance, meter } from './v2-shared.js';
+import { ICON2, fmtNum, fmtDistance, meter } from './v2-shared.js';
 
 export const title = 'Auswertung';
 
@@ -48,8 +48,6 @@ const FOCUS = { bereitschaft: 'bereitschaft', bericht: 'bericht', last: 'last' }
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, query }) {
-  ensureViewStyles();
-  ensureV2Styles();
   const today = todayISO();
   const ui = { weekOf: today };
 

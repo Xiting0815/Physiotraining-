@@ -7,10 +7,10 @@ import { suggestedSurgeryDate } from '../logic/schedule.js';
 import { downloadBackup, readBackupFile } from '../util/export-import.js';
 import { voice, voiceSettings, testVoice, DEFAULT_RATE } from '../util/voice.js';
 import { getSync, guessDeviceName } from '../sync/engine.js';
-import { syncCard, ensureSyncStyles } from '../sync/ui.js';
+import { syncCard } from '../sync/ui.js';
 import { isValidClientId } from '../sync/config.js';
 import {
-  ICON, ensureViewStyles, applyFontScale, pageHeader, confirmDialog, toast, openSheet, equipmentItems,
+  ICON, applyFontScale, pageHeader, confirmDialog, toast, openSheet, equipmentItems,
   safeData,
 } from './ui.js';
 
@@ -106,8 +106,6 @@ const SAFETY = html`
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, query }) {
-  ensureViewStyles();
-  ensureSyncStyles();
   let importMode = 'replace';
   let deleteRemote = false;
   let skipDraw = false;
@@ -307,7 +305,7 @@ export function render(root, { store, content, query }) {
     const t = e.target;
     if (t.name === 'surgeryDate') {
       set((s) => { s.surgeryDate = t.value || null; });
-      toast(t.value ? `OP-Termin: ${formatDE(t.value, { weekday: false })}` : 'OP-Termin entfernt', { icon: '📅' });
+      toast(t.value ? `OP-Termin: ${formatDE(t.value, { weekday: false })}` : 'OP-Termin entfernt');
     } else if (t.name === 'theme') set((s) => { s.theme = t.value; });
     else if (t.name === 'fontScale') set((s) => { s.fontScale = Number(t.value); });
     else if (t.name === 'sound' || t.name === 'vibration' || t.name === 'autoAdvance' || t.name === 'voiceEnabled' || t.name === 'beepsWithVoice' || t.name === 'rowWarmupDefault' || t.name === 'rowFinisherDefault') set((s) => { s[t.name] = t.checked; });
@@ -345,15 +343,15 @@ export function render(root, { store, content, query }) {
       const ok = await confirmDialog({
         title: replace ? 'Daten ersetzen?' : 'Sicherung zusammenführen?',
         text: replace ? `„${file.name}“ ersetzt alle Daten auf diesem Gerät. Tipp: vorher selbst exportieren.` : `Einheiten aus „${file.name}“ werden ergänzt.`,
-        confirm: replace ? 'Ersetzen' : 'Zusammenführen', danger: replace, icon: '📥',
+        confirm: replace ? 'Ersetzen' : 'Zusammenführen', danger: replace,
       });
       t.value = '';
       if (!ok) return;
       try {
         await readBackupFile(file, { mode: importMode });
-        toast('Sicherung importiert', { icon: '📥' });
+        toast('Sicherung importiert');
       } catch (err) {
-        toast(err?.message || 'Import fehlgeschlagen', { kind: 'accent', icon: '⚠️', ms: 4500 });
+        toast(err?.message || 'Import fehlgeschlagen', { kind: 'accent', ms: 4500 });
       }
     }
   };
@@ -380,18 +378,18 @@ export function render(root, { store, content, query }) {
     const sug = e.target.closest('[data-use-suggested]');
     if (sug) {
       set((s) => { s.surgeryDate = sug.dataset.useSuggested; });
-      toast(`OP-Termin: ${formatDE(sug.dataset.useSuggested, { weekday: false })}`, { icon: '📅' });
+      toast(`OP-Termin: ${formatDE(sug.dataset.useSuggested, { weekday: false })}`);
       return;
     }
     if (e.target.closest('[data-voice-test]')) {
       const spoke = testVoice();
-      if (!spoke) toast('Keine deutsche Stimme – du hörst die Signaltöne.', { icon: '🔔', kind: 'accent', ms: 3500 });
+      if (!spoke) toast('Keine deutsche Stimme – du hörst die Signaltöne.', { kind: 'accent', ms: 3500 });
       return;
     }
     const cb = e.target.closest('[data-corrupt]');
     if (cb) {
       const text = readCorruptBackup(cb.dataset.corrupt);
-      if (!text) { toast('Kopie nicht mehr vorhanden', { kind: 'accent', icon: '⚠️' }); return; }
+      if (!text) { toast('Kopie nicht mehr vorhanden', { kind: 'accent' }); return; }
       const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
       const a = document.createElement('a');
       a.href = url; a.download = `physio-beschaedigt-${cb.dataset.corrupt.replace(/[^0-9T-]/g, '').slice(0, 15)}.txt`;
@@ -404,24 +402,24 @@ export function render(root, { store, content, query }) {
       try {
         downloadBackup();
         set((s) => { s.lastBackupAt = new Date().toISOString(); });
-        toast('Sicherung gespeichert', { icon: '💾' });
-      } catch (err) { toast('Export fehlgeschlagen', { kind: 'accent', icon: '⚠️' }); }
+        toast('Sicherung gespeichert');
+      } catch (err) { toast('Export fehlgeschlagen', { kind: 'accent' }); }
       return;
     }
     if (e.target.closest('[data-sync-connect]')) {
       const sync = getSync();
-      if (!sync) { toast('Synchronisierung ist gerade nicht verfügbar.', { kind: 'accent', icon: '⚠️' }); return; }
+      if (!sync) { toast('Synchronisierung ist gerade nicht verfügbar.', { kind: 'accent' }); return; }
       const cid = root.querySelector('#syncClientId')?.value.trim() ?? '';
       const name = root.querySelector('#syncDeviceName')?.value.trim() || guessDeviceName();
       const r = await sync.connect({ clientId: cid, deviceName: name });
-      if (r?.ok) toast('Verbunden – Daten abgeglichen', { icon: '🔄' });
+      if (r?.ok) toast('Verbunden – Daten abgeglichen');
       return;
     }
     if (e.target.closest('[data-sync-now], [data-sync-reauth]')) {
       const sync = getSync();
-      if (!sync) { toast('Synchronisierung ist gerade nicht verfügbar.', { kind: 'accent', icon: '⚠️' }); return; }
+      if (!sync) { toast('Synchronisierung ist gerade nicht verfügbar.', { kind: 'accent' }); return; }
       const r = await sync.syncNow({ interactive: true });
-      if (r?.ok) toast('Abgeglichen', { icon: '🔄' });
+      if (r?.ok) toast('Abgeglichen');
       return;
     }
     if (e.target.closest('[data-sync-disconnect]')) {
@@ -431,7 +429,7 @@ export function render(root, { store, content, query }) {
         text: deleteRemote
           ? 'Die Sync-Datei in deinem Google Drive wird gelöscht. Die Daten auf diesem Gerät bleiben erhalten. Das andere Gerät gleicht danach nicht mehr ab, bis du neu verbindest.'
           : 'Die Daten auf diesem Gerät bleiben erhalten. Die Kopie in Google Drive bleibt ebenfalls liegen.',
-        confirm: deleteRemote ? 'Trennen & löschen' : 'Trennen', danger: deleteRemote, icon: '🔌',
+        confirm: deleteRemote ? 'Trennen & löschen' : 'Trennen', danger: deleteRemote,
       });
       if (!ok) return;
       if (!sync) {
@@ -440,17 +438,17 @@ export function render(root, { store, content, query }) {
       }
       const wiped = deleteRemote;
       const r = await sync.disconnect({ deleteRemote: wiped });
-      if (r?.ok) { deleteRemote = false; toast(wiped ? 'Getrennt – Drive-Daten gelöscht' : 'Synchronisierung getrennt', { icon: '🔌' }); draw(); }
+      if (r?.ok) { deleteRemote = false; toast(wiped ? 'Getrennt – Drive-Daten gelöscht' : 'Synchronisierung getrennt'); draw(); }
       return;
     }
     if (e.target.closest('[data-safety]')) { openSheet(SAFETY, { label: 'Sicherheit & Hinweise' }); return; }
     if (e.target.closest('[data-reset]')) {
-      const first = await confirmDialog({ title: 'Alle Daten löschen?', text: 'Einheiten, Stufen, XP, Abzeichen und Einstellungen werden von diesem Gerät entfernt.', confirm: 'Weiter', danger: true, icon: '🗑️' });
+      const first = await confirmDialog({ title: 'Alle Daten löschen?', text: 'Einheiten, Stufen, XP, Abzeichen und Einstellungen werden von diesem Gerät entfernt.', confirm: 'Weiter', danger: true });
       if (!first) return;
-      const second = await confirmDialog({ title: 'Wirklich endgültig?', text: 'Das kann nicht rückgängig gemacht werden. Hast du eine Sicherung exportiert?', confirm: 'Ja, alles löschen', cancel: 'Nein, behalten', danger: true, icon: '⚠️' });
+      const second = await confirmDialog({ title: 'Wirklich endgültig?', text: 'Das kann nicht rückgängig gemacht werden. Hast du eine Sicherung exportiert?', confirm: 'Ja, alles löschen', cancel: 'Nein, behalten', danger: true });
       if (!second) return;
       store.reset();
-      toast('Alle Daten gelöscht – frischer Start.', { icon: '🌱' });
+      toast('Alle Daten gelöscht – frischer Start.');
     }
   };
 

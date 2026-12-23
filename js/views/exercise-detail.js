@@ -8,11 +8,11 @@ import { shortFor, stepsFor, feelFor, setupFor } from '../logic/exercise-text.js
 import { lineChart } from '../components/charts.js';
 import { rowingPhases, INTENSITY_LABELS } from '../logic/cardio.js';
 import {
-  ICON, SIDE_LABEL, ensureViewStyles, applyFontScale, pageHeader, doseText, bandChip,
+  ICON, SIDE_LABEL, applyFontScale, pageHeader, doseText, bandChip,
   bandInfo, workoutItems, shortDate, confirmDialog, toast,
   safeData, fmtDuration
 } from './ui.js';
-import { ensureV2Styles, availability, availabilityChip, blockLabel, equipLabel, fmtClock } from './v2-shared.js';
+import { availability, availabilityChip, blockLabel, equipLabel, fmtClock } from './v2-shared.js';
 
 /**
  * Rowing level preview: timer phases (from cardio.rowingPhases) + totals.
@@ -77,8 +77,6 @@ const niceMax = (v) => {
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, params, query }) {
-  ensureViewStyles();
-  ensureV2Styles();
   const ex = content.exercises.find((e) => e.id === params.id);
   const back = query.from === 'plan' ? '#/plan' : query.from === 'verlauf' ? '#/verlauf' : '#/uebungen';
   if (!ex) {
@@ -266,11 +264,11 @@ export function render(root, { store, content, params, query }) {
     const ok = await confirmDialog({
       title: `${harder ? 'Steigern' : 'Zurückgehen'} auf Stufe ${to + 1}?`,
       text: `${ex.levels[to].label}. ${harder ? 'Nur steigern, wenn die aktuelle Stufe sicher grün war.' : 'Ein Schritt zurück ist klug, wenn das Knie gereizt ist.'} Du kannst jederzeit wechseln.`,
-      confirm: harder ? 'Steigern' : 'Zurückgehen', icon: harder ? '⬆️' : '⬇️',
+      confirm: harder ? 'Steigern' : 'Zurückgehen',
     });
     if (!ok) return;
     store.update((d) => { d.state.exerciseLevels = { ...(d.state.exerciseLevels || {}), [ex.id]: to }; });
-    toast(`Stufe ${to + 1} gesetzt`, { icon: harder ? '⬆️' : '⬇️' });
+    toast(`Stufe ${to + 1} gesetzt`);
   };
 
   const onClick = (e) => {
@@ -290,18 +288,18 @@ export function render(root, { store, content, params, query }) {
     if (!sw) return;
     if (sw.dataset.toggle === 'active') {
       setToggle(sw.checked ? undefined : false);
-      toast(sw.checked ? `${ex.name} ist wieder aktiv` : `${ex.name} deaktiviert`, { icon: sw.checked ? '✓' : '⏸️' });
+      toast(sw.checked ? `${ex.name} ist wieder aktiv` : `${ex.name} deaktiviert`);
       return;
     }
     if (sw.checked) {
       sw.checked = false;
-      const ok = await confirmDialog({ title: 'Nach der OP freigeben?', text: 'Nur, wenn dein Team (Arzt/Physio) die Übung in der Entlastungsphase ausdrücklich erlaubt. Deren Protokoll hat immer Vorrang.', confirm: 'Ja, ist erlaubt', icon: '🩼' });
+      const ok = await confirmDialog({ title: 'Nach der OP freigeben?', text: 'Nur, wenn dein Team (Arzt/Physio) die Übung in der Entlastungsphase ausdrücklich erlaubt. Deren Protokoll hat immer Vorrang.', confirm: 'Ja, ist erlaubt' });
       if (!ok) return;
       setToggle(true);
-      toast('Für die Zeit nach der OP freigegeben', { icon: '✅' });
+      toast('Für die Zeit nach der OP freigegeben');
     } else {
       setToggle(undefined);
-      toast('Freigabe zurückgenommen', { icon: '↩️' });
+      toast('Freigabe zurückgenommen');
     }
   };
 

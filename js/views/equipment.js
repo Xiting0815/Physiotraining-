@@ -2,7 +2,7 @@
 // shopping ideas (data/equipment.json, optional) for what is still missing below. See also §6.6.
 import { html, raw, render as paint } from '../render.js';
 import {
-  ICON, ensureViewStyles, applyFontScale, pageHeader, equipmentItems, normPriority, PRIORITY_ORDER, PRIORITY_LABEL,
+  ICON, applyFontScale, pageHeader, equipmentItems, normPriority, PRIORITY_ORDER, PRIORITY_LABEL,
   budgetSum, parsePriceRange, toast,
   safeData,
 } from './ui.js';
@@ -48,7 +48,6 @@ export function changeText(diff, { removedFirst = false } = {}) {
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { content, store }) {
-  ensureViewStyles();
   const items = equipmentItems(content.equipment);
   const open = new Set();
   /** @type {{added: string[], removed: string[], label: string}|null} */
@@ -153,7 +152,7 @@ export function render(root, { content, store }) {
     try { diff = equipmentPlanChanges(before.state, content, before.settings, after); } catch (err) { console.warn('Plan-Vergleich fehlgeschlagen', err); }
     lastChange = { ...diff, label, removedFirst };
     store.update((d) => { d.settings.ownedEquipment = list; });
-    toast(changeText(diff, { removedFirst }), { icon: '🎒', kind: diff.added.length || diff.removed.length ? 'accent' : 'success', ms: 5200 });
+    toast(changeText(diff, { removedFirst }), { kind: diff.added.length || diff.removed.length ? 'accent' : 'success', ms: 5200 });
   };
 
   const onChange = (e) => {

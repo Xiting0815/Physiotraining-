@@ -7,11 +7,11 @@ import { sessionScore, levelFor } from '../logic/motivation.js';
 import { getWorkout } from '../logic/progression.js';
 import { rowingTotals, rowingRecords, pacePer500 } from '../logic/cardio.js';
 import { sessionKcal, bodyWeightKg } from '../logic/energy.js';
-import { ensureV2Styles, ICON2, sessionKind, fmtNum, fmtDistance, fmtClock, fmtPace, KCAL_METHOD_LABEL } from './v2-shared.js';
+import { ICON2, sessionKind, fmtNum, fmtDistance, fmtClock, fmtPace, KCAL_METHOD_LABEL } from './v2-shared.js';
 import { lineChart, barChart, calendarHeatmap } from '../components/charts.js';
 import { targetFace } from '../components/celebrate.js';
 import {
-  ICON, ensureViewStyles, applyFontScale, pageHeader, trafficPill, shortDate, monthTitle, shiftMonth, humanSeconds,
+  ICON, applyFontScale, pageHeader, trafficPill, shortDate, monthTitle, shiftMonth, humanSeconds,
   sessionMinutes, bandInfo, openSheet, confirmDialog, toast,
   safeData, fmtDuration, fmtMinutes, fmtInt,
 } from './ui.js';
@@ -87,8 +87,6 @@ export function rowingLine(s) {
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, query }) {
-  ensureViewStyles();
-  ensureV2Styles();
   const today = todayISO();
   let month = today.slice(0, 7);
   let range = '6w';
@@ -316,11 +314,11 @@ export function render(root, { store, content, query }) {
     `, { label: `Einheit vom ${formatDE(dayOf(s))}` });
     dlg.querySelector('[data-target]')?.appendChild(targetFace(score.results));
     dlg.querySelector('[data-delete]').addEventListener('click', async () => {
-      const ok = await confirmDialog({ title: 'Einheit löschen?', text: `${wName()} vom ${formatDE(dayOf(s), { weekday: false })} wird entfernt, die XP dieser Einheit werden abgezogen. Das lässt sich nicht rückgängig machen.`, confirm: 'Löschen', danger: true, icon: '🗑️' });
+      const ok = await confirmDialog({ title: 'Einheit löschen?', text: `${wName()} vom ${formatDE(dayOf(s), { weekday: false })} wird entfernt, die XP dieser Einheit werden abgezogen. Das lässt sich nicht rückgängig machen.`, confirm: 'Löschen', danger: true });
       if (!ok) return;
       dlg.close();
       store.update((d) => deleteSession(d, s.id));
-      toast('Einheit gelöscht', { icon: '🗑️' });
+      toast('Einheit gelöscht');
     });
   };
 

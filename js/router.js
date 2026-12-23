@@ -1,21 +1,24 @@
 // Hash router. See docs/SPEC.md §4 and §7.2.
 
+import { layersBusy, layersSettled } from './util/layers.js';
+
 /** @type {import('./types.js').Route[]} */
 export const routes = [
   { pattern: '/heute', view: 'today', tab: 'heute', title: 'Heute' },
   { pattern: '/plan', view: 'plan', tab: 'plan', title: 'Plan' },
-  { pattern: '/uebungen', view: 'exercises', tab: 'uebungen', title: 'Übungen' },
-  { pattern: '/uebung/:id', view: 'exercise-detail', tab: 'uebungen', title: 'Übung' },
+  { pattern: '/uebungen', view: 'exercises', tab: 'plan', title: 'Übungen' },
+  { pattern: '/uebung/:id', view: 'exercise-detail', tab: 'plan', title: 'Übung' },
   { pattern: '/session', view: 'session', tab: null, title: 'Training', hideTabs: true },
   { pattern: '/folgetag', view: 'next-day', tab: 'heute', title: 'Folgetag-Check' },
-  { pattern: '/verlauf', view: 'history', tab: 'verlauf', title: 'Verlauf' },
-  { pattern: '/mehr', view: 'settings', tab: 'mehr', title: 'Mehr' },
+  { pattern: '/verlauf', view: 'history', tab: 'verlauf', title: 'Fortschritt' },
+  { pattern: '/mehr', view: 'settings', tab: 'mehr', title: 'Einstellungen' },
+  { pattern: '/mehr/:section', view: 'settings', tab: 'mehr', title: 'Einstellungen' },
   { pattern: '/ausruestung', view: 'equipment', tab: 'mehr', title: 'Meine Ausrüstung' },
   // v2 (SPEC §12.12)
   { pattern: '/eigene', view: 'custom-workouts', tab: 'plan', title: 'Eigene Workouts' },
   { pattern: '/eigene/:id', view: 'custom-workout-edit', tab: 'plan', title: 'Eigenes Workout' },
   { pattern: '/auswertung', view: 'insights', tab: 'verlauf', title: 'Auswertung' },
-  { pattern: '/profil', view: 'profile', tab: 'mehr', title: 'Trainingsziele' },
+  { pattern: '/profil', view: 'settings', tab: 'mehr', title: 'Einstellungen' }, // address until 5.6.1
 ];
 
 export const DEFAULT_PATH = '/heute';
@@ -57,6 +60,7 @@ export function matchRoute(hash) {
 
 /** @param {string} path e.g. "/uebung/quad-set" */
 export function navigate(path) {
+  if (layersBusy()) { layersSettled().then(() => navigate(path)); return; }
   const target = '#' + (path.startsWith('/') ? path : '/' + path);
   if (location.hash === target) window.dispatchEvent(new HashChangeEvent('hashchange'));
   else location.hash = target;
@@ -70,7 +74,7 @@ export function navigate(path) {
 export function renderErrorCard(root, ctx, m) {
   let hasActive = false;
   try { hasActive = m.route.view === 'session' && !!ctx?.store?.getState?.()?.activeSession; } catch { hasActive = false; }
-  root.innerHTML = '<div class="card" role="alert"><h2>Hoppla</h2><p>Diese Seite konnte nicht geladen werden.</p>'
+  root.innerHTML = '<div class="card" role="alert"><h2>Seite nicht geladen</h2><p>Diese Seite konnte nicht geladen werden.</p>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px">'
     + '<button type="button" class="btn btn--primary" data-err-reload style="min-height:48px">Neu laden</button>'
     + '<a class="btn" href="#/heute" style="min-height:48px">Zu Heute</a></div>'
@@ -103,11 +107,13 @@ export function startRouter({ root, ctx, onRoute }) {
 
   async function handle() {
     const m = matchRoute(location.hash);
+    for (const d of document.querySelectorAll('dialog[open]')) d.close(); // a sheet never outlives its page
     const my = ++token;
     if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.error(e); } }
     cleanup = null;
 
     document.body.classList.toggle('is-session', !!m.route.hideTabs);
+    document.body.dataset.view = m.route.view;
     for (const a of document.querySelectorAll('.tabbar [data-tab]')) {
       if (a.getAttribute('data-tab') === m.route.tab) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

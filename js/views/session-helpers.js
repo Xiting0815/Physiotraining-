@@ -2,6 +2,7 @@
 // pre-check assessment, finishing a session, next-day check-in, recommendation decisions.
 // The few DOM helpers at the bottom (toast, sheet, styles) only touch `document` when called.
 // See docs/SPEC.md §4.2, §5, §6.7, §8.
+import { showLayer } from '../util/layers.js';
 import { evaluateSession, finalizeWithNextDay, recommendLevels, thresholds, LIGHT_LABELS, worst } from '../logic/traffic-light.js';
 import { lightenEntry } from '../logic/pain-stop.js';
 import { rotationAfter, applyRecommendation, getWorkout, workoutKind } from '../logic/progression.js';
@@ -925,13 +926,13 @@ export function recText(rec, content) {
   const name = ex?.name ?? rec.exerciseId ?? '';
   const target = rec.toExerciseId ? exOf(content, rec.toExerciseId) : null;
   switch (rec.action) {
-    case 'consult': return { title: 'Ärztlich abklären', levels: '', icon: 'consult' };
-    case 'reduce': return { title: name, levels: 'Umfang −30–50 %', icon: 'regress' };
+    case 'consult': return { title: 'Ärztlich abklären', levels: '' };
+    case 'reduce': return { title: name, levels: 'Umfang −30–50 %' };
     case 'progress':
-      return target ? { title: name, levels: `→ ${target.name}`, icon: 'progress' } : { title: name, levels: `Stufe ${rec.fromLevel + 1} → ${rec.toLevel + 1}`, icon: 'progress' };
+      return target ? { title: name, levels: `→ ${target.name}` } : { title: name, levels: `Stufe ${rec.fromLevel + 1} → ${rec.toLevel + 1}` };
     case 'regress':
-      return target ? { title: name, levels: `→ ${target.name}`, icon: 'regress' } : { title: name, levels: `Stufe ${rec.fromLevel + 1} → ${rec.toLevel + 1}`, icon: 'regress' };
-    default: return { title: name, levels: '', icon: 'progress' };
+      return target ? { title: name, levels: `→ ${target.name}` } : { title: name, levels: `Stufe ${rec.fromLevel + 1} → ${rec.toLevel + 1}` };
+    default: return { title: name, levels: '' };
   }
 }
 
@@ -997,33 +998,7 @@ export function recCardsHtml(session, content) {
 
 /* ------------------------------------------------------------------ DOM helpers (browser only) */
 
-/** Toast in the shared region (created on demand). kind: success | gold | accent | '' */
-export function toast(text, { icon = '✓', kind = 'success', ms = 2400, action = null } = {}) {
-  if (typeof document === 'undefined') return;
-  let region = document.querySelector('.toast-region');
-  if (!region) {
-    region = document.createElement('div');
-    region.className = 'toast-region';
-    region.setAttribute('aria-live', 'polite');
-    document.body.appendChild(region);
-  }
-  const el = document.createElement('div');
-  el.className = `toast${kind ? ` toast--${kind}` : ''}`;
-  const i = document.createElement('span'); i.className = 'toast__icon'; i.textContent = icon;
-  const t = document.createElement('span'); t.className = 'toast__text'; t.textContent = text;
-  el.append(i, t);
-  if (action?.label) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'toast__action ses-toast-action';
-    b.textContent = action.label;
-    b.addEventListener('click', () => { try { action.onClick?.(); } finally { el.remove(); } });
-    el.appendChild(b);
-  }
-  region.appendChild(el);
-  while (region.children.length > 2) region.firstElementChild.remove();
-  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 220); }, ms);
-}
+export { toast } from './ui.js';
 
 /** Open a <dialog> built from markup; resolves with the clicked [data-value] (or null). */
 export function openDialog(markup, { className = 'sheet', onOpen } = {}) {
@@ -1038,8 +1013,7 @@ export function openDialog(markup, { className = 'sheet', onOpen } = {}) {
       if (b && dlg.contains(b)) { value = b.dataset.value; dlg.close(); return; }
       if (e.target === dlg) dlg.close(); // backdrop
     });
-    dlg.addEventListener('close', () => { dlg.remove(); resolve(value); });
-    dlg.showModal();
+    showLayer(dlg, () => resolve(value));
     onOpen?.(dlg);
   });
 }

@@ -3,7 +3,7 @@
 // Weight / health data itself is tracked in Samsung Health (v3.1: no diary, no weight goal).
 import { html, raw, render as paint } from '../render.js';
 import { MET, DEFAULT_WEIGHT_KG } from '../logic/energy.js';
-import { ICON, ensureViewStyles, applyFontScale, pageHeader, toast, fmtNum, safeData } from './ui.js';
+import { ICON, applyFontScale, pageHeader, toast, fmtNum, safeData } from './ui.js';
 
 export const title = 'Trainingsziele';
 
@@ -39,7 +39,6 @@ export function kcalExamples(weightKg) {
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store }) {
-  ensureViewStyles();
   let weightErr = null;
 
   const draw = () => {
@@ -105,7 +104,7 @@ export function render(root, { store }) {
     if (t.name === 'shoulderImpingement') {
       // v5.3: store.update stamps settings._updatedAt (sync last-write-wins)
       store.update((d) => { d.settings.shoulderImpingement = t.checked; if (!Number.isFinite(d.settings.shoulderMaxElevationDeg)) d.settings.shoulderMaxElevationDeg = 65; });
-      toast(t.checked ? 'Schulter-Schutz an – Überkopf-Übungen werden ersetzt' : 'Schulter-Schutz aus', { icon: '🛡️' });
+      toast(t.checked ? 'Schulter-Schutz an – Überkopf-Übungen werden ersetzt' : 'Schulter-Schutz aus');
       return;
     }
     if (t.name !== 'weightKg') return;
@@ -115,7 +114,7 @@ export function render(root, { store }) {
     const before = store.get().settings.profile?.weightKg ?? null;
     if (before === v.weightKg) { draw(); return; }
     store.update((d) => { d.settings.profile = { ...(d.settings.profile || {}), weightKg: v.weightKg }; });
-    toast(v.weightKg == null ? 'Gewicht entfernt' : `Gewicht gespeichert: ${fmtNum(v.weightKg, 1, { trim: true })} kg`, { icon: '✓' });
+    toast(v.weightKg == null ? 'Gewicht entfernt' : `Gewicht gespeichert: ${fmtNum(v.weightKg, 1, { trim: true })} kg`);
   };
 
   const onClick = (e) => {

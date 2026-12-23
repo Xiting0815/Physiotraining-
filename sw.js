@@ -18,13 +18,14 @@
 // removing or changing app files (the version is a content hash, so any change triggers an update).
 
 // <precache-version>
-const CACHE_VERSION = 'da98636124';
+const CACHE_VERSION = '7f604efaa7';
 // </precache-version>
 const CACHE_PREFIX = 'physio-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 // <precache>
 const PRECACHE = [
+  'css/app.css',
   'css/base.css',
   'css/components.css',
   'css/tokens.css',
@@ -52,6 +53,7 @@ const PRECACHE = [
   'icons/icon.svg',
   'index.html',
   'js/app.js',
+  'js/components/arrows.js',
   'js/components/celebrate.js',
   'js/components/charts.js',
   'js/components/pt-figure.js',
@@ -73,6 +75,7 @@ const PRECACHE = [
   'js/logic/next-day.js',
   'js/logic/pain-stop.js',
   'js/logic/progression.js',
+  'js/logic/recommend.js',
   'js/logic/rep-count.js',
   'js/logic/schedule.js',
   'js/logic/shoulder.js',
@@ -93,6 +96,7 @@ const PRECACHE = [
   'js/util/audio.js',
   'js/util/date.js',
   'js/util/export-import.js',
+  'js/util/layers.js',
   'js/util/voice.js',
   'js/views/custom-workout-edit.js',
   'js/views/custom-workouts.js',

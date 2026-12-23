@@ -39,6 +39,7 @@
   --blue-soft: rgba(28, 95, 166, 0.12);
   --on-blue: #FFFFFF;
   --track: #C9CED1; /* empty part of a progress bar */
+  --arrow-shaft: #5B646A;
 
   /* Text-safe "ink" variants (≥ 4.5:1 on surface and on their -soft background) */
   --primary-ink: #16181A;
@@ -142,8 +143,10 @@
   /* Sizing */
   --tap: 48px;
   --tap-session: 60px;
-  --tabbar-h: 64px;
-  --content-max: 640px;
+  --tabbar-h: 76px;
+  --rail-w: 0px; /* navigation rail, ≥ 840 px */
+  --pad: 20px;
+  --content-max: 680px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -194,6 +197,7 @@
     --blue-soft: rgba(108, 171, 235, 0.16);
     --on-blue: #0E1A26;
     --track: #33383D;
+    --arrow-shaft: #C6CCD0;
     --primary-ink: #F1F3F4;
     --accent-ink: #C3CBD0;
     --green-ink: #BBDACA;
@@ -260,6 +264,7 @@
   --blue-soft: rgba(108, 171, 235, 0.16);
   --on-blue: #0E1A26;
   --track: #33383D;
+    --arrow-shaft: #C6CCD0;
   --primary-ink: #F1F3F4;
   --accent-ink: #C3CBD0;
   --green-ink: #BBDACA;
@@ -291,4 +296,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}
+
+/* Navigation rail instead of the tab bar: tablets in landscape and flat phones */
+@media (min-width: 840px), (orientation: landscape) and (max-height: 520px) {
+  :root { --tabbar-h: 0px; --rail-w: 104px; --content-max: 1080px; }
 }

@@ -46,23 +46,22 @@ export function syncDot(st, now = Date.now()) {
   return html`<a class="pv-sync-dot pv-sync-dot--${i.tone}" href="#/mehr?focus=sync" data-sync-dot title="${i.text}" aria-label="Synchronisierung: ${i.label}"><span aria-hidden="true"></span></a>`;
 }
 
-/** Info card on Heute: a training is running on the other device (never resumed here). */
-export function remoteActiveBanner(state, now = Date.now()) {
+/** Notice for Heute: a training is running on the other device (never resumed here). @returns {{title: string, text: string}|null} */
+export function remoteActiveText(state, now = Date.now()) {
   const r = state?.remoteActiveSession;
-  if (!r || state?.activeSession) return '';
+  if (!r || state?.activeSession) return null;
   const t = Date.parse(r.startedAt);
-  if (!Number.isFinite(t) || now - t > REMOTE_ACTIVE_MAX_MS) return '';
+  if (!Number.isFinite(t) || now - t > REMOTE_ACTIVE_MAX_MS) return null;
   const d = new Date(t);
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  return html`<div class="banner banner--accent pv-remote-active" role="status" data-remote-active>
-    <span class="banner__icon" aria-hidden="true">📲</span>
-    <span class="banner__body"><span class="banner__title">Training läuft gerade auf ${r.deviceName || 'anderem Gerät'}</span>
-    <span class="banner__text">${r.workoutName ? `${r.workoutName} · ` : ''}seit ${hm} Uhr · erscheint hier, sobald es dort beendet und abgeglichen ist</span></span>
-  </div>`;
+  return {
+    title: `Training läuft gerade auf ${r.deviceName || 'anderem Gerät'}`,
+    text: `${r.workoutName ? `${r.workoutName}, ` : ''}seit ${hm} Uhr. Es erscheint hier, sobald es dort beendet und abgeglichen ist.`,
+  };
 }
 
 /**
- * The card under Mehr → Synchronisierung.
+ * The section „Synchronisierung“ in the settings.
  * @param {any} sync settings.sync  @param {any} st engine status (or null)
  * @param {{now?: number, online?: boolean, showDelete?: boolean}} [o]
  */
@@ -88,38 +87,14 @@ export function syncCard(sync, st, { now = Date.now(), online = true, showDelete
       <input id="syncClientId" class="input" name="syncClientId" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" value="${cid}" placeholder="…apps.googleusercontent.com" aria-describedby="syncClientIdHint">
       <span class="field__hint" id="syncClientIdHint">${cid && !isValidClientId(cid) ? 'Die Client-ID endet auf „.apps.googleusercontent.com“. ' : ''}Einmalig in der Google Cloud Console anlegen – <a class="tap-link pv-tap-inline" href="${SETUP_GUIDE_URL}" target="_blank" rel="noopener">Schritt-für-Schritt-Anleitung</a>.</span>
     </div>
-    ${!enabled ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-connect ${cidOk && online && !busy ? '' : 'disabled'}>🔗 Verbinden</button>
+    ${!enabled ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-connect ${cidOk && online && !busy ? '' : 'disabled'}>Verbinden</button>
       ${online ? '' : html`<p class="field__hint mt-2 mb-0">Zum Verbinden wird Internet gebraucht.</p>`}`
     : html`${needsAuth
-        ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-reauth ${online ? '' : 'disabled'}>🔑 Erneut anmelden</button>`
-        : html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-now ${online && !busy && !st?.readOnly ? '' : 'disabled'}>🔄 Jetzt synchronisieren</button>`}
+        ? html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-reauth ${online ? '' : 'disabled'}>Erneut anmelden</button>`
+        : html`<button type="button" class="btn btn--primary btn--block mt-4" data-sync-now ${online && !busy && !st?.readOnly ? '' : 'disabled'}>Jetzt synchronisieren</button>`}
       <button type="button" class="btn btn--outline btn--block mt-2" data-sync-disconnect>Trennen</button>
       <label class="check-row mt-2"><input type="checkbox" name="syncDeleteRemote" ${showDelete ? 'checked' : ''}><span>Beim Trennen auch die Daten in Google Drive löschen</span></label>`}
     <p class="field__hint mt-2 mb-0">Nur der App-Ordner (drive.appdata) – die App sieht keine anderen Dateien. Die Anmeldung bleibt auf diesem Gerät. Trennen behält alle Daten hier.</p>
   </section>`;
 }
 
-/** CSS for the sync card + dot (injected once). */
-export const SYNC_CSS = `
-.pv-sync__status { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-weight: var(--fw-bold, 700); }
-.pv-sync__dot, .pv-sync-dot > span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
-.pv-sync__status--ok .pv-sync__dot, .pv-sync-dot--ok > span { background: var(--green); }
-.pv-sync__status--busy .pv-sync__dot, .pv-sync-dot--busy > span { background: var(--primary); animation: pv-sync-pulse 1.2s ease-in-out infinite; }
-.pv-sync__status--warn .pv-sync__dot, .pv-sync-dot--warn > span { background: var(--yellow); }
-.pv-sync__status--error .pv-sync__dot, .pv-sync-dot--error > span { background: var(--red); }
-.pv-sync-dot { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; }
-.pv-sync-dot > span { width: 10px; height: 10px; box-shadow: 0 0 0 3px var(--surface, #fff); }
-.pv-remote-active { margin-bottom: var(--s-4); }
-.pv-sync-reauth { min-height: 44px; gap: 6px; cursor: pointer; border: 0; font: inherit; font-weight: var(--fw-bold, 700); }
-.pv-sync-dot__mini { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
-@keyframes pv-sync-pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .pv-sync-dot--busy > span, .pv-sync__status--busy .pv-sync__dot { animation: none; } }
-`;
-
-export function ensureSyncStyles() {
-  if (typeof document === 'undefined' || document.getElementById('pt-sync-css')) return;
-  const st = document.createElement('style');
-  st.id = 'pt-sync-css';
-  st.textContent = SYNC_CSS;
-  document.head.appendChild(st);
-}

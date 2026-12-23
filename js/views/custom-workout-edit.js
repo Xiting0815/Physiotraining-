@@ -6,9 +6,9 @@ import { levelOf } from '../logic/progression.js';
 import {
   CUSTOM_BLOCKS, MAX_CUSTOM_ITEMS, toWorkout, normalizeCustom, validateCustomWorkout, createCustomWorkout, updateCustomWorkout,
 } from '../logic/custom-workouts.js';
-import { ICON, ensureViewStyles, applyFontScale, pageHeader, doseText, figureThumb, toast, openSheet, confirmDialog, safeData, fmtMinutes
+import { ICON, applyFontScale, pageHeader, doseText, figureThumb, toast, openSheet, confirmDialog, safeData, fmtMinutes
 } from './ui.js';
-import { ensureV2Styles, availability, availabilityChip, awardBadges, celebrateBadges, blockLabel, meter } from './v2-shared.js';
+import { availability, availabilityChip, awardBadges, celebrateBadges, blockLabel, meter } from './v2-shared.js';
 import { filterExercises } from './exercises.js';
 
 export const title = 'Eigenes Workout';
@@ -68,8 +68,6 @@ export const defaultSection = (ex) => (['warmup', 'knee', 'archery', 'cooldown']
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, params, navigate }) {
-  ensureViewStyles();
-  ensureV2Styles();
   const isNew = !params.id || params.id === 'neu';
   const existing = isNew ? null : (safeData(store.get()).state.customWorkouts || []).find((w) => w.id === params.id);
   const exById = new Map(content.exercises.map((e) => [e.id, e]));
@@ -234,9 +232,9 @@ export function render(root, { store, content, params, navigate }) {
       const p = e.target.closest('[data-pick]');
       if (p && !p.disabled) {
         const ex = exById.get(p.dataset.pick);
-        if (!addItem(draft, section, ex.id)) { toast('Maximal 20 Übungen pro Workout', { kind: 'accent', icon: '!' }); return; }
+        if (!addItem(draft, section, ex.id)) { toast('Maximal 20 Übungen pro Workout', { kind: 'accent' }); return; }
         dirty = true;
-        toast(`${ex.name} hinzugefügt`, { icon: '＋', ms: 1400 });
+        toast(`${ex.name} hinzugefügt`, { ms: 1400 });
         drawList();
       }
     });
@@ -257,7 +255,7 @@ export function render(root, { store, content, params, navigate }) {
       });
     } catch (err) {
       draw();
-      toast(err.message || 'Speichern fehlgeschlagen', { kind: 'accent', icon: '!' });
+      toast(err.message || 'Speichern fehlgeschlagen', { kind: 'accent' });
       root.querySelector('[role="alert"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
@@ -288,7 +286,7 @@ export function render(root, { store, content, params, navigate }) {
       dirty = true;
       focusAfter = `[data-add="${sec}"]`;
       draw();
-      toast(`${name} entfernt`, { icon: '−', ms: 1400 });
+      toast(`${name} entfernt`, { ms: 1400 });
       return;
     }
     if (e.target.closest('[data-save]')) save();
@@ -306,7 +304,7 @@ export function render(root, { store, content, params, navigate }) {
     if (!a || !dirty) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const ok = await confirmDialog({ title: 'Änderungen verwerfen?', text: 'Du hast ungespeicherte Änderungen.', confirm: 'Verwerfen', cancel: 'Weiter bearbeiten', danger: true, icon: '✏️' });
+    const ok = await confirmDialog({ title: 'Änderungen verwerfen?', text: 'Du hast ungespeicherte Änderungen.', confirm: 'Verwerfen', cancel: 'Weiter bearbeiten', danger: true });
     if (ok) { dirty = false; navigate('/eigene'); }
   };
 

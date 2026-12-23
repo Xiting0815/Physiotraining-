@@ -4,9 +4,9 @@ import { todayISO } from '../util/date.js';
 import { estimateWorkoutMinutes, MAX_SESSION_MIN } from '../logic/duration.js';
 import { toWorkout, deleteCustomWorkout, duplicateAsCustom } from '../logic/custom-workouts.js';
 import { phaseWorkouts, currentPhase } from '../logic/progression.js';
-import { ICON, ensureViewStyles, applyFontScale, pageHeader, workoutSplit, shortDate, toast, confirmDialog, safeData, fmtMinutes
+import { ICON, applyFontScale, pageHeader, workoutSplit, shortDate, toast, confirmDialog, safeData, fmtMinutes
 } from './ui.js';
-import { ensureV2Styles, ICON2, awardBadges, celebrateBadges } from './v2-shared.js';
+import { ICON2, awardBadges, celebrateBadges } from './v2-shared.js';
 
 export const title = 'Eigene Workouts';
 
@@ -30,8 +30,6 @@ const isoDay = (ts) => {
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, navigate }) {
-  ensureViewStyles();
-  ensureV2Styles();
 
   const usage = (sessions, id) => (sessions || []).filter((s) => s?.status === 'done' && s.workoutId === id).length;
 
@@ -112,10 +110,10 @@ export function render(root, { store, content, navigate }) {
           badges = awardBadges(d, content.badges, todayISO());
         });
       } catch (err) {
-        toast(err.message || 'Kopieren fehlgeschlagen', { kind: 'accent', icon: '!' });
+        toast(err.message || 'Kopieren fehlgeschlagen', { kind: 'accent' });
         return;
       }
-      toast(`„${created.name}“ angelegt`, { icon: '📋' });
+      toast(`„${created.name}“ angelegt`);
       celebrateBadges(badges, content.badges);
       if (tpl) navigate(`/eigene/${created.id}`);
       return;
@@ -124,10 +122,10 @@ export function render(root, { store, content, navigate }) {
     if (del) {
       const cw = (store.getState().customWorkouts || []).find((x) => x.id === del.dataset.del);
       if (!cw) return;
-      const ok = await confirmDialog({ title: 'Workout löschen?', text: `„${cw.name}“ wird entfernt. Bereits trainierte Einheiten bleiben im Verlauf erhalten.`, confirm: 'Löschen', danger: true, icon: '🗑️' });
+      const ok = await confirmDialog({ title: 'Workout löschen?', text: `„${cw.name}“ wird entfernt. Bereits trainierte Einheiten bleiben im Verlauf erhalten.`, confirm: 'Löschen', danger: true });
       if (!ok) return;
       store.update((d) => { d.state = deleteCustomWorkout(d.state, cw.id); });
-      toast('Workout gelöscht', { icon: '🗑️' });
+      toast('Workout gelöscht');
     }
   };
 

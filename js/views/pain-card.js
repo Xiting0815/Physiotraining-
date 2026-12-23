@@ -11,11 +11,11 @@ const CHOSEN = {
 /** Button texts per choice. `next` = name of the exercise that would follow ('' = none). */
 export function painOptionText(key, { cardio = false, rowing = false } = {}) {
   switch (key) {
-    case 'skip-knee': return { icon: '🦵', label: 'Knie-Übungen auslassen', hint: 'Weiter ohne Belastung fürs Knie' };
-    case 'skip-exercise': return { icon: '↷', label: 'Diese Übung auslassen', hint: 'Weiter mit der nächsten Übung' };
-    case 'easier': return { icon: '🪶', label: 'Leichter weitermachen', hint: 'Stufe runter oder weniger Sätze' };
-    case 'end': return { icon: '💚', label: cardio ? 'Rudern beenden' : 'Training beenden', hint: rowing ? 'Minuten eintragen, dann Abschluss' : 'Alles bleibt gespeichert' };
-    default: return { icon: '➜', label: 'Trotzdem weiter', hint: 'Bei Stechen sofort aufhören' };
+    case 'skip-knee': return { label: 'Knie-Übungen auslassen', hint: 'Weiter ohne Belastung fürs Knie' };
+    case 'skip-exercise': return { label: 'Diese Übung auslassen', hint: 'Weiter mit der nächsten Übung' };
+    case 'easier': return { label: 'Leichter weitermachen', hint: 'Stufe runter oder weniger Sätze' };
+    case 'end': return { label: cardio ? 'Rudern beenden' : 'Training beenden', hint: rowing ? 'Minuten eintragen, dann Abschluss' : 'Alles bleibt gespeichert' };
+    default: return { label: 'Trotzdem weiter', hint: 'Bei Stechen sofort aufhören' };
   }
 }
 

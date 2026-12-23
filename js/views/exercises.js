@@ -4,10 +4,10 @@ import { levelOf, phasePlanExerciseIds } from '../logic/progression.js';
 import { usesEquipment, missingEquipment, EQUIPMENT_INFO } from '../logic/equipment.js';
 import { isDipExercise, shoulderOk, shoulderLimit } from '../logic/shoulder.js';
 import {
-  ICON, figureThumb, ensureViewStyles, applyFontScale, pageHeader, doseText, bandChip, workoutItems,
+  ICON, figureThumb, applyFontScale, pageHeader, doseText, bandChip, workoutItems,
   safeData,
 } from './ui.js';
-import { ensureV2Styles, availability, availabilityChip, blockLabel, equipLabel } from './v2-shared.js';
+import { availability, availabilityChip, blockLabel, equipLabel } from './v2-shared.js';
 
 export const title = 'Übungen';
 
@@ -46,8 +46,6 @@ export function filterExercises(exercises, { q = '', block = null, equipment = [
 
 /** @param {HTMLElement} root @param {import('../types.js').ViewContext} ctx */
 export function render(root, { store, content, query }) {
-  ensureViewStyles();
-  ensureV2Styles();
   applyFontScale(store.getSettings());
   const f = {
     q: query.q || '',
